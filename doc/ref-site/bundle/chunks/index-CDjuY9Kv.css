@@ -1,0 +1,12 @@
+
+.page[data-v-47dd4dee] {
+  min-height: 100vh;
+  background-image: url('/static/team/0.webp');
+  background-size: cover;
+}
+.img[data-v-47dd4dee] {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 0.625rem;
+}

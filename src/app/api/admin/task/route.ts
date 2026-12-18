@@ -1,86 +1,79 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { calculateAllStaticRewards, handleStaticDynamicRewardBatch, updateDynamicRewards } from '@/tasks/reward';
-import { initCronJobs, settlement } from '@/tasks';
-import { reRankAllUsers } from '@/tasks/user';
 import { validateBearerToken } from '@/utils/auth';
-
-// Initialize cron jobs once when this module is loaded
-// This will only run once per server instance thanks to our global flag
+import { initCronJobs, settlement } from '@/tasks';
+import { runIndexer, reconcileStakeMirror, rollbackChainEventsFromBlock } from '@/tasks/indexer';
+import { processTokenPrice } from '@/tasks/tokenPrice';
+import { processNodeRelease } from '@/tasks/nodeRelease';
+import { processPerformanceSnapshot } from '@/tasks/performance';
+import { processRewardSettlement } from '@/tasks/rewardSettlement';
+import { processStakeAccrualSnapshot } from '@/tasks/stakeAccrual';
+import { handleTxConfirmBatch, handleTxSendingBatch } from '@/tasks/transactions';
+import { executePoolDeflation, executeTaxConversion, rewardFundingWatch } from '@/tasks/keeper';
+import { apiError } from '@/lib/api';
 
 export async function POST(req: NextRequest) {
-    initCronJobs().catch(error => console.error('Failed to initialize cron jobs:', error));
+  const validationResponse = validateBearerToken(req);
+  if (validationResponse) return validationResponse;
 
+  try {
+    const { func, year, month, day, blockNumber } = await req.json();
+    const now = new Date();
+    const y = Number(year ?? now.getUTCFullYear());
+    const m = Number(month ?? now.getUTCMonth() + 1);
+    const d = Number(day ?? now.getUTCDate());
+    let result: unknown;
 
-    const validationResponse = validateBearerToken(req);
-    if (validationResponse) {
-      return validationResponse;
+    switch (func) {
+      case 'init':
+        result = await initCronJobs();
+        break;
+      case 'indexer':
+        result = await runIndexer();
+        break;
+      case 'tokenPrice':
+        result = await processTokenPrice();
+        break;
+      case 'nodeRelease':
+        result = await processNodeRelease();
+        break;
+      case 'performanceSnapshot':
+        result = await processPerformanceSnapshot(new Date(Date.UTC(y, m - 1, d)));
+        break;
+      case 'stakeAccrual':
+        result = await processStakeAccrualSnapshot(new Date(Date.UTC(y, m - 1, d + 1)));
+        break;
+      case 'rewardSettlement':
+        result = await processRewardSettlement(y, m, d);
+        break;
+      case 'settlement':
+        result = await settlement(y, m, d);
+        break;
+      case 'withdrawalSending':
+        result = await handleTxSendingBatch();
+        break;
+      case 'withdrawalConfirmations':
+        result = await handleTxConfirmBatch();
+        break;
+      case 'reconcileStake':
+        result = await reconcileStakeMirror();
+        break;
+      case 'rollbackIndexer':
+        result = await rollbackChainEventsFromBlock(Number(blockNumber || 0));
+        break;
+      case 'poolDeflation':
+        result = await executePoolDeflation();
+        break;
+      case 'taxConversion':
+        result = await executeTaxConversion();
+        break;
+      case 'rewardFundingWatch':
+        result = await rewardFundingWatch();
+        break;
+      default:
+        return NextResponse.json({ error: 'Invalid function' }, { status: 400 });
     }
-    
-    const { func, year, month, day } = await req.json();
-    // Use provided date parameters directly if available
-    const utcYear = year ?? new Date().getUTCFullYear();
-    const utcMonth = month ?? new Date().getUTCMonth() + 1; // Months are 0-based in JS
-    const utcDay = day ?? new Date().getUTCDate();
-    console.log(`manual task ${func} at ${utcYear}-${utcMonth}-${utcDay}`);
-
-    try {
-
-        switch (func) {
-            case 'settlement':
-                console.log('manual task settlement', utcYear, utcMonth, utcDay);
-                await settlement(utcYear, utcMonth, utcDay);
-                return NextResponse.json({
-                    status: 'success',
-                    message: 'Settlement completed'
-                });
-            case 'reRankAllUsers':
-                console.log('manual task reRankAllUsers', utcYear, utcMonth, utcDay);
-                await reRankAllUsers(utcYear, utcMonth, utcDay);
-                return NextResponse.json({
-                    status: 'success',
-                    message: 'Re-ranking completed'
-                });
-            case 'calculateAllStaticRewards':
-                console.log('manual task calculateAllStaticRewards', utcYear, utcMonth, utcDay);
-                await calculateAllStaticRewards(utcYear, utcMonth, utcDay);
-                return NextResponse.json({
-                    status: 'success',
-                    message: 'Static rewards calculation completed'
-                });
-
-            case 'updateDynamicRewards':
-                console.log('manual task updateAllSuperiorDynamicRewards', utcYear, utcMonth, utcDay);
-                await updateDynamicRewards(utcYear, utcMonth, utcDay);
-                return NextResponse.json({
-                    status: 'success',
-                    message: 'Superior dynamic rewards update completed'
-                });
-            /* case 'handleStaticDynamicRewardBatch':
-                console.log('manual task handleStaticDynamicRewardBatch', utcYear, utcMonth, utcDay);
-                await handleStaticDynamicRewardBatch();
-                return NextResponse.json({
-                    status: 'success',
-                    message: 'Static dynamic reward batch processing completed'
-                }); */
-            // case 'handleAirdropRewardBatch':
-            //     console.log('manual task handleAirdropRewardBatch', utcYear, utcMonth, utcDay);
-            //     await handleAirdropRewardBatch();
-            //     return NextResponse.json({
-            //         status: 'success',
-            //         message: 'Airdrop reward batch processing completed'
-            //     });
-
-            default:
-                return NextResponse.json({
-                    status: 'error',
-                    message: 'Invalid function'
-                });
-        }
-    } catch (error) {
-        console.error('Settlement error:', error);
-        return NextResponse.json(
-            { error: error instanceof Error ? error.message : 'Unknown error occurred' },
-            { status: 500 }
-        );
-    }
+    return NextResponse.json({ status: 'success', data: result });
+  } catch (error) {
+    return apiError(error, 500);
+  }
 }

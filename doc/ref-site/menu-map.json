@@ -1,0 +1,78 @@
+{
+ "首頁": {
+  "status": "ok",
+  "hash": "#/",
+  "url": "https://ktb.91kuaifa.com/#/"
+ },
+ "儀表盤": {
+  "status": "ok",
+  "hash": "#/pages/dashboard/index",
+  "url": "https://ktb.91kuaifa.com/#/pages/dashboard/index"
+ },
+ "交易": {
+  "status": "ok",
+  "hash": "#/pages/change/index",
+  "url": "https://ktb.91kuaifa.com/#/pages/change/index"
+ },
+ "質押": {
+  "status": "submenu",
+  "note": "菜单项仅展开子菜单：活期質押/長期質押",
+  "children": [
+   "活期質押",
+   "長期質押"
+  ]
+ },
+ "獎勵池": {
+  "status": "ok",
+  "hash": "#/pages/turbine/index",
+  "url": "https://ktb.91kuaifa.com/#/pages/turbine/index"
+ },
+ "邀請": {
+  "status": "ok",
+  "hash": "#/pages/team/index",
+  "url": "https://ktb.91kuaifa.com/#/pages/team/index"
+ },
+ "借貸": {
+  "status": "coming-soon",
+  "note": "点击仅弹出 toast「即將開放」，无页面"
+ },
+ "K盟": {
+  "status": "coming-soon",
+  "note": "点击仅弹出 toast「即將開放」，无页面（与借貸同类，未逐一验证toast文案）"
+ },
+ "全球通": {
+  "status": "coming-soon",
+  "note": "点击仅弹出 toast「即將開放」，无页面（与借貸同类，未逐一验证toast文案）"
+ },
+ "全球節點": {
+  "status": "ok",
+  "hash": "#/pages/node/index",
+  "url": "https://ktb.91kuaifa.com/#/pages/node/index"
+ },
+ "公告": {
+  "status": "ok",
+  "hash": "#/pages/notice/index",
+  "url": "https://ktb.91kuaifa.com/#/pages/notice/index"
+ },
+ "活期質押": {
+  "status": "ok",
+  "hash": "#/pages/staking/index",
+  "url": "https://ktb.91kuaifa.com/#/pages/staking/index"
+ },
+ "長期質押": {
+  "status": "ok",
+  "hash": "#/pages/staking/longterm",
+  "url": "https://ktb.91kuaifa.com/#/pages/staking/longterm"
+ },
+ "_routes": {
+  "首頁": "#/",
+  "儀表盤": "#/pages/dashboard/index",
+  "交易": "#/pages/change/index",
+  "活期質押": "#/pages/staking/index",
+  "長期質押": "#/pages/staking/longterm",
+  "獎勵池": "#/pages/turbine/index",
+  "邀請": "#/pages/team/index",
+  "全球節點": "#/pages/node/index",
+  "公告": "#/pages/notice/index"
+ }
+}

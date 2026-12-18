@@ -40,6 +40,8 @@ export default function Header() {
   const [referralCodeFromUrl, setReferralCodeFromUrl] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchUserInfo = async () => {
       if (!address) {
         setUserType(null);
@@ -48,26 +50,39 @@ export default function Header() {
       try {
         const response = await fetch(`/api/user/info?address=${address}`);
         if (!response.ok) {
-          setUserType(null);
+          if (!cancelled) setUserType(null);
           return;
         }
         const data = await response.json();
+        if (cancelled) return;
         setUserType(data?.type || null);
         const referralCode = searchParams.get("ref");
-        if (referralCode && !data.superior) {
+        if (referralCode && data?.address && !data.superior) {
           setReferralCodeFromUrl(referralCode);
-
-          // Add 500ms delay before showing the modal
           setTimeout(() => {
-            setShowRecommenderModal(true);
+            if (!cancelled) setShowRecommenderModal(true);
           }, 1000);
         }
       } catch {
-        setUserType(null);
+        if (!cancelled) setUserType(null);
       }
     };
+
+    const onUserInitialized = (event: Event) => {
+      const detail = (event as CustomEvent<{ address?: string }>).detail;
+      if (!detail?.address || !address || detail.address.toLowerCase() === address.toLowerCase()) {
+        fetchUserInfo();
+      }
+    };
+
     fetchUserInfo();
-  }, [address]);
+    window.addEventListener("ktb-user-initialized", onUserInitialized);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("ktb-user-initialized", onUserInitialized);
+    };
+  }, [address, searchParams]);
+
 
   return (
     <header className="absolute w-full z-30">

@@ -1,76 +1,58 @@
-import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
-import { TxFlowStatus, TxFlowType } from '@prisma/client';
-import decimal from 'decimal.js';
-import { ErrorCode } from '@/lib/errors';
+import { NextRequest, NextResponse } from 'next/server';
+import prisma from '@/lib/prisma';
+import { apiError } from '@/lib/api';
+import { RewardType, TxFlowStatus } from '@prisma/client';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  try {
+    const { address } = await request.json();
+    const normalized = String(address || '').toLowerCase();
+    if (!normalized) return NextResponse.json({ error: 'MISSING_WALLET_ADDRESS' }, { status: 400 });
 
-  const body = await request.json();
-  const { address } = body;
+    const [rewardGroups, staticAgg, subscriptions] = await Promise.all([
+      prisma.reward_flow.groupBy({
+        by: ['source_type', 'status', 'asset'],
+        where: { user_address: normalized },
+        _sum: { amount: true, amount_usdt: true },
+      }),
+      prisma.block_reward.aggregate({
+        where: { user_address: normalized },
+        _sum: { amount: true },
+      }),
+      prisma.node_subscription.findMany({ where: { user_address: normalized }, select: { id: true } }),
+    ]);
 
-  if (!address.toLowerCase()) {
-    return NextResponse.json({ error: ErrorCode.MISSING_WALLET_ADDRESS }, { status: 400 })
-  }
+    const releaseAgg = subscriptions.length
+      ? await prisma.node_release_log.aggregate({
+          where: { subscription_id: { in: subscriptions.map((item) => item.id) } },
+          _sum: { release_token: true, release_usdt: true },
+        })
+      : { _sum: { release_token: null, release_usdt: null } };
 
-  const txFlows = await prisma.tx_flow.groupBy({
-    by: ['status', 'type'],
-    where: {
-      user_address: address.toLowerCase(),
-      status: {
-        in: [TxFlowStatus.PENDING, TxFlowStatus.CONFIRMED]
+    const rewards = rewardGroups.map((row) => ({
+      source_type: row.source_type,
+      status: row.status,
+      asset: row.asset,
+      amount: row._sum.amount || 0,
+      amount_usdt: row._sum.amount_usdt || 0,
+    }));
+
+    return NextResponse.json({
+      data: {
+        static: {
+          amount: staticAgg._sum.amount || 0,
+        },
+        generation: rewards.filter((row) => row.source_type === RewardType.GENERATION),
+        team: rewards.filter((row) => row.source_type === RewardType.TEAM),
+        node_dividend: rewards.filter((row) => row.source_type === RewardType.NODE_DIVIDEND),
+        node_release: {
+          amount: releaseAgg._sum.release_token || 0,
+          amount_usdt: releaseAgg._sum.release_usdt || 0,
+        },
+        pending: rewards.filter((row) => row.status === TxFlowStatus.PENDING),
       },
-      type: {
-        in: [TxFlowType.NODE_REWARD, 
-          TxFlowType.NODE_DIFF_REWARD,
-          TxFlowType.STAKE_STATIC_REWARD, 
-          TxFlowType.STAKE_STATIC_DIRECT_REWARD, 
-          TxFlowType.STAKE_DYNAMIC_REWARD, 
-          TxFlowType.STAKE_DYNAMIC_INCUBATION_REWARD, 
-          TxFlowType.STAKE_DYNAMIC_NODE_INCUBATION_REWARD, 
-          TxFlowType.STAKE_DYNAMIC_NODE_REWARD,
-          TxFlowType.MARKET_EXPENSE,
-          TxFlowType.SECURITY_FUND,
-          TxFlowType.FEE_DIVIDEND,
-          TxFlowType.FEE_DIVIDEND_TOKEN
-        ]
-      }
-    },
-    _sum: {
-      amount: true
-    },
-  });
-
-  // Transform the array into nested object format and combine types
-  const result = txFlows.reduce((acc, flow) => {
-    const { type, status, _sum } = flow;
-    const amount = new decimal(_sum.amount || 0);
-    
-    // If this is one of the types to combine, use SPAWN_REWARD as the key
-    const keyType = /* type === TxFlowType.STAKE_DYNAMIC_REWARD || 
-                    type === TxFlowType.HONOR_REWARD ? 
-                    TxFlowType.SPAWN_REWARD :  */
-                    type;
-    
-    // Initialize type object if it doesn't exist
-    if (!acc[keyType]) {
-      acc[keyType] = {
-        [TxFlowStatus.PENDING]: 0,
-        [TxFlowStatus.CONFIRMED]: 0,
-        [TxFlowStatus.FAILED]: 0,
-        [TxFlowStatus.ABORT]: 0,
-        [TxFlowStatus.AUDITING]: 0,
-        [TxFlowStatus.REFUSED]: 0,
-      };
-    }
-    
-    // Add the amount to the correct status
-    acc[keyType][status] = new decimal(acc[keyType][status] || 0).add(amount).toNumber();
-    
-    return acc;
-  }, {} as Record<string, Record<TxFlowStatus, number>>);
-
-  return NextResponse.json({
-    data: result,
-  })
+    });
+  } catch (error) {
+    return apiError(error, 400);
+  }
 }

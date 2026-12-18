@@ -1,0 +1,127 @@
+import Decimal from 'decimal.js';
+import prisma from '@/lib/prisma';
+import { getCollectionWalletAddress, getNodePhaseConfigs, getNodeSaleStartAt, getUsdtTokenAddress } from '@/lib/config';
+import { GENESIS_NODE_CAPACITY, GENESIS_NODE_THRESHOLD_USDT, NODE_PERIOD_DAYS, POLYGON_USDT_DECIMALS } from '@/constants';
+import { isConfiguredAddress, verifyErc20Transfer } from '@/lib/chain';
+import { getUserByAddress } from '@/lib/user';
+
+if (typeof window !== 'undefined') {
+  throw new Error('src/lib/node.ts is server-only');
+}
+
+export async function getCurrentNodePhase(at = new Date()) {
+  const phases = await getNodePhaseConfigs();
+  const saleStart = await getNodeSaleStartAt();
+  if (!saleStart) throw new Error('NODE_SALE_NOT_STARTED');
+  const day = Math.floor((at.getTime() - saleStart.getTime()) / 86_400_000);
+  const phase = phases.find((item) => day >= item.startDay && day < item.endDay);
+  if (!phase) throw new Error('NODE_SALE_ENDED');
+  return phase;
+}
+
+export async function createNodeSubscription(params: {
+  address: string;
+  txHash: string;
+  amount: string | number;
+  periodDays: number;
+}) {
+  const address = params.address.toLowerCase();
+  const amount = new Decimal(params.amount);
+  if (!NODE_PERIOD_DAYS.includes(params.periodDays as 180 | 360)) throw new Error('INVALID_PERIOD');
+  if (amount.lte(0)) throw new Error('INVALID_AMOUNT');
+  if (!/^0x[a-fA-F0-9]{64}$/.test(params.txHash)) throw new Error('INVALID_TRANSACTION');
+
+  const existing = await prisma.node_subscription.findUnique({ where: { chain_order_id: params.txHash.toLowerCase() } });
+  if (existing) throw new Error('TRANSACTION_ALREADY_USED');
+
+  const user = await getUserByAddress(address);
+  if (!user) throw new Error('USER_NOT_FOUND');
+  const [collectionWallet, usdtAddress] = await Promise.all([getCollectionWalletAddress(), getUsdtTokenAddress()]);
+  if (!isConfiguredAddress(collectionWallet) || !isConfiguredAddress(usdtAddress)) {
+    throw new Error('NODE_CONFIG_NOT_READY');
+  }
+  await verifyErc20Transfer({
+    txHash: params.txHash,
+    tokenAddress: usdtAddress,
+    expectedFrom: address,
+    expectedTo: collectionWallet,
+    expectedAmount: amount,
+    decimals: POLYGON_USDT_DECIMALS,
+  });
+
+  const phase = await getCurrentNodePhase();
+  const discount = new Decimal(params.periodDays === 180 ? phase.discount180 : phase.discount360);
+  const totalValue = amount.div(discount);
+  const dailyRelease = totalValue.div(params.periodDays);
+
+  return await prisma.$transaction(async (tx) => {
+    const subscription = await tx.node_subscription.create({
+      data: {
+        user_address: address,
+        chain_order_id: params.txHash.toLowerCase(),
+        phase: phase.phase,
+        period_days: params.periodDays,
+        discount,
+        invest_usdt: amount,
+        total_value_usdt: totalValue,
+        daily_release: dailyRelease,
+        start_at: new Date(),
+      },
+    });
+
+    const genesis = await tx.genesis_node.upsert({
+      where: { user_address: address },
+      create: { user_address: address, accumulated: amount },
+      update: { accumulated: { increment: amount } },
+    });
+    const accumulated = new Decimal(genesis.accumulated.toString());
+    if (!genesis.qualified && accumulated.gte(GENESIS_NODE_THRESHOLD_USDT)) {
+      const qualifiedCount = await tx.genesis_node.count({ where: { qualified: true } });
+      if (qualifiedCount < GENESIS_NODE_CAPACITY) {
+        await tx.genesis_node.update({
+          where: { user_address: address },
+          data: { qualified: true, rank: qualifiedCount + 1 },
+        });
+      }
+    }
+
+    return subscription;
+  });
+}
+
+export async function getNodeOverview(address?: string) {
+  const normalized = address?.toLowerCase();
+  const [collectionWallet, usdtTokenAddress, phases, saleStart, qualifiedCount, subscriptions, genesis] = await Promise.all([
+    getCollectionWalletAddress(),
+    getUsdtTokenAddress(),
+    getNodePhaseConfigs(),
+    getNodeSaleStartAt(),
+    prisma.genesis_node.count({ where: { qualified: true } }),
+    normalized
+      ? prisma.node_subscription.findMany({ where: { user_address: normalized }, orderBy: { created_at: 'desc' } })
+      : Promise.resolve([]),
+    normalized ? prisma.genesis_node.findUnique({ where: { user_address: normalized } }) : Promise.resolve(null),
+  ]);
+
+  let releaseLogs: unknown[] = [];
+  if (normalized && subscriptions.length) {
+    releaseLogs = await prisma.node_release_log.findMany({
+      where: { subscription_id: { in: subscriptions.map((item) => item.id) } },
+      orderBy: { executed_at: 'desc' },
+      take: 100,
+    });
+  }
+
+  return {
+    collectionWallet,
+    usdtTokenAddress,
+    phases,
+    saleStartAt: saleStart?.toISOString() || null,
+    qualifiedCount,
+    capacity: GENESIS_NODE_CAPACITY,
+    thresholdUsdt: GENESIS_NODE_THRESHOLD_USDT,
+    subscriptions,
+    genesis,
+    releaseLogs,
+  };
+}

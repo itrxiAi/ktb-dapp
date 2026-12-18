@@ -1,1246 +1,339 @@
-import { Prisma, TxFlowType, TokenType, TxFlowStatus, UserType, transaction as Transaction } from '@prisma/client';
-import prisma from './prisma';
-import { getDirectSubordinates, getDirectSubordinatesWithBalance, isActive, cleanUserMiningLevelPerformanceCache, getSubordinatesWithBalanceDepth, SubordinateInfo } from './user';
-import { outTransferTokens } from '../utils/chain';
-import * as crypto from 'crypto';
-import * as bs58 from 'bs58';
-import { DB_BATCH, DEV_ENV } from '@/constants';
-import { getUTCTodayEnd, getUTCTodayStart } from '@/utils/dateUtils';
-import decimal from 'decimal.js';
-import { getLevelRewardRatio, getStakeRewardRate, getHotWalletAddress, getEnvironment, getAssembleTargetAddress, getStakeDirectRewardRate, getEqualRewardRate, getWithdrawTokenFeeRatio, getDirectRewardDepthDiff, getRewardBurningThreshold, getMiningCapExpansionByLevel } from './config';
-import { ErrorCode } from './errors';
-/*  */import { getCurrentPrice } from '@/utils/lbank';
-import { truncateNumber } from '@/utils/common';
-import { getPerformanceHistory } from './performanceHistory';
-import { getUserDepth, getUserMining, getUserPath } from './userCache';
-import { getTokenPrice } from './tokenPriceCandle';
+import Decimal from 'decimal.js';
+import { TokenType, TxFlowStatus, TxFlowType } from '@prisma/client';
+import prisma from '@/lib/prisma';
+import { creditOffchainBalance, debitOffchainBalance, getOffchainBalances } from '@/lib/offchain-balance';
+import { getKtbTokenAddress, getUsdtTokenAddress, getWithdrawFeeRatio } from '@/lib/config';
+import { CHAIN_CONFIRMATIONS, KTB_DECIMALS, POLYGON_USDT_DECIMALS } from '@/constants';
+import {
+  broadcastSignedTransaction,
+  getLatestBlockNumber,
+  polygonPublicClient,
+  prepareSignedErc20Transfer,
+} from '@/lib/chain';
 
-type BalanceUpdateParams = {
+if (typeof window !== 'undefined') {
+  throw new Error('src/lib/balance.ts is server-only');
+}
+
+export { creditOffchainBalance, debitOffchainBalance, getOffchainBalances };
+
+export function normalizeTokenType(tokenType?: string | null): TokenType {
+  return tokenType === TokenType.USDT || tokenType === 'USDT' ? TokenType.USDT : TokenType.KTB;
+}
+
+export async function getWithdrawFee(amount: Decimal) {
+  return amount.mul(await getWithdrawFeeRatio());
+}
+
+export async function requestWithdrawal(params: {
   address: string;
+  amount: string | number | Decimal;
+  tokenType?: string | null;
   toAddress?: string;
-  amount: decimal;
-  type: TxFlowType;
-  tokenType: TokenType;
-  txHash?: string;
-  redeemAt?: Date;
-  level?: number;
-};
+}) {
+  const address = params.address.toLowerCase();
+  const toAddress = (params.toAddress || address).toLowerCase();
+  if (!/^0x[a-fA-F0-9]{40}$/.test(toAddress)) throw new Error('INVALID_ADDRESS');
+  const tokenType = normalizeTokenType(params.tokenType);
+  const gross = new Decimal(params.amount);
+  if (gross.lte(0)) throw new Error('INVALID_AMOUNT');
+  const fee = await getWithdrawFee(gross);
+  const net = gross.minus(fee);
+  if (net.lte(0)) throw new Error('INVALID_AMOUNT');
 
-type TxFlowCreateParams = {
-  address: string;
-  toAddress?: string;
-  amount: decimal;
-  type: TxFlowType;
-  tokenType: TokenType;
-  txHash?: string | null;
-  description?: string | null;
-  status?: TxFlowStatus;
-  executedAt?: Date;
-};
-
-/**
- * Result of processRewardCap operation
- */
-type ProcessRewardCapResult = {
-  success: boolean;
-  actualAmount: decimal;
-  message: string | null;
-};
-
-/**
- * processRewardCap
- * @param address User's wallet address
- * @param amount Amount to subtract from reward cap
- * @param tx Prisma transaction client
- * @returns Result of the reward cap update operation
- */
-export async function processDynamicRewardCapBatch(address: string, dynamicR: decimal, incubationR: decimal, tokenPrice: decimal, year: number, month: number, day: number) {
-  const executedAt = new Date(Date.UTC(year, month - 1, day));
-
-  let needClean = false;
-  const currentBalance = await prisma.user_balance.findUnique({
-    where: { address }
-  });
-
-  // Validate that token_reward_cap is greater than the amount to be subtracted
-  if (!currentBalance) {
-    return {
-      success: false
-    };
-  }
-  await prisma.$transaction(async (tx) => {
-
-    let totalRewardCap = new decimal(currentBalance.stake_reward_cap);
-    //let currentDynamicRewardCap = new decimal(currentBalance.stake_dynamic_reward_cap);
-    let insufficientRewardCap = false;
-    //console.log(`processDynamicRewardCapBatch address:${address}, cap:${currentRewardCap}, nodeCap:${currentNodeRewardCap}, dynamicR:${dynamicR}, incubationR:${incubationR}, dynamicNodeR:${dynamicNodeR}, incubationNodeR:${incubationNodeR}`)
-
-    if (totalRewardCap.lte(new decimal(0))) {
-      return {
-        success: false,
-        actualAmount: new decimal(0),
-        message: ErrorCode.INSUFFICIENT_REWARD_CAP
-      };
-    }
-
-    let actualAmount = dynamicR
-
-    if (totalRewardCap.gt(new decimal(0)) && actualAmount.gt(new decimal(0))) {
-      if (totalRewardCap.lt(actualAmount)) {
-        actualAmount = totalRewardCap
-        insufficientRewardCap = true;
-      }
-      await tx.performance_history.update({
-        where: {
-          address_year_month_day: {
-            address,
-            year: executedAt.getUTCFullYear(),
-            month: executedAt.getUTCMonth() + 1,
-            day: executedAt.getUTCDate()
-          }
-        },
-        data: {
-          token_dynamic_reward: {
-            increment: actualAmount
-          }
-        }
-      })
-      await tx.tx_flow.create({
-        data: {
-          type: TxFlowType.STAKE_DYNAMIC_REWARD,
-          token_type: TokenType.TXT,
-          tx_hash: null,
-          status: TxFlowStatus.PENDING,
-          user_address: address,
-          description: JSON.stringify({
-            usdtAmount: actualAmount
-          }),
-          amount: actualAmount.div(tokenPrice),
-          executed_at: executedAt
-        }
-      });
-      totalRewardCap = totalRewardCap.sub(actualAmount);
-      // Subtract from currentDynamicRewardCap first, then from currentRewardCap if needed
-      // if (currentDynamicRewardCap.gte(actualAmount)) {
-      //   // If there's enough in dynamic reward cap, subtract only from there
-      //   currentDynamicRewardCap = currentDynamicRewardCap.sub(actualAmount);
-      // } else {
-      //   // If dynamic reward cap is not enough, use all of it and subtract the rest from currentRewardCap
-      //   const remainingAmount = actualAmount.sub(currentDynamicRewardCap);
-      //   currentRewardCap = currentRewardCap.sub(remainingAmount);
-      //   currentDynamicRewardCap = new decimal(0);
-      // }
-      // totalRewardCap = currentRewardCap.add(currentDynamicRewardCap);
-    }
-
-    actualAmount = incubationR
-
-    if (totalRewardCap.gt(new decimal(0)) && actualAmount.gt(new decimal(0))) {
-      if (totalRewardCap.lt(actualAmount)) {
-        actualAmount = totalRewardCap
-        insufficientRewardCap = true;
-      }
-      await tx.tx_flow.create({
-        data: {
-          type: TxFlowType.STAKE_DYNAMIC_INCUBATION_REWARD,
-          token_type: TokenType.TXT,
-          tx_hash: null,
-          status: TxFlowStatus.PENDING,
-          user_address: address,
-          description: JSON.stringify({
-            usdtAmount: actualAmount
-          }),
-          amount: actualAmount.div(tokenPrice),
-          executed_at: executedAt
-        }
-      });
-      totalRewardCap = totalRewardCap.sub(actualAmount);
-      //currentRewardCap = currentRewardCap.sub(actualAmount)
-      // Subtract from currentDynamicRewardCap first, then from currentRewardCap if needed
-      // if (currentDynamicRewardCap.gte(actualAmount)) {
-      //   // If there's enough in dynamic reward cap, subtract only from there
-      //   currentDynamicRewardCap = currentDynamicRewardCap.sub(actualAmount);
-      // } else {
-      //   // If dynamic reward cap is not enough, use all of it and subtract the rest from currentRewardCap
-      //   const remainingAmount = actualAmount.sub(currentDynamicRewardCap);
-      //   currentRewardCap = currentRewardCap.sub(remainingAmount);
-      //   currentDynamicRewardCap = new decimal(0);
-      // }
-      // totalRewardCap = currentRewardCap.add(currentDynamicRewardCap);
-    }
-
-    if (totalRewardCap.lte(new decimal(0))) {
-      needClean = true;
-    }
-
-    // actualAmount = dynamicNodeR
-
-    // if (currentNodeRewardCap.gt(new decimal(0)) && actualAmount.gt(new decimal(0))) {
-    //   if (currentNodeRewardCap.lt(actualAmount)) {
-    //     actualAmount = currentNodeRewardCap
-    //     insufficientRewardCap = true;
-    //   }
-    //   await tx.tx_flow.create({
-    //     data: {
-    //       type: TxFlowType.STAKE_DYNAMIC_NODE_REWARD,
-    //       token_type: TokenType.TXT,
-    //       tx_hash: null,
-    //       status: TxFlowStatus.PENDING,
-    //       user_address: address,
-    //       amount: actualAmount,
-    //       executed_at: executedAt
-    //     }
-    //   });
-    //   currentNodeRewardCap = currentNodeRewardCap.sub(actualAmount)
-    // }
-
-    // actualAmount = incubationNodeR
-
-    // if (currentNodeRewardCap.gt(new decimal(0)) && actualAmount.gt(new decimal(0))) {
-    //   if (currentNodeRewardCap.lt(actualAmount)) {
-    //     actualAmount = currentNodeRewardCap
-    //     insufficientRewardCap = true;
-    //   }
-    //   await tx.tx_flow.create({
-    //     data: {
-    //       type: TxFlowType.STAKE_DYNAMIC_NODE_INCUBATION_REWARD,
-    //       token_type: TokenType.TXT,
-    //       tx_hash: null,
-    //       status: TxFlowStatus.PENDING,
-    //       user_address: address,
-    //       amount: actualAmount,
-    //       executed_at: executedAt
-    //     }
-    //   });
-    //   currentNodeRewardCap = currentNodeRewardCap.sub(actualAmount)
-    // }
-    // if (insufficientRewardCap) {
-    //   console.log(`processDynamicRewardCapBatch insufficientRewardCap address:${address}, cap:${currentBalance.stake_reward_cap}, nodeCap:${currentBalance.token_node_dynamic_reward_cap}, dynamicR:${dynamicR}, incubationR:${incubationR}, dynamicNodeR:${dynamicNodeR}, incubationNodeR:${incubationNodeR}`)
-    // }
-
-    // if (specialMarketingR.gt(new decimal(0))) {
-    //   await tx.tx_flow.create({
-    //     data: {
-    //       type: TxFlowType.MARKET_EXPENSE,
-    //       token_type: TokenType.TXT,
-    //       tx_hash: null,
-    //       status: TxFlowStatus.PENDING,
-    //       user_address: address,
-    //       amount: specialMarketingR,
-    //       executed_at: executedAt
-    //     }
-    //   });
-    // }
-
-    // if (specialSecurityR.gt(new decimal(0))) {
-    //   await tx.tx_flow.create({
-    //     data: {
-    //       type: TxFlowType.SECURITY_FUND,
-    //       token_type: TokenType.TXT,
-    //       tx_hash: null,
-    //       status: TxFlowStatus.PENDING,
-    //       user_address: address,
-    //       amount: specialSecurityR,
-    //       executed_at: executedAt
-    //     }
-    //   });
-    // }
-
-
-    // Update user_balance table by subtracting the amount from token_reward_cap
-    await tx.user_balance.update({
-      where: { address },
+  return await prisma.$transaction(async (tx) => {
+    await debitOffchainBalance({ address, tokenType, amount: gross, tx });
+    return await tx.transaction.create({
       data: {
-        stake_reward_cap: totalRewardCap,
-      }
-    });
-  })
-
-  if (needClean) {
-    await cleanUserMiningLevelPerformanceCache(address);
-  }
-
-  return {
-    success: true
-  };
-}
-
-/**
- * processRewardCap
- * @param address User's wallet address
- * @param amount Amount to subtract from reward cap
- * @param tx Prisma transaction client
- * @returns Result of the reward cap update operation
- */
-export async function processRewardCap(address: string, amount: decimal, tx: Prisma.TransactionClient): Promise<ProcessRewardCapResult> {
-  const currentBalance = await tx.user_balance.findUnique({
-    where: { address }
-  });
-
-  // Validate that token_reward_cap is greater than the amount to be subtracted
-  if (!currentBalance) {
-    return {
-      success: false,
-      actualAmount: new decimal(0),
-      message: ErrorCode.SERVER_ERROR
-    };
-  }
-
-  const currentRewardCap = new decimal(currentBalance.stake_reward_cap);
-  if (currentRewardCap.eq(new decimal(0))) {
-    return {
-      success: false,
-      actualAmount: new decimal(0),
-      message: ErrorCode.INSUFFICIENT_REWARD_CAP
-    };
-  }
-
-  let actualAmount = amount
-  let message = null
-
-  if (currentRewardCap.gt(new decimal(0)) && currentRewardCap.lt(amount)) {
-    actualAmount = currentRewardCap
-    message = `Partial reward, expect:${amount}, actual:${actualAmount}`
-  }
-
-  // Update user_balance table by subtracting the amount from token_reward_cap
-  await tx.user_balance.update({
-    where: { address },
-    data: {
-      stake_reward_cap: { decrement: actualAmount }
-    }
-  });
-
-  return {
-    success: true,
-    actualAmount,
-    message
-  };
-}
-
-/**
- * processNodeRewardCap
- * @param address User's wallet address
- * @param amount Amount to subtract from reward cap
- * @param tx Prisma transaction client
- * @returns Result of the reward cap update operation
- */
-export async function processDynamicRewardCap(address: string, amount: decimal, tx: Prisma.TransactionClient): Promise<ProcessRewardCapResult> {
-  const currentBalance = await tx.user_balance.findUnique({
-    where: { address }
-  });
-
-  // Validate that token_reward_cap is greater than the amount to be subtracted
-  if (!currentBalance) {
-    return {
-      success: false,
-      actualAmount: new decimal(0),
-      message: ErrorCode.SERVER_ERROR
-    };
-  }
-
-  const currentRewardCap = new decimal(currentBalance.stake_dynamic_reward_cap);
-  if (currentRewardCap.eq(new decimal(0))) {
-    return {
-      success: false,
-      actualAmount: new decimal(0),
-      message: ErrorCode.INSUFFICIENT_REWARD_CAP
-    };
-  }
-
-  let actualAmount = amount
-  let message = null
-
-  if (currentRewardCap.gt(new decimal(0)) && currentRewardCap.lt(amount)) {
-    actualAmount = currentRewardCap
-    message = `Partial node reward, expect:${amount}, actual:${actualAmount}`
-  }
-
-  // Update user_balance table by subtracting the amount from token_reward_cap
-  await tx.user_balance.update({
-    where: { address },
-    data: {
-      stake_dynamic_reward_cap: { decrement: actualAmount }
-    }
-  });
-
-  return {
-    success: true,
-    actualAmount,
-    message
-  };
-}
-
-/**
- * processRewardCapAndFlow
- * @param address User's wallet address
- * @param amount Amount to subtract from reward cap
- * @param tx Prisma transaction client
- * @returns Result of the reward cap update operation
- */
-export async function processRewardCapAndFlow(
-  address: string,
-  amount: decimal,
-  tx: Prisma.TransactionClient,
-  data: Omit<Prisma.tx_flowCreateInput, 'user_address' | 'amount'>
-): Promise<ProcessRewardCapResult> {
-  const capResult = await processRewardCap(address, amount, tx)
-
-  if (capResult.message) {
-    console.warn(`Process reward cap: ${capResult.message} address: ${address} amount: ${amount}`)
-  }
-
-  if (capResult.success) {
-    await tx.tx_flow.create({
-      data: {
-        ...data,
-        user_address: address,
-        amount: capResult.actualAmount
-      }
-    });
-  }
-
-  return capResult;
-}
-
-/**
- * processRewardCapAndUpdateFlow
- * @param address User's wallet address
- * @param amount Amount to subtract from reward cap
- * @param tx Prisma transaction client
- * @param existingTxFlowId ID of the existing tx_flow to update
- * @param updateData Data to update in the tx_flow record
- * @returns Result of the reward cap update operation
- */
-export async function processRewardCapAndUpdateFlow(
-  address: string,
-  amount: decimal,
-  tx: Prisma.TransactionClient,
-  existingTxFlowId: number,
-  updateData: Omit<Prisma.tx_flowUpdateInput, 'id'>
-): Promise<ProcessRewardCapResult> {
-  const capResult = await processRewardCap(address, amount, tx)
-
-  if (capResult.message) {
-    console.warn(`Process reward cap: ${capResult.message} address: ${address} amount: ${amount}`)
-  }
-
-  if (capResult.success) {
-    // If amount is specified in updateData, add the new amount to it
-    if (updateData.amount) {
-      const existingTxFlow = await tx.tx_flow.findUnique({
-        where: { id: existingTxFlowId },
-        select: { amount: true }
-      });
-      if (existingTxFlow) {
-        updateData.amount = new decimal(existingTxFlow.amount).add(capResult.actualAmount);
-      }
-    }
-
-    await tx.tx_flow.update({
-      where: { id: existingTxFlowId },
-      data: updateData
-    });
-  }
-
-  return capResult;
-}
-
-/**
- * Process balance update based on transaction type
- * @param params Balance update parameters including address, amount, and transaction type
- * @param tx Prisma transaction client
- * @returns Array of Prisma transactions for tx_flow and balance updates
- * @throws Error if insufficient balance for decrement operations
- */
-export async function processBalanceUpdate(params: BalanceUpdateParams, tx: Prisma.TransactionClient) {
-  const { address, amount, type, tokenType } = params;
-
-  // Get current balance
-  const currentBalance = await tx.user_balance.findUnique({
-    where: { address }
-  });
-
-  if (!currentBalance) {
-    throw new Error('No balance record found');
-  }
-
-  // Check if we have sufficient balance for decrement operations
-  if (type === TxFlowType.OUT || type === TxFlowType.TRANSFER) {
-
-    switch (type) {
-      case TxFlowType.OUT:
-      case TxFlowType.TRANSFER:
-        if (tokenType === TokenType.TXT && currentBalance.token_points.lt(amount)) {
-          throw new Error(`Insufficient ${tokenType} points, current balance: ${currentBalance.token_points}, required: ${amount}`);
-        }
-        if (tokenType === TokenType.USDT && currentBalance.usdt_points.lt(amount)) {
-          throw new Error(`Insufficient ${tokenType} points, current balance: ${currentBalance.usdt_points}, required: ${amount}`);
-        }
-        break;
-    }
-  }
-
-  // Determine balance updates based on transaction type
-  const balanceUpdate: Prisma.user_balanceUpdateInput = {};
-
-  if (type === TxFlowType.TRANSFER) {
-    if (!params.toAddress) {
-      throw new Error('Missing toAddress for transfer');
-    }
-    const toBalanceUpdate: Prisma.user_balanceUpdateInput = {};
-    if (tokenType === TokenType.TXT) {
-      toBalanceUpdate.token_points = { increment: amount };
-    } else {
-      toBalanceUpdate.usdt_points = { increment: amount };
-    }
-
-    await tx.user_balance.upsert({
-      where: { address: params.toAddress },
-      create: {
-        address: params.toAddress,
-        usdt_points: tokenType === TokenType.USDT ? amount : 0,
-        token_points: tokenType === TokenType.TXT ? amount : 0,
-        token_locked_points: 0,
-        token_staked_points: 0,
-      },
-      update: toBalanceUpdate,
-    });
-  }
-
-  switch (type) {
-    case TxFlowType.IN:
-    case TxFlowType.NODE_REWARD:
-    case TxFlowType.NODE_DIFF_REWARD:
-    case TxFlowType.STAKE_STATIC_DIRECT_REWARD:
-    case TxFlowType.STAKE_STATIC_REWARD:
-    case TxFlowType.STAKE_DYNAMIC_REWARD:
-    case TxFlowType.STAKE_DYNAMIC_NODE_REWARD:
-    case TxFlowType.STAKE_DYNAMIC_INCUBATION_REWARD:
-    case TxFlowType.STAKE_DYNAMIC_NODE_INCUBATION_REWARD:
-    case TxFlowType.MARKET_EXPENSE:
-    case TxFlowType.SECURITY_FUND:
-    case TxFlowType.AIRDROP:
-    case TxFlowType.FEE_DIVIDEND:
-    case TxFlowType.FEE_DIVIDEND_TOKEN:
-      if (tokenType === TokenType.TXT) {
-        balanceUpdate.token_points = { increment: amount };
-      } else {
-        balanceUpdate.usdt_points = { increment: amount };
-      }
-      break;
-
-    case TxFlowType.OUT:
-    case TxFlowType.TRANSFER:
-      if (tokenType === TokenType.TXT) {
-        balanceUpdate.token_points = { decrement: amount };
-      } else {
-        balanceUpdate.usdt_points = { decrement: amount };
-      }
-      break;
-
-    case TxFlowType.STAKE:
-      balanceUpdate.token_staked_points = { increment: amount };
-      balanceUpdate.stake_reward_cap = { increment: (await getMiningCapExpansionByLevel(params.level)).mul(amount) };
-      break;
-
-  }
-
-  // Execute balance update
-  return await tx.user_balance.upsert({
-    where: { address },
-    create: {
-      address,
-      usdt_points: tokenType === TokenType.USDT && type === TxFlowType.IN ? amount : 0,
-      token_points: tokenType === TokenType.TXT && type === TxFlowType.IN ? amount : 0,
-      token_locked_points: type === TxFlowType.LOCK ? amount : 0,
-      token_staked_points: type === TxFlowType.STAKE ? amount : 0,
-    },
-    update: balanceUpdate,
-  });
-}
-
-/**
- * Create multiple transaction flow records in a batch
- */
-export async function createTxFlowBatch(params: TxFlowCreateParams[], tx: Prisma.TransactionClient) {
-  return await tx.tx_flow.createMany({
-    data: params.map(param => ({
-      user_address: param.address,
-      amount: param.amount,
-      type: param.type,
-      token_type: param.tokenType,
-      to_address: param.toAddress,
-      tx_hash: param.txHash,
-      status: param.status || TxFlowStatus.PENDING,
-      executed_at: param.executedAt || new Date(),
-      description: param.description
-    }))
-  });
-}
-
-export async function flashSwap(params: Omit<BalanceUpdateParams, 'type'>) {
-  const { address, amount } = params;
-  const tokenPrice = await getTokenPrice();
-  const usdtAmount = new decimal(amount).mul(new decimal(tokenPrice));
-
-  // Start transaction
-  await prisma.$transaction(async (prisma) => {
-    // Process balance update
-    await processBalanceUpdate({ amount: new decimal(amount).toDecimalPlaces(2, decimal.ROUND_DOWN) , type: TxFlowType.OUT, address: address, tokenType: TokenType.TXT }, prisma);
-    await processBalanceUpdate({ amount: new decimal(usdtAmount).toDecimalPlaces(2, decimal.ROUND_DOWN), type: TxFlowType.IN, address: address, tokenType: TokenType.USDT }, prisma);
-
-    // Create tx flows array starting with the confirmed stake
-    const txFlows: TxFlowCreateParams[] = [{
-      address,
-      amount,
-      type: TxFlowType.FLASH_SWAP,
-      tokenType: TokenType.TXT,
-      toAddress: address,
-      txHash: null,
-      status: TxFlowStatus.CONFIRMED,
-      description: JSON.stringify({
-        "usdtAmount": usdtAmount
-      }),
-      executedAt: new Date()
-    }];
-
-    console.log(`txflow: ${JSON.stringify(txFlows)}`)
-
-    // Create tx_flows in batch
-    await createTxFlowBatch(txFlows, prisma);
-
-    return;
-  });
-}
-
-export async function innerTransfer(params: Omit<BalanceUpdateParams, 'type'>) {
-  const { address, amount, txHash, toAddress } = params;
-  if (!toAddress) {
-    throw new Error('Missing toAddress for transfer');
-  }
-
-  // Start transaction
-  await prisma.$transaction(async (prisma) => {
-    // Process balance update
-    await processBalanceUpdate({ ...params, type: TxFlowType.OUT }, prisma);
-    await processBalanceUpdate({ ...params, type: TxFlowType.IN, address: toAddress }, prisma);
-
-    // Create tx flows array starting with the confirmed stake
-    const txFlows: TxFlowCreateParams[] = [{
-      address,
-      amount,
-      type: TxFlowType.TRANSFER,
-      tokenType: params.tokenType,
-      toAddress: params.toAddress,
-      txHash,
-      status: TxFlowStatus.CONFIRMED,
-      executedAt: new Date()
-    }];
-
-    console.log(`txflow: ${JSON.stringify(txFlows)}`)
-
-    // Create tx_flows in batch
-    await createTxFlowBatch(txFlows, prisma);
-
-    return;
-  });
-}
-
-/**
- * Get total staked reward
- */
-export async function getTotalStakedReward() {
-  const todayStart = getUTCTodayStart();
-  const todayEnd = getUTCTodayEnd();
-
-  return await prisma.$transaction(async (prisma) => {
-    // Get users with null superior
-    const users = await prisma.user_info.findMany({
-      where: {
-        superior: null
-      },
-      select: {
-        address: true
-      }
-    });
-
-    // Get their dynamic tx_flow records for today
-    const txFlows = await prisma.tx_flow.findMany({
-      where: {
-        user_address: {
-          in: users.map(user => user.address)
-        },
-        type: TxFlowType.STAKE_DYNAMIC_REWARD,
-        executed_at: {
-          gte: todayStart,
-          lte: todayEnd
-        }
-      },
-      select: {
-        description: true
-      }
-    });
-
-    // Get their static tx_flow records for today
-    const staticTxFlows = await prisma.tx_flow.findMany({
-      where: {
-        user_address: {
-          in: users.map(user => user.address)
-        },
-        type: TxFlowType.STAKE_STATIC_REWARD,
-        executed_at: {
-          gte: todayStart,
-          lte: todayEnd
-        }
-      },
-      select: {
-        amount: true
-      }
-    });
-
-    const dynamicSum = txFlows.reduce((sum, txFlow) => {
-      const description = txFlow.description ? JSON.parse(txFlow.description) : {};
-      return new decimal(sum).add(new decimal(description.subordinate_static || 0)).toNumber();
-    }, 0);
-
-    const staticSum = staticTxFlows.reduce((sum, flow) => new decimal(sum).add(new decimal(flow.amount)).toNumber(), 0);
-    return new decimal(dynamicSum).add(new decimal(staticSum)).toNumber();
-  });
-}
-
-export async function calculateDynamicReward(userId: number, tokenPrice: decimal, year: number, month: number, day: number) {
-
-  const user = await prisma.user_info.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      address: true,
-      superior: true,
-      level: true,
-      type: true
-    },
-  });
-  if (!user) {
-    return null;
-  }
-  const subordinates = await getDirectSubordinates(user.address);
-
-  const performances = await getPerformanceHistory([user.address, ...subordinates.map(sub => sub.address)], year, month, day);
-
-  // Create a Map to store performances by address
-  const performanceMap: Map<string, decimal> = new Map();
-  const dynamicRewardMap: Map<string, decimal> = new Map();
-  const miningMap: Map<string, decimal> = new Map();
-  const rewardRatio = new decimal(await getLevelRewardRatio(user.level))
-  // let nodeRewardRatio = new decimal(0)
-  // let nodeRewardRatioDiff = new decimal(0)
-  // if (user.type === UserType.COMMUNITY) {
-  //   nodeRewardRatio = await getStakeCommunityNodeRewardRatio()
-  //   nodeRewardRatioDiff = await getStakeCommunityNodeRewardDifRatio()
-  // } else if (user.type === UserType.GROUP) {
-  //   nodeRewardRatio = await getStakeGroupNodeRewardRatio()
-  //   nodeRewardRatioDiff = await getStakeGroupNodeRewardDifRatio()
-  // }
-
-  // Store performances for both user and subordinates in a single loop
-  performances.forEach((perf: { address: string; performance: decimal | null; token_staked_points: decimal | null; token_dynamic_reward: decimal | null }) => {
-    performanceMap.set(perf.address, perf.performance || new decimal(0));
-    miningMap.set(perf.address, perf.token_staked_points || new decimal(0));
-    dynamicRewardMap.set(perf.address, perf.token_dynamic_reward || new decimal(0));
-  });
-
-  // Calculate user's pure reward
-  const stakeRate = new decimal(await getStakeRewardRate());
-
-  let dynamicReward = new decimal(0)
-  let incubationReward = new decimal(0)
-  // let dynamicNodeReward = new decimal(0)
-  // let nodeIncubationReward = new decimal(0)
-  // let specialMarketing = new decimal(0)
-  // let specialSecurity = new decimal(0)
-
-  // Calculate total subordinate rewards
-  for (const sub of subordinates) {
-    const subPerformance = performanceMap.get(sub.address) || new decimal(0);
-    const subDynamicRewardBase = dynamicRewardMap.get(sub.address) || new decimal(0);
-    const subMining = miningMap.get(sub.address) || new decimal(0)
-    const subMiningReward = subMining.mul(stakeRate)
-    const subPerformanceBase = subPerformance.mul(stakeRate)
-    const performanceBase = (subPerformance.add(subMining)).mul(stakeRate)
-    const subLevel = sub.level;
-    const subRewardRatio = new decimal(await getLevelRewardRatio(subLevel || 0))
-
-    // if ((await getSpecialAddress()).includes(user.address)) {
-
-    //   // Special marketing
-    //   let subSpecialMarketing = new decimal(0)
-    //   subSpecialMarketing = performanceBase.mul(new decimal(await getSpecialMarketingRate()))
-    //   if (subSpecialMarketing.gt(0)) {
-    //     specialMarketing = specialMarketing.add(subSpecialMarketing)
-    //     specialSecurity = specialSecurity.add(subSpecialMarketing)
-    //   }
-    // }
-
-    // Sub reward diff
-    let subDynamicReward = new decimal(0)
-    let ratioDiff = rewardRatio.sub(subRewardRatio)
-    ratioDiff = ratioDiff.gt(new decimal(0)) ? ratioDiff : new decimal(0)
-    // 业绩提供级差奖励 + 本人提供动态奖励
-    subDynamicReward = subPerformanceBase.mul(ratioDiff).add(subMiningReward.mul(rewardRatio))
-    if (subDynamicReward.gt(0)) {
-      dynamicReward = dynamicReward.add(subDynamicReward)
-    }
-
-    // Sub incubation reward
-    let subIncubationReward = new decimal(0)
-    if (sub.level >= user.level && user.level > 0) {
-      subIncubationReward = subDynamicRewardBase.mul(new decimal(await getEqualRewardRate()))
-    }
-    if (subIncubationReward.gt(0)) {
-      incubationReward = incubationReward.add(subIncubationReward)
-    }
-
-    // let subNodeRewardRatio = new decimal(0)
-    // if (sub.type === UserType.COMMUNITY) {
-    //   subNodeRewardRatio = await getStakeCommunityNodeRewardRatio()
-    // } else if (sub.type === UserType.GROUP) {
-    //   subNodeRewardRatio = await getStakeGroupNodeRewardRatio()
-    // }
-
-    // Node mining pure reward
-    //let subNodeRewardDiff = new decimal(0)
-    //subNodeRewardDiff = performanceBase.mul(nodeRewardRatio).sub(subPerformanceBase.mul(subNodeRewardRatio))
-    // if (subNodeRewardDiff.gt(0)) {
-    //   dynamicNodeReward = dynamicNodeReward.add(subNodeRewardDiff)
-    // }
-
-    // Sub node incubation reward
-    // let subNodeIncubationReward = new decimal(0)
-    // if (subNodeRewardRatio.gte(nodeRewardRatio) && nodeRewardRatio.gt(new decimal(0))) {
-    //   subNodeIncubationReward = subDynamicRewardBase.mul(new decimal(nodeRewardRatioDiff))
-    // }
-    // if (subNodeIncubationReward.gt(0)) {
-    //   nodeIncubationReward = nodeIncubationReward.add(subNodeIncubationReward)
-    // }
-    console.log(`reward contribute: ${user.address} <- ${sub.address} dynamicR:${subDynamicReward}, incubationR:${subIncubationReward}`)
-  }
-  await processDynamicRewardCapBatch(user.address, dynamicReward, incubationReward, tokenPrice, year, month, day)
-}
-
-/**
- * Calculate and update dynamic reward for superior based on stake rewards
- * @param address User's address whose superior will receive the reward
- */
-export async function calculateStaticReward(address: string, stakedPoints: decimal, tokenPrice: decimal, year: number, month: number, day: number) {
-  const timestamp = new Date(Date.UTC(year, month - 1, day));
-
-  let stakeReward = new decimal(0);
-  let directReward = new decimal(0);
-
-
-  // Calculate reward for staked token (1%)
-  if (stakedPoints.lessThanOrEqualTo(0)) {
-    return
-  }
-  stakeReward = new decimal(stakedPoints)
-    .mul(await getStakeRewardRate());
-
-  const myPath = await getUserPath(address)
-  const myDepth = await getUserDepth(address);
-  const myPerformance = await getPerformanceHistory([address], year, month, day);
-  const myMining = await getUserMining(address)
-
-
-  if (myPerformance.length === 0) {
-    console.error(`No performance history found for address: ${address}, year: ${year}, month: ${month}, day: ${day}`)
-    return
-  }
-  const subordinateNum = myPerformance[0].subordinates_num;
-
-  const targetDepthsDiff = await getDirectRewardDepthDiff(subordinateNum);
-
-  let subordinates: SubordinateInfo[] = [];
-  for (const depth of targetDepthsDiff) {
-    subordinates = subordinates.concat(await getSubordinatesWithBalanceDepth(myPath, myDepth + depth));
-  }
-
-  let activeSubordinateStakedPoints = new decimal(0)
-  for (const sub of subordinates) {
-    if (isActive(sub) && sub.balance !== null) {
-      //const subActiveAmount = myMining.gte(await getRewardBurningThreshold()) ? sub.balance.token_staked_points : new decimal(Math.max(0, myMining.sub(sub.balance.token_staked_points).toNumber()))
-      const subActiveAmount = sub.balance.token_staked_points
-      activeSubordinateStakedPoints = activeSubordinateStakedPoints.add(subActiveAmount)
-    }
-  }
-  console.log(`activeSubordinateStakedPoints: ${activeSubordinateStakedPoints}, myMining: ${myMining}, getRewardBurningThreshold: ${await getRewardBurningThreshold()}`)
-
-  // Add active subordinates' staked points to stake reward
-  directReward = activeSubordinateStakedPoints.mul(await getStakeRewardRate()).mul(await getStakeDirectRewardRate(subordinateNum));
-
-  return await prisma.$transaction(async (prisma) => {
-    // Get user's token balances
-    if (stakeReward.gt(new decimal(0))) {
-      const stakeRewardReal = stakeReward.div(tokenPrice)
-
-      await processRewardCapAndFlow(address, stakeRewardReal, prisma, {
-        type: TxFlowType.STAKE_STATIC_REWARD,
-        token_type: TokenType.TXT,
-        description: JSON.stringify({
-          usdtAmount: stakeReward
-        }),
-        tx_hash: null,
-        status: TxFlowStatus.PENDING,
-        executed_at: timestamp
-      });
-    }
-
-    if (directReward.gt(new decimal(0))) {
-      const directRewardReal = directReward.div(tokenPrice)
-
-      await processRewardCapAndFlow(address, directRewardReal, prisma, {
-        type: TxFlowType.STAKE_STATIC_DIRECT_REWARD,
-        token_type: TokenType.TXT,
-        description: JSON.stringify({
-          usdtAmount: directReward
-        }),
-        tx_hash: null,
-        status: TxFlowStatus.PENDING,
-        executed_at: timestamp
-      });
-    }
-  }
-  );
-}
-
-export async function claim(params: Omit<BalanceUpdateParams, 'type'>) {
-  const { address, tokenType } = params;
-  let types: TxFlowType[] = [];
-  if (tokenType != TokenType.TXT) {
-    types.push(TxFlowType.NODE_REWARD);
-    types.push(TxFlowType.FEE_DIVIDEND);
-    types.push(TxFlowType.NODE_DIFF_REWARD);
-  } 
-  if ( tokenType != TokenType.USDT ){
-    types.push(TxFlowType.STAKE_STATIC_REWARD);
-    types.push(TxFlowType.STAKE_STATIC_DIRECT_REWARD);
-    types.push(TxFlowType.STAKE_DYNAMIC_REWARD);
-    types.push(TxFlowType.STAKE_DYNAMIC_NODE_REWARD);
-    types.push(TxFlowType.STAKE_DYNAMIC_INCUBATION_REWARD);
-    types.push(TxFlowType.STAKE_DYNAMIC_NODE_INCUBATION_REWARD);
-    types.push(TxFlowType.AIRDROP);
-    types.push(TxFlowType.FEE_DIVIDEND_TOKEN);
-    types.push(TxFlowType.MARKET_EXPENSE);
-    // if (await getSpecialSecurityClaimable()) {
-    //   types.push(TxFlowType.SECURITY_FUND);
-    // }
-  }
-
-  let sum = new decimal(0);
-
-  // Get all rewards that can be redeemed
-  while (true) {
-    const batch = await prisma.tx_flow.findMany({
-      where: {
-        user_address: address,
-        type: {
-          in: types
-        },
+        tx_hash: '',
+        from_address: address,
+        to_address: toAddress,
+        amount: net,
+        amount_fee: fee,
+        token_type: tokenType,
+        type: TxFlowType.OUT,
         status: TxFlowStatus.PENDING,
       },
-      select: {
-        amount: true,
-        id: true,
-        type: true,
-        token_type: true
-      },
-      orderBy: {
-        created_at: 'asc'
-      },
-      take: DB_BATCH, // Add pagination limit
-      //skip: skip // Start from first record
     });
-
-    if (batch.length === 0) {
-      console.log('No rewards found for address:', address);
-      break;
-    }
-
-    for (const txFlow of batch) {
-      sum = sum.add(txFlow.amount);
-      await prisma.$transaction(async (prisma) => {
-        await processBalanceUpdate({
-          address,
-          amount: txFlow.amount,
-          type: txFlow.type,
-          tokenType: txFlow.token_type
-        }, prisma);
-
-        await prisma.tx_flow.update({
-          where: {
-            id: txFlow.id
-          },
-          data: {
-            status: TxFlowStatus.CONFIRMED
-          }
-        });
-      });
-    }
-
-    if (batch.length < DB_BATCH) {
-      break;
-    }
-
-    //skip += DB_BATCH;
-  }
-  if (sum.eq(0)) {
-    return;
-  }
+  });
 }
 
-export async function assemble(params: Omit<BalanceUpdateParams, 'type'>) {
-  // add an out pending tx_flow
-  const txFlow = await prisma.transaction.create({
-    data: {
-      tx_hash: "",
-      from_address: (await getHotWalletAddress()).toString(),
-      to_address: (await getAssembleTargetAddress()).toString(),
-      amount: params.amount,
-      amount_fee: new decimal(0),
-      description: JSON.stringify({
-        hotWallet: (await getHotWalletAddress()).toString()
-      }),
-      token_type: params.tokenType,
-      type: TxFlowType.ASSEMBLE,
-      status: TxFlowStatus.PENDING,
-    }
-  });
+function withdrawalGrossAmount(row: { amount: Decimal; amount_fee: Decimal | null }) {
+  return new Decimal(row.amount.toString()).plus(row.amount_fee?.toString() || 0);
+}
 
-  let txHash: string;
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
 
-  try {
-    txHash = (await outTransferTokens((await getAssembleTargetAddress()).toString(), params.amount, params.tokenType)).txHash;
-  } catch (error) {
-    await prisma.transaction.update({
+async function refundUnbroadcastWithdrawal(txId: number, reason: string) {
+  const row = await prisma.transaction.findUnique({ where: { id: txId } });
+  if (!row || row.type !== TxFlowType.OUT) return false;
+
+  return await prisma.$transaction(async (tx) => {
+    const updated = await tx.transaction.updateMany({
       where: {
-        id: txFlow.id
+        id: txId,
+        type: TxFlowType.OUT,
+        status: { in: [TxFlowStatus.PENDING, TxFlowStatus.SENDING] },
+        OR: [{ tx_hash: null }, { tx_hash: '' }],
       },
       data: {
         status: TxFlowStatus.FAILED,
-        description: error instanceof Error ? error.message : String(error)
-      }
-    });
-    console.log(`Failed to transfer tokens: ${error instanceof Error ? error.message : String(error)}`);
-    throw new Error(ErrorCode.OPERATION_FAILED);
-  }
-  if (txHash) {
-    await prisma.transaction.update({
-      where: {
-        id: txFlow.id
+        error: reason,
       },
-      data: {
-        tx_hash: txHash
-      }
     });
-  }
-  return txHash;
-}
+    if (!updated.count) return false;
 
-async function getWithdrawFee(amount: decimal, tokenType: TokenType) {
-  if (tokenType === TokenType.USDT) {
-    return amount.mul(new decimal(await getWithdrawTokenFeeRatio()));
-  } else {
-    return amount.mul(new decimal(await getWithdrawTokenFeeRatio()));
-  }
-}
-
-/**
- * Helper function to withdraw points
- */
-export async function outPoints(params: Omit<BalanceUpdateParams, 'type'>) {
-
-  let txFlow;
-  // check: the last withdraw should be at least 10 minutes ago
-  const tenMinutesAgo = new Date();
-  tenMinutesAgo.setMinutes(tenMinutesAgo.getMinutes() - 10);
-
-  txFlow = await prisma.$transaction(async (prisma) => {
-
-    const latestWithdraw = await prisma.transaction.findFirst({
-      where: {
-        from_address: params.address,
-        type: TxFlowType.OUT,
-        token_type: params.tokenType
-      },
-      orderBy: {
-        created_at: 'desc'
-      }
+    await creditOffchainBalance({
+      address: row.from_address,
+      tokenType: row.token_type,
+      amount: withdrawalGrossAmount(row),
+      tx,
     });
-
-    if (latestWithdraw && (
-      latestWithdraw.status === TxFlowStatus.AUDITING || latestWithdraw.status === TxFlowStatus.PENDING
-    )) {
-      throw new Error(ErrorCode.FREQUENT_OPERATION);
-    }
-
-    const amountFee = await getWithdrawFee(new decimal(params.amount), params.tokenType);
-
-    await processBalanceUpdate({
-      address: params.address,
-      amount: new decimal(params.amount),
-      tokenType: params.tokenType,
-      type: TxFlowType.OUT
-    }, prisma);
-
-    // add an out pending tx_flow
-    return await prisma.transaction.create({
-      data: {
-        tx_hash: "",
-        from_address: params.address,
-        to_address: params.toAddress || '',
-        amount: new decimal(params.amount).sub(amountFee).toDecimalPlaces(2, decimal.ROUND_DOWN),
-        amount_fee: amountFee,
-        description: JSON.stringify({
-          hotWallet: (await getHotWalletAddress()).toString()
-        }),
-        token_type: params.tokenType,
-        type: TxFlowType.OUT,
-        status: TxFlowStatus.AUDITING,
-      }
-    });
+    return true;
   });
-
-  if (!txFlow) {
-    throw new Error(ErrorCode.OPERATION_FAILED);
-  }
-  return txFlow.id
 }
 
-/**
- * Set the status of a transaction as refused, visiable for user
- * @param txId 
- * @param pointsBack 
- * @returns 
- */
-export async function auditionOutRefused(txId: number) {
-  const tx = await prisma.transaction.findUnique({
+async function refundRevertedWithdrawal(row: {
+  id: number;
+  tx_hash: string | null;
+  from_address: string;
+  token_type: TokenType;
+  amount: Decimal;
+  amount_fee: Decimal | null;
+}) {
+  if (!row.tx_hash) return false;
+  return await prisma.$transaction(async (tx) => {
+    const updated = await tx.transaction.updateMany({
+      where: {
+        id: row.id,
+        type: TxFlowType.OUT,
+        status: { in: [TxFlowStatus.PENDING, TxFlowStatus.SUBMITTED] },
+        tx_hash: row.tx_hash,
+      },
+      data: {
+        status: TxFlowStatus.FAILED,
+        error: 'Transaction reverted on-chain',
+        confirmed_at: new Date(),
+      },
+    });
+    if (!updated.count) return false;
+
+    await creditOffchainBalance({
+      address: row.from_address,
+      tokenType: row.token_type,
+      amount: withdrawalGrossAmount(row),
+      tx,
+    });
+    return true;
+  });
+}
+
+async function recoverStaleSendingWithdrawals(limit = 20, staleMs = 15 * 60_000) {
+  const staleBefore = new Date(Date.now() - staleMs);
+  const rows = await prisma.transaction.findMany({
     where: {
-      id: txId,
       type: TxFlowType.OUT,
-      status: TxFlowStatus.AUDITING
-    }
+      status: TxFlowStatus.SENDING,
+      send_started_at: { lt: staleBefore },
+      OR: [{ tx_hash: null }, { tx_hash: '' }],
+    },
+    orderBy: { updated_at: 'asc' },
+    take: limit,
   });
-  if (!tx) {
-    throw new Error(`tx ${txId} not exist`);
+
+  let recovered = 0;
+  for (const row of rows) {
+    if (await refundUnbroadcastWithdrawal(row.id, 'Withdrawal sender stopped before broadcast')) recovered++;
   }
-  const amount = tx.amount_fee ? tx.amount.add(tx.amount_fee) : tx.amount;
-  const type = tx.token_type;
+  return recovered;
+}
 
-  await prisma.$transaction(async (prisma) => {
+async function processWithdrawalSendingLocked(limit: number, privateKey: string) {
+  const recovered = await recoverStaleSendingWithdrawals();
+  const unresolvedSubmitted = await prisma.transaction.findFirst({
+    where: {
+      type: TxFlowType.OUT,
+      status: TxFlowStatus.SUBMITTED,
+    },
+    orderBy: { submitted_at: 'asc' },
+    select: { id: true },
+  });
+  if (unresolvedSubmitted) {
+    return {
+      status: 'skipped',
+      reason: `withdrawal ${unresolvedSubmitted.id} is still submitted and must reach a chain result before sending newer nonces`,
+      recovered,
+    };
+  }
+
+  const rows = await prisma.transaction.findMany({
+    where: {
+      type: TxFlowType.OUT,
+      status: TxFlowStatus.PENDING,
+      OR: [{ tx_hash: null }, { tx_hash: '' }],
+    },
+    orderBy: { created_at: 'asc' },
+    take: limit,
+  });
+
+  let sent = 0;
+  let failedBeforeBroadcast = 0;
+  let uncertain = 0;
+  let skipped = 0;
+  let nextNonce: number | undefined;
+
+  for (const row of rows) {
+    const locked = await prisma.transaction.updateMany({
+      where: {
+        id: row.id,
+        type: TxFlowType.OUT,
+        status: TxFlowStatus.PENDING,
+        OR: [{ tx_hash: null }, { tx_hash: '' }],
+      },
+      data: {
+        status: TxFlowStatus.SENDING,
+        send_started_at: new Date(),
+        error: null,
+      },
+    });
+    if (!locked.count) {
+      skipped++;
+      continue;
+    }
+
+    let expectedHash: string | null = null;
+    let hashPersisted = false;
     try {
-      await processBalanceUpdate({
-        address: tx.from_address,
-        amount,
-        tokenType: type,
-        type: TxFlowType.IN // Since we're adding points back, this is an incoming transaction
-      }, prisma);
-
-      await prisma.transaction.update({
-        where: { id: txId },
-        data: {
-          status: TxFlowStatus.REFUSED
-        }
+      const tokenAddress = row.token_type === TokenType.USDT ? await getUsdtTokenAddress() : await getKtbTokenAddress();
+      const decimals = row.token_type === TokenType.USDT ? POLYGON_USDT_DECIMALS : KTB_DECIMALS;
+      const prepared = await prepareSignedErc20Transfer({
+        privateKey,
+        tokenAddress,
+        to: row.to_address || row.from_address,
+        amount: new Decimal(row.amount.toString()),
+        decimals,
+        nonce: nextNonce,
       });
-    } catch (error: any) {
-      console.error(`Transaction processing error: ${error.message}`, error);
-      throw error;
-    }
-  })
-}
+      expectedHash = prepared.hash;
 
-/**
- * Batch set the status of a transaction as passed, visiable for user
- */
-export async function auditionOutBatch() {
-  const txs = await prisma.transaction.findMany({
-    where: {
-      type: {
-        in: [TxFlowType.OUT, TxFlowType.BURNING]
-      },
-      status: TxFlowStatus.AUDITING
-    }
-  });
-  for (const tx of txs) {
-    await auditionOutTx(tx);
-  }
-}
-
-
-/**
- * Set the status of a transaction as passed, visiable for user
- * @param txId 
- * @param pointsBack 
- * @returns 
- */
-export async function auditionOutPassed(txId: number): Promise<string> {
-  const tx = await prisma.transaction.findUnique({
-    where: {
-      id: txId,
-      type: TxFlowType.OUT,
-      status: {
-        in: [TxFlowStatus.AUDITING, TxFlowStatus.FAILED]
-      }
-    }
-  });
-  if (!tx) {
-    throw new Error(`tx ${txId} not exist`);
-  } 
-  return await auditionOutTx(tx);
-}
-
-/**
- * Set the status of a transaction as passed, visiable for user
- * @param tx 
- * @param pointsBack 
- * @returns 
- */
-async function auditionOutTx(tx: Transaction): Promise<string> {
-  let txHash: string;
-  if (getEnvironment() === DEV_ENV) {
-    // Generate a random base58 string of correct length for Solana tx hash
-    const randomBytes = new Uint8Array(32);
-    crypto.getRandomValues(randomBytes);
-    txHash = bs58.encode(randomBytes);
-  } else {
-    if (!tx.to_address) {
-      throw new Error(ErrorCode.MISSING_WALLET_ADDRESS);
-    }
-    try {
-      txHash = (await outTransferTokens(tx.to_address, tx.amount, tx.token_type)).txHash;
-    } catch (error) {
-      await prisma.transaction.update({
+      const persisted = await prisma.transaction.updateMany({
         where: {
-          id: tx.id
+          id: row.id,
+          type: TxFlowType.OUT,
+          status: TxFlowStatus.SENDING,
+          OR: [{ tx_hash: null }, { tx_hash: '' }],
         },
         data: {
-          status: TxFlowStatus.FAILED,
-          description: error instanceof Error ? error.message : String(error)
-        }
+          status: TxFlowStatus.SUBMITTED,
+          tx_hash: prepared.hash,
+          sender_nonce: prepared.nonce,
+          submitted_at: new Date(),
+          error: null,
+        },
       });
-      console.log(`Failed to transfer tokens: ${error instanceof Error ? error.message : String(error)}`);
-      throw new Error(ErrorCode.OPERATION_FAILED);
+      if (!persisted.count) throw new Error('WITHDRAWAL_SUBMIT_STATE_CONFLICT');
+      hashPersisted = true;
+
+      const broadcastHash = await broadcastSignedTransaction(prepared.serializedTransaction);
+      if (broadcastHash.toLowerCase() !== prepared.hash.toLowerCase()) {
+        await prisma.transaction.updateMany({
+          where: { id: row.id, status: TxFlowStatus.SUBMITTED, tx_hash: prepared.hash },
+          data: { error: `Broadcast returned unexpected hash ${broadcastHash}` },
+        });
+        uncertain++;
+        break;
+      } else {
+        sent++;
+        nextNonce = prepared.nonce + 1;
+      }
+    } catch (error) {
+      const message = errorMessage(error);
+      if (hashPersisted && expectedHash) {
+        await prisma.transaction.updateMany({
+          where: { id: row.id, status: TxFlowStatus.SUBMITTED, tx_hash: expectedHash },
+          data: { error: `Broadcast result uncertain: ${message}` },
+        });
+        uncertain++;
+        break;
+      } else {
+        const refunded = await refundUnbroadcastWithdrawal(row.id, message);
+        if (refunded) failedBeforeBroadcast++;
+        else {
+          uncertain++;
+          break;
+        }
+      }
     }
   }
 
-  await prisma.transaction.update({
+  return { status: 'success', sent, failedBeforeBroadcast, uncertain, skipped, recovered };
+}
+
+const WITHDRAWAL_SENDER_ADVISORY_LOCK_KEY = 73192801;
+
+export async function processWithdrawalSending(limit = 20) {
+  const privateKey = process.env.WITHDRAW_WALLET_PRIVATE_KEY;
+  if (!privateKey) return { status: 'skipped', reason: 'WITHDRAW_WALLET_PRIVATE_KEY not configured' };
+
+  return await prisma.$transaction(async (tx) => {
+    const lockRows = await tx.$queryRaw<Array<{ locked: boolean }>>`
+      SELECT pg_try_advisory_xact_lock(${WITHDRAWAL_SENDER_ADVISORY_LOCK_KEY}) AS locked
+    `;
+    if (!lockRows[0]?.locked) return { status: 'skipped', reason: 'withdrawal sender is already running' };
+    return await processWithdrawalSendingLocked(limit, privateKey);
+  }, {
+    maxWait: 5_000,
+    timeout: Math.max(30_000, limit * 10_000),
+  });
+}
+
+export async function processWithdrawalConfirmations(limit = 50) {
+  const rows = await prisma.transaction.findMany({
     where: {
-      id: tx.id
+      type: TxFlowType.OUT,
+      status: { in: [TxFlowStatus.PENDING, TxFlowStatus.SUBMITTED] },
+      AND: [{ tx_hash: { not: null } }, { tx_hash: { not: '' } }],
     },
-    data: {
-      status: TxFlowStatus.PENDING,
-      tx_hash: txHash
-    }
+    orderBy: { updated_at: 'asc' },
+    take: limit,
   });
 
-  return txHash;
+  let confirmed = 0;
+  let failed = 0;
+  let waiting = 0;
+  for (const row of rows) {
+    if (!row.tx_hash) continue;
+    try {
+      const receipt = await polygonPublicClient.getTransactionReceipt({ hash: row.tx_hash as `0x${string}` });
+      const latest = await getLatestBlockNumber();
+      const confirmations = latest >= receipt.blockNumber ? latest - receipt.blockNumber + BigInt(1) : BigInt(0);
+      if (confirmations < BigInt(CHAIN_CONFIRMATIONS)) {
+        waiting++;
+        continue;
+      }
+
+      if (receipt.status === 'success') {
+        const updated = await prisma.transaction.updateMany({
+          where: {
+            id: row.id,
+            status: { in: [TxFlowStatus.PENDING, TxFlowStatus.SUBMITTED] },
+            tx_hash: row.tx_hash,
+          },
+          data: {
+            status: TxFlowStatus.CONFIRMED,
+            confirmed_at: new Date(),
+            error: null,
+          },
+        });
+        if (updated.count) confirmed++;
+      } else {
+        if (await refundRevertedWithdrawal(row)) failed++;
+      }
+    } catch {
+      waiting++;
+    }
+  }
+  return { status: 'success', confirmed, failed, waiting };
 }

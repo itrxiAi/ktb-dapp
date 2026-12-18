@@ -1,49 +1,99 @@
-import { PublicKey } from '@solana/web3.js';
-
-export const MEMO_PROGRAM_ID = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
-
-// USDT amounts for membership types (9 decimals)
-// export const GROUP_AMOUNT = 1_000_000_000;     // 1000 USDT
-// export const COMMUNITY_AMOUNT = 3_000_000_000;  // 3000 USDT
-
-// export const GROUP_POINTS = 1000 // 1000 points
-// export const COMMUNITY_POINTS = 3000; // 3000 points
-
-// Membership types
-export const GROUP_TYPE = 'GROUP' as const;
-export const COMMUNITY_TYPE = 'COMMUNITY' as const;
-export const NORMAL_TYPE = 'NORMAL' as const;
-export type MembershipType = typeof GROUP_TYPE | typeof COMMUNITY_TYPE | typeof NORMAL_TYPE;
-
-// environment
 export const DEV_ENV = 'development';
 export const PROD_ENV = 'production';
 
-// Operation time gap
-export const MAX_TIMESTAMP_GAP_MS = 20000; // 20 seconds in milliseconds
+export const POLYGON_CHAIN_ID = 137;
+export const POLYGON_USDT_ADDRESS = '0xc2132D05D31c914a87C6611C10748AEb04B58e8F' as const;
+export const POLYGON_USDT_DECIMALS = 6;
+export const KTB_DECIMALS = 18;
+export const QUICKSWAP_V2_ROUTER = '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff' as const;
+export const QUICKSWAP_V2_FACTORY = '0x5757371414417b8C6CAad45bAeF941aBc7d3Ab32' as const;
 
-// timeout
-export const MAX_TRANSACTION_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes in milliseconds
+export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
 
-// rate limit
-export const MAX_REQUESTS_PER_SECOND = 20; // Adjust as needed
+export const MAX_TIMESTAMP_GAP_MS = 20_000;
+export const MAX_REQUESTS_PER_SECOND = 20;
+export const DB_BATCH = 200;
+export const CHAIN_CONFIRMATIONS = 128;
+export const NODE_PAYMENT_DEFAULT_CONFIRMATIONS = 2;
 
-// data
-export const DB_BATCH = 2;
-
-// operations
+export const USER_INIT = 'USER_INIT' as const;
 export const UPDATE_REFERRAL = 'UPDATE_REFERRAL' as const;
+export const NODE_SUBSCRIBE = 'NODE_SUBSCRIBE' as const;
+export const WITHDRAW_OPERATION = 'WITHDRAW' as const;
+export const STAKE_SUBMIT = 'STAKE_SUBMIT' as const;
+export const STAKE_REDEEM = 'STAKE_REDEEM' as const;
+export const TURBO_CLAIM = 'TURBO_CLAIM' as const;
 
-// Decimal
-export const TOKEN_DECIMAL = 18;
+// Centralized staking timing: interest accrues per full 6h period, 1460 periods per year.
+export const STAKE_PERIOD_MS = 6 * 60 * 60 * 1000;
+export const STAKE_PERIODS_PER_YEAR = 1460;
+export const STAKE_FLEXIBLE_LOCK_MS = 24 * 60 * 60 * 1000;
+export const STAKE_FIXED_TERM_DAYS = { FIXED_180: 180, FIXED_360: 360 } as const;
+// Per-period rewards are floored to the token's smallest unit (18 decimals) to mirror
+// on-chain integer math and avoid infinite compounding dust.
+export const STAKE_REWARD_DECIMALS = 18;
 
-// TASK
 export const TASK_RUNNING = 'running' as const;
 export const TASK_COMPLETED = 'completed' as const;
 
+export const VALID_HOLDING_THRESHOLD_USDT = 100;
+export const MAX_DIRECT_REFERRALS = 30;
+export const GENESIS_NODE_THRESHOLD_USDT = 50_000;
+export const GENESIS_NODE_CAPACITY = 300;
 
+export const GENERATION_REWARD_TIERS = [
+  { investmentUsdt: 100, requiredReferrals: 1, generation: 1, rate: 0.15 },
+  { investmentUsdt: 200, requiredReferrals: 2, generation: 2, rate: 0.10 },
+  { investmentUsdt: 500, requiredReferrals: 3, generation: 3, rate: 0.06 },
+  { investmentUsdt: 800, requiredReferrals: 4, generation: 4, rate: 0.05 },
+  { investmentUsdt: 1000, requiredReferrals: 5, generation: 5, rate: 0.04 },
+  { investmentUsdt: 1500, requiredReferrals: 6, generation: 6, rate: 0.04 },
+  { investmentUsdt: 2000, requiredReferrals: 7, generation: 7, rate: 0.04 },
+  { investmentUsdt: 3000, requiredReferrals: 8, generation: 8, rate: 0.04 },
+  { investmentUsdt: 5000, requiredReferrals: 9, generation: 9, rate: 0.02 },
+  { investmentUsdt: 8000, requiredReferrals: 10, generation: 10, rate: 0.02 },
+  { investmentUsdt: 10000, requiredReferrals: 11, generation: 11, rate: 0.02 },
+] as const;
 
+export const GENERATION_RATES: Record<number, number> = {
+  1: 0.15,
+  2: 0.10,
+  3: 0.06,
+  4: 0.05,
+  5: 0.04,
+  6: 0.04,
+  7: 0.04,
+  8: 0.04,
+  9: 0.02,
+  10: 0.02,
+  11: 0.02,
+};
 
+export const TEAM_LEVEL_RATES: Record<number, number> = {
+  1: 0.05,
+  2: 0.10,
+  3: 0.15,
+  4: 0.20,
+  5: 0.25,
+  6: 0.30,
+  7: 0.35,
+  8: 0.40,
+  9: 0.45,
+  10: 0.50,
+};
 
+export const TEAM_LINE_HOLDING_THRESHOLDS: Record<number, number> = {
+  1: 30_000,
+  2: 80_000,
+  3: 150_000,
+  4: 300_000,
+  5: 500_000,
+  6: 800_000,
+};
 
-
+export const NODE_PERIOD_DAYS = [180, 360] as const;
+export const DEFAULT_NODE_PHASES = [
+  { phase: 1, startDay: 0, endDay: 30, discount180: 0.8, discount360: 0.5 },
+  { phase: 2, startDay: 30, endDay: 45, discount180: 0.8, discount360: 0.5 },
+  { phase: 3, startDay: 45, endDay: 60, discount180: 0.85, discount360: 0.6 },
+] as const;

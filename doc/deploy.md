@@ -28,6 +28,27 @@ REVOKE SELECT ON TABLE public.config FROM readonly_aitk;
 
 ```
 
+
+## 1.1 KTB keeper 钱包口径
+
+**归集钱包私钥不上服务器。** 归集钱包按冷钱包/线下钱包处理，只负责接收节点认购 USDT 和合约卖税 KTB。
+
+卖税变现始终使用 `TAX_KEEPER_PRIVATE_KEY` 对应地址自己的 KTB 余额；如果没有配置 `TAX_KEEPER_PRIVATE_KEY`，才回退使用 `KEEPER_PRIVATE_KEY`。运维口径固定为：
+
+1. 税 KTB 先进入归集钱包；
+2. 需要变现时，用归集钱包离线签名/线下操作，把税 KTB 转入独立的 tax keeper hot wallet；
+3. 后台只持有 tax keeper hot key，执行 QuickSwap 变现和分发；
+4. tax keeper 必须在 KTB 合约 `isFeeExempt` 中，否则卖出税币会再次扣税，后台会拒绝执行；
+5. 如果后台发现 tax keeper 地址等于归集钱包地址，说明归集钱包私钥可能被错误配置上服务器，执行会直接拒绝；
+6. `KEEPER_PRIVATE_KEY` 可单独作为 `burner` 只放少量 POL gas；如需进一步隔离，可为 burn 和 tax conversion 配置不同 hot key。
+
+后台状态同时展示归集钱包和 tax keeper 余额，`taxConversionReady` 只按 tax keeper 实际可卖余额判断，不再把归集钱包余额误认为可执行余额。
+
+其他控制：
+
+- `TAX_SWAP_SLIPPAGE_BPS` 控制卖税 swap 滑点保护，默认 100（1%）；
+- `REWARD_FUNDING_MIN_KTB/USDT` 监控提现钱包，`REWARD_POOL_MIN_KTB/USDT` 监控质押合约 `rewardPool`，0 表示只展示不预警。
+
 ## 2. 部署应用
 
 ``` bash
@@ -43,7 +64,7 @@ cp ./scripts/startup.sh ../startup.sh
 
 cd ..
 
-./../startup.sh
+./startup.sh
 ```
 
 启动 nginx

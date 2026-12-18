@@ -2,8 +2,8 @@ import { Metadata, Viewport } from "next";
 import "./css/style.css";
 
 export const metadata: Metadata = {
-  title: "TwinX",
-  description: "Decentralized crypto-autonomous community",
+  title: "KTB",
+  description: "KTB DApp on Polygon",
   icons: {
     icon: "/images/favicon.ico",
   }

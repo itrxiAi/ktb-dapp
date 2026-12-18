@@ -1,34 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import decimal from 'decimal.js';
-import { ErrorCode } from '@/lib/errors';
-import { getUserPartialPerformance, getUserTotalPerformance } from '@/lib/userCache';
+import { apiError } from '@/lib/api';
 
-/**
- * Get user points
- */
+async function performanceResponse(address: string) {
+  const normalized = address.toLowerCase();
+  const [latest, history] = await Promise.all([
+    prisma.performance_snapshot.findFirst({ where: { address: normalized }, orderBy: { created_at: 'desc' } }),
+    prisma.performance_snapshot.findMany({ where: { address: normalized }, orderBy: { created_at: 'desc' }, take: 30 }),
+  ]);
+  return NextResponse.json({ performance: latest?.team_holding_usdt || 0, latest, history });
+}
+
 export async function POST(req: NextRequest) {
   try {
-    // Get wallet address from query params
-    const { walletAddress, isPartial } = await req.json();
-
-    if (!walletAddress.toLowerCase()) {
-      return NextResponse.json(
-        { error: ErrorCode.MISSING_WALLET_ADDRESS },
-        { status: 400 }
-      );
-    }
-    
-    const performance = isPartial ? await getUserPartialPerformance(walletAddress.toLowerCase()) : await getUserTotalPerformance(walletAddress.toLowerCase())
-    
-    return NextResponse.json({
-      performance: performance
-    });
+    const { walletAddress } = await req.json();
+    return await performanceResponse(String(walletAddress || ''));
   } catch (error) {
-    console.error('Error fetching referrals:', error);
-    return NextResponse.json(
-      { error: ErrorCode.SERVER_ERROR },
-      { status: 500 }
-    );
+    return apiError(error, 400);
+  }
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    return await performanceResponse(String(req.nextUrl.searchParams.get('address') || ''));
+  } catch (error) {
+    return apiError(error, 400);
   }
 }

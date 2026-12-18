@@ -1,16 +1,51 @@
-import { NextResponse } from 'next/server'
-import { getEnvironment, getHotWalletAddress, getVersion, getMinWithdrawTokenAmount, getWithdrawInnerFee, getMinWithdrawUsdtAmount, getWithdrawTokenFeeRatio, getMiningTokenMinimalThreshold, getBurningAddress } from '@/lib/config'
+import { NextResponse } from 'next/server';
+import {
+  getCollectionWalletAddress,
+  getEnvironment,
+  getKtbTokenAddress,
+  getKtbUsdtPairAddress,
+  getQuickSwapRouterAddress,
+  getStakingContractAddress,
+  getUcardUrl,
+  getUsdtTokenAddress,
+  getWithdrawFeeRatio,
+} from '@/lib/config';
+import { KTB_DECIMALS, NODE_PAYMENT_DEFAULT_CONFIRMATIONS, POLYGON_CHAIN_ID, POLYGON_USDT_DECIMALS } from '@/constants';
 
 export async function POST() {
+  return await GET();
+}
+
+export async function GET() {
+  const [tokenAddress, stakingAddress, pairAddress, collectionWallet, usdtAddress, router, ucardUrl] = await Promise.all([
+    getKtbTokenAddress(),
+    getStakingContractAddress(),
+    getKtbUsdtPairAddress(),
+    getCollectionWalletAddress(),
+    getUsdtTokenAddress(),
+    getQuickSwapRouterAddress(),
+    getUcardUrl(),
+  ]);
   return NextResponse.json({
-    version: await getVersion(),
+    version: 'ktb-dapp',
     environment: getEnvironment(),
-    hotWalletAddress: await getHotWalletAddress(),
-    burningAddress: await getBurningAddress(),
-    minCashOutAmountToken: await getMinWithdrawTokenAmount(),
-    minCashOutAmountUsdt: await getMinWithdrawUsdtAmount(),
-    constantFee: await getWithdrawInnerFee(),
-    withdrawTokenFeeRatio: await getWithdrawTokenFeeRatio(),
-    miningTokenMinimalThreshold: await getMiningTokenMinimalThreshold()
-  })
+    chainId: POLYGON_CHAIN_ID,
+    tokenAddress,
+    ktbAddress: tokenAddress,
+    stakingAddress,
+    pairAddress,
+    collectionWallet,
+    hotWalletAddress: collectionWallet,
+    usdtAddress,
+    quickSwapRouter: router,
+    quickSwapRouterAddress: router,
+    ucardUrl,
+    tokenDecimals: KTB_DECIMALS,
+    usdtDecimals: POLYGON_USDT_DECIMALS,
+    withdrawTokenFeeRatio: await getWithdrawFeeRatio(),
+    minCashOutAmountToken: 0,
+    minCashOutAmountUsdt: 0,
+    constantFee: 0,
+    nodePaymentConfirmations: Number(process.env.NODE_PAYMENT_CONFIRMATIONS || NODE_PAYMENT_DEFAULT_CONFIRMATIONS),
+  });
 }

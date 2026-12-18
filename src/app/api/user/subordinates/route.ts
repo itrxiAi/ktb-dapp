@@ -1,65 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import decimal from 'decimal.js';
-import { ErrorCode } from '@/lib/errors';
-import { getAllSubordinates, getDirectSubordinatesWithBalance } from '@/lib/user';
+import { apiError } from '@/lib/api';
 
-/**
- * Get user points
- */
 export async function POST(req: NextRequest) {
   try {
-    // Get wallet address from query params
-    const { walletAddress, isDirect, nodeType } = await req.json();
+    const { walletAddress, isDirect } = await req.json();
+    const address = String(walletAddress || '').toLowerCase();
+    if (!address) return NextResponse.json({ error: 'MISSING_WALLET_ADDRESS' }, { status: 400 });
 
-    if (!walletAddress.toLowerCase()) {
-      return NextResponse.json(
-        { error: ErrorCode.MISSING_WALLET_ADDRESS },
-        { status: 400 }
-      );
-    }
+    const user = await prisma.user_info.findUnique({ where: { address }, select: { path: true } });
+    if (!user?.path) return NextResponse.json({ data: [], total: 0 });
 
+    const rows = await prisma.user_info.findMany({
+      where: isDirect
+        ? { superior: address }
+        : { path: { startsWith: `${user.path}.` } },
+      include: { balance: true },
+      orderBy: { created_at: 'asc' },
+      take: 500,
+    });
 
-    let subordinates = []
-    
-    // Find all subordinates
-    if (isDirect) {
-      subordinates = await getDirectSubordinatesWithBalance(walletAddress.toLowerCase())
-    } else {
-      const user = await prisma.user_info.findUnique({
-        where: {
-          address: walletAddress.toLowerCase()
-        },
-        select: {
-          path: true
-        }
-      })
-      if (!user || !user.path) {
-        return NextResponse.json(
-          { error: ErrorCode.SERVER_ERROR },
-          { status: 500 }
-        );
-      }
-      subordinates = await getAllSubordinates(user.path)
-      // Filter out the current user from the subordinates list
-      subordinates = subordinates.filter(sub => sub.address !== walletAddress.toLowerCase());
-    }
+    const addresses = rows.map((row) => row.address);
+    const snapshots = await prisma.performance_snapshot.findMany({
+      where: { address: { in: addresses } },
+      orderBy: { created_at: 'desc' },
+      distinct: ['address'],
+    });
+    const snapshotMap = new Map(snapshots.map((row) => [row.address, row]));
 
-    // Filter node type if nodeType exists
-    if (nodeType) {
-      subordinates = subordinates.filter(sub => sub.type === nodeType);
-    }
-
-    
     return NextResponse.json({
-      data: subordinates,
-      total: subordinates.length
+      data: rows.map((row) => ({
+        ...row,
+        type: 'NORMAL',
+        level: row.team_level,
+        snapshot: snapshotMap.get(row.address) || null,
+      })),
+      total: rows.length,
     });
   } catch (error) {
-    console.error('Error fetching referrals:', error);
-    return NextResponse.json(
-      { error: ErrorCode.SERVER_ERROR },
-      { status: 500 }
-    );
+    return apiError(error, 400);
   }
 }

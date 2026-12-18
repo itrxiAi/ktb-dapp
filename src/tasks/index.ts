@@ -1,110 +1,125 @@
 import cron from 'node-cron';
-import { reRankAllUsers } from '@/tasks/user';
-import { calculateAllStaticRewards, cleanPerformanceHistory, handleDividendRewardBatch, handleDynamicRewardCap, updateDynamicRewards } from './reward';
-import { handleTxConfirmBatch, handleTxSendingBatch } from '@/tasks/transactions';
 import '@/utils/logger';
-import { getAirdropCron, getSettlementCron, getTransactionConfirmCron } from '@/lib/config';
-import prisma from '@/lib/prisma';
-import { getSettlementStatus, setSettlementStatus } from '@/lib/taskCache';
-import { TASK_COMPLETED, TASK_RUNNING } from '@/constants';
-import { processTokenPrice } from './tokenPrice';
+import { getCronConfig } from '@/lib/config';
+import { runIndexer, reconcileStakeMirror } from '@/tasks/indexer';
+import { processTokenPrice } from '@/tasks/tokenPrice';
+import { processNodeRelease } from '@/tasks/nodeRelease';
+import { processPerformanceSnapshot } from '@/tasks/performance';
+import { processStakeAccrualSnapshot } from '@/tasks/stakeAccrual';
+import { processRewardSettlement } from '@/tasks/rewardSettlement';
+import { handleTxConfirmBatch, handleTxSendingBatch } from '@/tasks/transactions';
+import { executePoolDeflation, getKeeperStatus, rewardFundingWatch } from '@/tasks/keeper';
 
-// Use a global variable to track initialization across all instances
 declare global {
-  // Using var is required for mutable globals in TypeScript
-  // eslint-disable-next-line no-var
-  var cronJobsInitialized: boolean;
-  // eslint-disable-next-line no-var
-  var settlementRunning: boolean;
+  var cronJobsInitialized: boolean | undefined;
 }
 
-// Initialize global variables if they don't exist
-if (typeof global.cronJobsInitialized === 'undefined') {
-  global.cronJobsInitialized = false;
+function yesterdayUtc() {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1));
 }
 
-if (typeof global.settlementRunning === 'undefined') {
-  global.settlementRunning = false;
+async function safeRun(name: string, fn: () => Promise<unknown>) {
+  try {
+    const result = await fn();
+    console.log(`[cron] ${name} completed`, result || '');
+  } catch (error) {
+    console.error(`[cron] ${name} failed:`, error);
+  }
 }
 
 export async function initCronJobs() {
-  // Check the global initialization flag
-  if (global.cronJobsInitialized) {
-    console.log('Cron jobs already initialized')
-    return;
-  }
-  console.log('Initializing cron jobs...');
+  if (global.cronJobsInitialized) return { status: 'already_initialized' };
+  console.log('Initializing KTB cron jobs...');
 
-  const txConfirmCron = await getTransactionConfirmCron();
-  const settlementCron = await getSettlementCron();
-  const airdropCron = await getAirdropCron();
+  const [
+    fastCron,
+    nodeReleaseCron,
+    performanceSnapshotCron,
+    rewardSettlementCron,
+    reconciliationCron,
+    poolDeflationCron,
+    rewardFundingWatchCron,
+    stakeAccrualCron,
+  ] = await Promise.all([
+    getCronConfig('INDEXER_CRON', '* * * * *'),
+    getCronConfig('NODE_RELEASE_CRON', '0 9 * * *'),
+    getCronConfig('PERFORMANCE_SNAPSHOT_CRON', '59 23 * * *'),
+    getCronConfig('REWARD_SETTLEMENT_CRON', '20 0 * * *'),
+    getCronConfig('RECONCILIATION_CRON', '30 1 * * *'),
+    getCronConfig('POOL_DEFLATION_CRON', '0 2 * * *'),
+    getCronConfig('REWARD_FUNDING_WATCH_CRON', '0 * * * *'),
+    getCronConfig('STAKE_ACCRUAL_CRON', '7 * * * *'),
+  ]);
 
-  console.log(`Transaction confirm cron: ${txConfirmCron}, settlement cron: ${settlementCron}, airdrop cron: ${airdropCron}`)
-
-  // Process transactions confirm every minute
-  cron.schedule(txConfirmCron, async () => {
-    try {
-      await handleTxConfirmBatch();
-      //await handleTxSendingBatch();
-      await processTokenPrice();
-    } catch (error) {
-      console.error(`Error running transaction processor: ${error}`);
-    }
+  cron.schedule(fastCron, async () => {
+    await safeRun('indexer', runIndexer);
+    await safeRun('tokenPrice', processTokenPrice);
+    await safeRun('withdrawalSending', handleTxSendingBatch);
+    await safeRun('withdrawalConfirmations', handleTxConfirmBatch);
   });
 
-  // Process airdrop every month
-  /* cron.schedule(airdropCron, async () => {
-    console.log(`Running airdrop processor... ${new Date()}`);
-    try {
-      await handleAirdropRewardBatch();
-    } catch (error) {
-      console.error(`Error running airdrop processor: ${error}`);
-    }
-  }); */
+  cron.schedule(nodeReleaseCron, async () => {
+    await safeRun('nodeRelease', () => processNodeRelease());
+  }, { timezone: 'Asia/Shanghai' });
 
-  // Process balance check every hour
-  // cron.schedule(balanceCheckCron, async () => {
-  //   console.log('Running balance check...');
-  //   await balanceCheck();
-  // });
+  // Hourly local accrual keeps unclaimed rewards roughly current between the daily
+  // 23:59 snapshots. Fully off-chain; no staking indexer required.
+  cron.schedule(stakeAccrualCron, async () => {
+    await safeRun('stakeAccrualHourly', () => processStakeAccrualSnapshot(new Date()));
+  }, { timezone: 'UTC' });
 
-  // Settlement every day
-  cron.schedule(settlementCron, async () => {
-    try {
-      await settlement();
-    } catch (error) {
-      console.error(`Error running settlement: ${error}`);
-    }
-  }, {
-    timezone: 'UTC'
+  cron.schedule(performanceSnapshotCron, async () => {
+    // 23:59 UTC: accrue today's staking yield ledger and take the performance snapshot
+    // together, reading current chain state directly. No historical-block backfill in cron.
+    await safeRun('stakeAccrual', async () => {
+      const now = new Date();
+      const endOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+      const accrual = await processStakeAccrualSnapshot(endOfToday);
+      if (accrual.status !== 'success' || accrual.failed) throw new Error(`stake accrual incomplete: ${JSON.stringify(accrual)}`);
+      return accrual;
+    });
+    await safeRun('performanceSnapshot', () => processPerformanceSnapshot());
+  }, { timezone: 'UTC' });
+
+  cron.schedule(rewardSettlementCron, async () => {
+    const date = yesterdayUtc();
+    await safeRun('rewardSettlement', async () => {
+      const accrual = await processStakeAccrualSnapshot(new Date());
+      if (accrual.status !== 'success' || accrual.failed) throw new Error(`stake accrual incomplete: ${JSON.stringify(accrual)}`);
+      const rewards = await processRewardSettlement(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+      if (rewards.status !== 'success') throw new Error(`reward settlement incomplete: ${JSON.stringify(rewards)}`);
+      return rewards;
+    });
+  }, { timezone: 'UTC' });
+
+  cron.schedule(reconciliationCron, async () => {
+    await safeRun('stakeReconciliation', reconcileStakeMirror);
+  }, { timezone: 'UTC' });
+
+  cron.schedule(poolDeflationCron, async () => {
+    await safeRun('poolDeflation', executePoolDeflation);
+  }, { timezone: 'UTC' });
+
+  cron.schedule(rewardFundingWatchCron, async () => {
+    await safeRun('rewardFundingWatch', rewardFundingWatch);
+    await safeRun('keeperStatus', getKeeperStatus);
   });
-  // Set the global initialization flag
+
   global.cronJobsInitialized = true;
+  return { status: 'initialized' };
 }
 
-
 export async function settlement(utcYear?: number, utcMonth?: number, utcDay?: number) {
-  const executedAt = new Date();
-  const year = utcYear ?? executedAt.getUTCFullYear();
-  const month = utcMonth ?? executedAt.getUTCMonth() + 1;
-  const day = utcDay ?? executedAt.getUTCDate();
-  const status = await getSettlementStatus(year, month, day);
-  if (status === TASK_RUNNING || status === TASK_COMPLETED) {
-    console.log(`settlement already running at ${new Date()}, settlement date: ${year}-${month}-${day}`);
-    return;
-  }
-  await setSettlementStatus(year, month, day, TASK_RUNNING);
-  console.log(`settlement started at ${new Date()}, settlement date: ${year}-${month}-${day}`);
-  await handleDividendRewardBatch(year, month, day);
-  //await handleDynamicRewardCap(year, month, day);
-  // Temporarily disabled
-
-  await reRankAllUsers(year, month, day);
-  // should be enabled later
-  await calculateAllStaticRewards(year, month, day);
-  await updateDynamicRewards(year, month, day);
-  await cleanPerformanceHistory();
-  await setSettlementStatus(year, month, day, TASK_COMPLETED);
-  console.log(`settlement completed at ${new Date()}`)
-
+  const fallback = yesterdayUtc();
+  const year = utcYear ?? fallback.getUTCFullYear();
+  const month = utcMonth ?? fallback.getUTCMonth() + 1;
+  const day = utcDay ?? fallback.getUTCDate();
+  const snapshotDate = new Date(Date.UTC(year, month - 1, day));
+  const accrualCutoff = new Date(Date.UTC(year, month - 1, day + 1));
+  const accrual = await processStakeAccrualSnapshot(accrualCutoff);
+  if (accrual.status !== 'success' || accrual.failed) throw new Error(`stake accrual incomplete: ${JSON.stringify(accrual)}`);
+  const snapshot = await processPerformanceSnapshot(snapshotDate);
+  const rewards = await processRewardSettlement(year, month, day);
+  return { accrual, snapshot, rewards };
 }

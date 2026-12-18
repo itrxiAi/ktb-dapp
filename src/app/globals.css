@@ -1,38 +1,32 @@
-@import "tailwindcss";
+@import '../styles/wallet-adapter.css';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --ktb-background: #070516;
+  --ktb-foreground: #ffffff;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+html,
+body {
+  min-height: 100%;
+  overflow-x: hidden;
+  background: var(--ktb-background);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-start-rgb));
+  color: var(--ktb-foreground);
+  color-scheme: dark;
+  font-family: "PingFang SC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Import wallet adapter styles */
-@import '../styles/wallet-adapter.css';
-@import '../styles/gradient.css';
+/* Shared deep blue-violet shell used by src/app/[locale]/client-layout.tsx. */
+.ktb-app-shell {
+  background:
+    radial-gradient(circle at 86% 0%, rgba(111, 64, 210, 0.2) 0, rgba(111, 64, 210, 0.07) 23%, transparent 45%),
+    radial-gradient(circle at 8% 68%, rgba(32, 84, 164, 0.17) 0, rgba(32, 84, 164, 0.06) 24%, transparent 48%),
+    linear-gradient(180deg, #080716 0%, #070518 48%, #04030d 100%);
+}
+
+::selection {
+  background: rgba(181, 101, 255, 0.45);
+  color: #fff;
+}

@@ -1,5 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// KTB DApp Prisma schema
+// Chain asset state is mirrored from Polygon; off-chain reward withdrawals reuse transaction.
 
 generator client {
   provider = "prisma-client-js"
@@ -10,41 +10,20 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserType {
-  NORMAL
-  GROUP
-  COMMUNITY
-  GALAXY
-}
-
 enum TxFlowType {
   IN
   OUT
-  TRANSFER
-  ASSEMBLE
-  NODE_REWARD
-  NODE_DIFF_REWARD
-  STAKE
-  BURNING
-  UNSTAKE
-  STAKE_STATIC_REWARD
-  STAKE_STATIC_DIRECT_REWARD
-  STAKE_DYNAMIC_REWARD
-  STAKE_DYNAMIC_INCUBATION_REWARD
-  STAKE_DYNAMIC_NODE_REWARD
-  STAKE_DYNAMIC_NODE_INCUBATION_REWARD
-  MARKET_EXPENSE
-  SECURITY_FUND
-  CLAIM
-  LOCK
-  AIRDROP
-  FLASH_SWAP
-  FEE_DIVIDEND
-  FEE_DIVIDEND_TOKEN
+  ADJUSTMENT
+  NODE_RELEASE
+  GENERATION_REWARD
+  TEAM_REWARD
+  NODE_DIVIDEND
 }
 
 enum TxFlowStatus {
   PENDING
+  SENDING
+  SUBMITTED
   CONFIRMED
   FAILED
   ABORT
@@ -54,61 +33,75 @@ enum TxFlowStatus {
 
 enum TokenType {
   USDT
-  TXT
+  KTB
+}
+
+enum StakeType {
+  FLEXIBLE
+  FIXED_180
+  FIXED_360
+}
+
+enum StakeStatus {
+  ACTIVE
+  REDEEMING
+  CLOSED
+}
+
+enum RewardType {
+  GENERATION
+  TEAM
+  NODE_DIVIDEND
+  STAKE_REWARD
 }
 
 model user_info {
-  id            Int      @id @default(autoincrement()) // Auto-incrementing primary key
-  address       String   @unique // Solana wallet address
-  level         Int      @default(0) // User level
-  min_level     Int?     @default(0) // User min level
-  nonce         String?  // For wallet signature verification
-  type          UserType?
-  superior      String?  // Superior's Solana wallet address
-  path          String?  // Materialized path storing the hierarchy path
-  last_activity DateTime? // Last time user performed a point-earning action
+  id            Int      @id @default(autoincrement())
+  address       String   @unique
+  superior      String?
+  path          String?
+  depth         Int      @default(0)
+  team_level    Int      @default(0)
+  referral_code String?  @unique
+  is_valid      Boolean  @default(false)
+  nonce         String?
+  blacklist     Boolean?
+  balance       user_balance?
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
-  buy_at        DateTime?
-  balance       user_balance?
-  referral_code String? @unique
-  depth         Int     @default(0) // Depth in the hierarchy
-  blacklist     Boolean?
-  leader    String? // Galaxy leader
-  interest_active  Boolean?
 
   @@index([superior])
-  @@index([level])
-  @@index([depth])
   @@index([path])
+  @@index([team_level])
+  @@index([is_valid])
 }
 
 model user_balance {
-  address              String   @id // Solana wallet address
-  usdt_points         Decimal      @default(0) // USDT points balance
-  token_points        Decimal      @default(0) // token points balance
-  token_locked_points Decimal      @default(0) // Locked token points
-  token_staked_points Decimal      @default(0) // Staked token points
-  stake_reward_cap    Decimal      @default(0) // Stake reward cap
-  stake_dynamic_reward_cap    Decimal      @default(0) // Staked token points
-  created_at          DateTime @default(now())
-  updated_at          DateTime @updatedAt
-  user                user_info @relation(fields: [address], references: [address])
+  address                 String    @id
+  usdt_points             Decimal   @default(0)
+  token_points            Decimal   @default(0)
+  token_locked_points     Decimal   @default(0)
+  token_staked_points     Decimal   @default(0)
+  stake_reward_cap        Decimal   @default(0)
+  stake_dynamic_reward_cap Decimal  @default(0)
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @updatedAt
+  user                    user_info @relation(fields: [address], references: [address])
 }
 
 model tx_flow {
   id            Int           @id @default(autoincrement())
   user_address  String
-  to_address    String       @default("")
+  to_address    String        @default("")
   amount        Decimal
   type          TxFlowType
-  token_type    TokenType    // Type of token (USDT or TXT) @default(TXT)
-  tx_hash       String?      
-  status        TxFlowStatus @default(PENDING)
-  description   String?      // Optional description of the transaction
-  created_at    DateTime     @default(now())
-  updated_at    DateTime     @updatedAt
-  executed_at   DateTime     @default(now())
+  token_type    TokenType
+  tx_hash       String?
+  status        TxFlowStatus  @default(PENDING)
+  description   String?
+  created_at    DateTime      @default(now())
+  updated_at    DateTime      @updatedAt
+  executed_at   DateTime      @default(now())
 
   @@index([user_address])
   @@index([type])
@@ -116,64 +109,191 @@ model tx_flow {
 }
 
 model transaction {
-  id            Int              @id @default(autoincrement())
-  tx_hash       String?          
+  id            Int           @id @default(autoincrement())
+  tx_hash       String?
   from_address  String
   to_address    String
   type          TxFlowType
-  token_type    TokenType    // Type of token (USDT or TXT) @default(TXT)
+  token_type    TokenType
   amount        Decimal
   amount_fee    Decimal?
   tx_fee        Decimal?
-  status        TxFlowStatus @default(PENDING)
-  description   String?      // Optional description of the transaction
+  status        TxFlowStatus  @default(PENDING)
+  description   String?
   error         String?
-  created_at    DateTime     @default(now())
-  updated_at    DateTime     @updatedAt
+  sender_nonce  Int?
+  send_started_at DateTime?
+  submitted_at  DateTime?
+  confirmed_at  DateTime?
+  created_at    DateTime      @default(now())
+  updated_at    DateTime      @updatedAt
+
+  @@index([from_address, type, status])
+  @@index([tx_hash])
 }
 
 model schedule_process {
-  key   String @id @unique
-  value String
-
+  key        String   @id @unique
+  value      String
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 }
 
 model config {
-  key   String @id @unique
-  value String
-
+  key        String   @id @unique
+  value      String
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 }
 
 model proclaim {
-  id            Int           @id @default(autoincrement())
-  index         Int
-  locale        String
-  title         String
-  content       String @db.Text
-  picture       String       @default("")
-  display       Boolean
-  created_at    DateTime     @default(now())
-  updated_at    DateTime     @updatedAt
+  id         Int      @id @default(autoincrement())
+  index      Int
+  locale     String
+  title      String
+  content    String   @db.Text
+  picture    String   @default("")
+  display    Boolean
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 }
 
-model performance_history {
-  id                  Int           @id @default(autoincrement())
+model chain_event {
+  id           Int      @id @default(autoincrement())
+  tx_hash      String
+  log_index    Int
+  block_number Int
+  contract     String
+  event_name   String
+  user_address String?
+  data         Json
+  created_at   DateTime @default(now())
+
+  @@unique([tx_hash, log_index])
+  @@index([user_address, event_name])
+  @@index([block_number])
+}
+
+model stake_order {
+  id             Int         @id @default(autoincrement())
+  chain_order_id String      @unique
+  user_address   String
+  stake_type     StakeType
+  amount         Decimal
+  initial_amount Decimal     @default(0)
+  redeemed_amount Decimal    @default(0)
+  start_at       DateTime
+  end_at         DateTime?
+  status         StakeStatus
+  total_reward   Decimal     @default(0)
+  claimed_reward Decimal     @default(0)
+  accrual_synced_total Decimal @default(0)
+  accrual_synced_period Int    @default(0)
+  accrual_synced_at DateTime?
+  accrual_finalized Boolean    @default(false)
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+
+  @@index([user_address, status])
+}
+
+model block_reward {
+  id             Int      @id @default(autoincrement())
+  chain_order_id String
+  user_address   String
+  amount         Decimal
+  block_number   Int
+  period_index   Int
+  created_at     DateTime @default(now())
+
+  @@unique([chain_order_id, period_index])
+  @@index([user_address])
+}
+
+model node_subscription {
+  id               Int      @id @default(autoincrement())
+  user_address     String
+  chain_order_id   String?  @unique
+  phase            Int
+  period_days      Int
+  discount         Decimal
+  invest_usdt      Decimal
+  total_value_usdt Decimal
+  daily_release    Decimal
+  released_usdt    Decimal  @default(0)
+  claimed_token    Decimal  @default(0)
+  start_at         DateTime
+  status           String   @default("RELEASING")
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  @@index([user_address])
+  @@index([status])
+}
+
+model genesis_node {
+  id             Int      @id @default(autoincrement())
+  user_address   String   @unique
+  accumulated    Decimal  @default(0)
+  qualified      Boolean  @default(false)
+  rank           Int?
+  dividend_total Decimal  @default(0)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+}
+
+model performance_snapshot {
+  id                  Int      @id @default(autoincrement())
   address             String
-  performance         Decimal      @default(0)
-  token_staked_points   Decimal      @default(0)
-  token_dynamic_reward  Decimal     @default(0)
-  subordinates_num    Int @default(0)
+  self_stake_usdt     Decimal  @default(0)
+  self_node_usdt      Decimal  @default(0)
+  self_holding_usdt   Decimal  @default(0)
+  team_holding_usdt   Decimal  @default(0)
+  direct_holding_usdt Decimal  @default(0)
+  team_claimed_usdt   Decimal  @default(0)
+  team_size           Int      @default(0)
+  direct_count        Int      @default(0)
+  team_level          Int      @default(0)
+  token_price         Decimal
   year                Int
   month               Int
   day                 Int
-  created_at          DateTime     @default(now())
-  updated_at          DateTime     @updatedAt
+  created_at          DateTime @default(now())
 
   @@unique([address, year, month, day])
+  @@index([team_level])
+}
+
+model reward_flow {
+  id           Int           @id @default(autoincrement())
+  user_address String
+  from_address String
+  source_type  RewardType
+  generation   Int?
+  amount       Decimal
+  amount_usdt  Decimal
+  asset        TokenType
+  tx_hash      String?
+  dedupe_key   String?       @unique
+  status       TxFlowStatus  @default(PENDING)
+  created_at   DateTime      @default(now())
+
+  @@index([user_address, source_type])
+  @@index([from_address])
+  @@index([created_at])
+}
+
+model node_release_log {
+  id              Int      @id @default(autoincrement())
+  subscription_id Int
+  release_usdt    Decimal
+  token_price     Decimal
+  release_token   Decimal
+  executed_at     DateTime
+  created_at      DateTime @default(now())
+
+  @@unique([subscription_id, executed_at])
+  @@index([subscription_id])
 }
 
 enum TimeInterval {
@@ -186,17 +306,17 @@ enum TimeInterval {
 }
 
 model token_price_candle {
-  id            Int           @id @default(autoincrement())
-  interval      TimeInterval  // Time interval (5min, 15min, 30min, 1hour, 1day, 1week)
-  open_price    Decimal       // Opening price for this candle
-  close_price   Decimal       // Closing price for this candle
-  high_price    Decimal       // Highest price during this candle
-  low_price     Decimal       // Lowest price during this candle
-  volume        Decimal       @default(0) // Trading volume (can be mock data)
-  timestamp     DateTime      // Start time of this candle
-  created_at    DateTime      @default(now())
-  updated_at    DateTime      @updatedAt
+  id          Int          @id @default(autoincrement())
+  interval    TimeInterval
+  open_price  Decimal
+  close_price Decimal
+  high_price  Decimal
+  low_price   Decimal
+  volume      Decimal      @default(0)
+  timestamp   DateTime
+  created_at  DateTime     @default(now())
+  updated_at  DateTime     @updatedAt
 
-  @@unique([interval, timestamp]) // Ensure no duplicate candles for the same interval and timestamp
-  @@index([interval, timestamp])  // Index for efficient querying by interval and time
+  @@unique([interval, timestamp])
+  @@index([interval, timestamp])
 }

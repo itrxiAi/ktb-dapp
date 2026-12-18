@@ -48,8 +48,14 @@ export default function BottomNav() {
     {
       icon: "/images/v2/tabbar/chart.png",
       iconActive: "/images/v2/tabbar/chart-s.png",
-      href: "/token",
-      label: "chart",
+      href: "/swap",
+      label: "swap",
+    },
+    {
+      icon: "/images/v2/tabbar/top.png",
+      iconActive: "/images/v2/tabbar/top-s.png",
+      href: "/team",
+      label: "team",
     },
     {
       icon: "/images/v2/tabbar/top.png",
@@ -83,7 +89,7 @@ export default function BottomNav() {
     // Only trigger wallet connect for stake, earnings, and my pages
     if (
       !address &&
-      (href === "/stake" || href === "/earnings" || href === "/my")
+      (href === "/stake" || href === "/team" || href === "/earnings" || href === "/my")
     ) {
       e.preventDefault();
       triggerWalletConnect();
@@ -111,7 +117,7 @@ export default function BottomNav() {
               className="w-6 h-6"
             />
             <span
-              className="text-xs mt-1"
+              className="mt-1 text-[10px]"
               style={{ color: active ? "#0066CC" : "#ACACAC" }}
             >
               {t(item.label)}

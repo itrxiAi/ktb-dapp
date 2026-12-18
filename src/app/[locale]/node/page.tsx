@@ -1,1285 +1,716 @@
-"use client";
+'use client';
 
-import React, { Suspense, useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import LoadingSpinner from "@/components/LoadingSpinner";
-import LoadingSpinnerWithText from "@/components/LoadingSpinnerWithText";
-import decimal from "decimal.js";
-import {
-  COMMUNITY_TYPE,
-  DEV_ENV,
-  GROUP_TYPE,
-  MEMO_PROGRAM_ID,
-} from "@/constants";
-import { formatDate } from "@/utils/dateUtils";
-import bs58 from "bs58";
-import Image from "next/image";
-import { QRCodeModal } from "@/components/ui/qr-code-modal";
-import { useWalletRef, triggerWalletConnect } from "@/components/ui/wallet-ref";
-import { useAppKitAccount } from "@reown/appkit/react";
-import { useWriteContract } from "wagmi";
-import { TransactionModal } from "@/components/TransactionModal";
-import { NodeConfirmModal } from "@/components/NodeConfirmModal";
-import { RecommenderAlertModal } from "@/components/RecommenderAlertModal";
-import { TokenType, TxFlowStatus, UserType } from "@prisma/client";
-import { truncateDecimals } from "@/utils/common";
-import BorderCustom from "@/components/ui/border-custom";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useAppKit, useAppKitAccount } from '@reown/appkit/react';
+import { useChainId, useSignMessage, useSwitchChain, useWriteContract } from 'wagmi';
+import { waitForTransactionReceipt } from '@wagmi/core';
+import { isAddress, parseUnits } from 'viem';
+import { polygon } from 'wagmi/chains';
+import { config } from '@/config/wagmi';
+import { erc20Abi } from '@/lib/abis';
+import { NODE_PAYMENT_DEFAULT_CONFIRMATIONS, NODE_SUBSCRIBE, POLYGON_USDT_DECIMALS, ZERO_ADDRESS } from '@/constants';
+import { generateOperationHash } from '@/utils/operation';
 
-// Node Card Component
-interface NodeCardProps {
-  price: string;
-  present: string;
-  total: string;
-  referralReward: string;
-  dividendsReward: string;
-  rewardCap: string;
-  nodeType?: string;
-  referralCode?: string;
-  hasSuperior?: boolean;
-  handleCommunity?: (isBigNode: boolean, recommender: string) => Promise<void>;
+interface NodePhaseConfig {
+  phase: number;
+  startDay: number;
+  endDay: number;
+  discount180: number | string;
+  discount360: number | string;
 }
 
-const NodeCard: React.FC<NodeCardProps> = ({
-  price,
-  present,
-  total,
-  referralReward,
-  dividendsReward,
-  rewardCap,
-  nodeType,
-  hasSuperior = false,
-  handleCommunity,
-}) => {
-  const t = useTranslations("node");
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [showQRModal, setShowQRModal] = useState(false);
-  const { address } = useAppKitAccount();
-
-  // 根据节点类型确定显示信息
-  const isGroupNode = nodeType === UserType.GROUP;
-  const nodeTitle = isGroupNode ? t("node_info_text.GROUP.title") : t("node_info_text.COMMUNITY.title");
-  const titleFormat = isGroupNode ? t("node_info_text.GROUP.title_format") : t("node_info_text.COMMUNITY.title_format");
-
-
-  // 权益列表
-  const benefits = isGroupNode
-    ? [
-        t("node_info_text.GROUP.min_level"),
-        t("node_info_text.GROUP.reward_cap"),
-        t("node_info_text.GROUP.direct_reward"),
-        t("node_info_text.GROUP.dividends_reward"),
-        t("node_info_text.GROUP.platform_reward"),
-        t("node_info_text.GROUP.airdrop"),
-        t("node_info_text.GROUP.mining"),
-      ]
-    : [
-        t("node_info_text.COMMUNITY.min_level"),
-        t("node_info_text.COMMUNITY.reward_cap"),
-        t("node_info_text.COMMUNITY.direct_reward"),
-        //t("node_info_text.COMMUNITY.diff_reward"),
-        t("node_info_text.COMMUNITY.dividends_reward"),
-        t("node_info_text.COMMUNITY.platform_reward"),
-        t("node_info_text.COMMUNITY.airdrop"),
-        t("node_info_text.COMMUNITY.mining"),
-      ];
-
-  return (
-    <BorderCustom
-      type={2}
-      className="mb-2 bg-black border   overflow-hidden relative"
-      style={{
-        border: "1px solid #3B82F6",
-      }}
-    >
-      <div className="p-6 flex flex-col items-center">
-        {/* {t("node_icon")} */}
-        <Image
-          src={
-            isGroupNode
-              ? "/images/v2/node/group.png"
-              : "/images/v2/node/community.png"
-          }
-          alt={nodeTitle}
-          width={240}
-          height={188}
-        />
-
-        {/* {t("title_and_status")} */}
-        <div className="bg-blue-500 rounded-lg px-4 py-2 mt-2 mb-4">
-          <h3 className="text-black font-bold text-center">
-            {nodeTitle}{titleFormat}
-          </h3>
-        </div>
-
-        {/* {t("benefits_list")} */}
-        <BorderCustom
-          className=" p-4 mb-2 -mt-8"
-          style={{
-            border: "1px solid rgba(59, 130, 246, 0.3)",
-            paddingTop: "20px",
-          }}
-        >
-          {benefits.map((benefit, index) => (
-            <div key={index} className="flex items-center mb-1 last:mb-0">
-              <div className="w-1 h-1 bg-[#3B82F6] mr-2 rounded-full"></div>
-              <span
-                className="text-white text-xs"
-                style={{
-                  color: "rgba(255, 255, 255, 0.9)",
-                }}
-              >
-                {benefit}
-              </span>
-            </div>
-          ))}
-        </BorderCustom>
-
-        {/* {t("purchase_button")} */}
-        <button
-          onClick={() => {
-            if (!address) {
-              triggerWalletConnect();
-              return;
-            }
-            setShowConfirmModal(true);
-          }}
-          disabled={Number(present) === 0}
-          className={`w-full py-3 px-4 rounded-lg font-bold text-center mb-3`}
-          style={{
-            background: "linear-gradient(270deg, #2563EB 0%, #60A5FA 100%)",
-          }}
-        >
-          {price} USDT-{t("buy_now")}
-        </button>
-
-        {/* {t("invite_friends_button")} */}
-        <button
-          onClick={() => {
-            if (!address) {
-              triggerWalletConnect();
-              return;
-            }
-            setShowQRModal(true);
-          }}
-          style={{
-            border: "1px solid rgba(59, 130, 246, 0.3)",
-            background: "rgba(59, 130, 246, 0.08)",
-          }}
-          className="w-full py-3 px-4  font-medium text-center  text-white  flex items-center justify-center "
-        >
-          <Image
-            src="/images/v2/node/invite.png"
-            alt="Invite"
-            width={17}
-            height={14}
-            className="mr-1"
-          />
-          {t("invite_friends")}
-        </button>
-      </div>
-
-      <NodeConfirmModal
-        isOpen={showConfirmModal}
-        onClose={() => setShowConfirmModal(false)}
-        onConfirm={() => {
-          setShowConfirmModal(false);
-          handleCommunity?.(nodeType === UserType.COMMUNITY, "");
-        }}
-        isBigNode={nodeType === UserType.COMMUNITY}
-        price={price}
-      />
-
-      {/* QR Code Modal */}
-      {showQRModal && address && (
-        <QRCodeModal
-          isOpen={showQRModal}
-          onClose={() => setShowQRModal(false)}
-          publicKey={address?.toString()}
-          userType={nodeType || null}
-        />
-      )}
-    </BorderCustom>
-  );
-};
-
-// Node Reward Card Component
-interface NodeRewardCardProps {
-  iconSrc: string;
-  iconAlt: string;
-  title: string;
-  value: string;
-  unit: string;
-}
-
-const NodeRewardCard: React.FC<NodeRewardCardProps> = ({
-  iconSrc,
-  iconAlt,
-  title,
-  value,
-  unit,
-}) => {
-  return (
-    <div className="bg-black border border-gray-800 rounded-xl p-2">
-      <div className="flex items-center justify-center mb-2">
-        {/* <Image
-      src={iconSrc}
-      alt={iconAlt}
-      width={12}
-      height={12}
-    /> */}
-        <span className="text-[12px] text-gray-300 text-center">{title}</span>
-      </div>
-      {/* <Image
-    src={iconSrc}
-    alt={iconAlt}
-    width={12}
-    height={12}
-  /> */}
-      <div className="text-xg font-bold text-white text-center">
-        {value} {unit}
-      </div>
-    </div>
-  );
-};
-
-// Connected Node Details Component
-interface ConnectedNodeDetailsProps {
-  referralCode: string;
-  activationDate: string;
-  userType?: string | null;
-  level: number | null;
-  activePercent: number | null;
-  interestActive?: boolean;
-}
-
-const ConnectedNodeDetails: React.FC<ConnectedNodeDetailsProps> = ({
-  activationDate,
-  userType,
-  level,
-  activePercent,
-  interestActive,
-}) => {
-  const t = useTranslations("node");
-  const { address } = useAppKitAccount();
-  const [showQRModal, setShowQRModal] = useState(false);
-  const [currentDataType, setCurrentDataType] = useState<
-    "directCommunity" | "directGroup" | "indirectCommunity" | "indirectGroup"
-  >("directCommunity");
-
-  // State for referral stats
-  const [referralStats, setReferralStats] = useState({
-    directCommunity: { count: 0, label: t("direct_community_count") },
-    directGroup: { count: 0, label: t("direct_group_count") },
-    indirectCommunity: { count: 0, label: t("indirect_community_count") },
-    indirectGroup: { count: 0, label: t("indirect_group_count") },
-  });
-
-  const [nodeRewardData, setNodeRewardData] = useState({
-    referralRewards: 0,
-    communityRewards: 0,
-    incubationRewards: 0,
-    dividendsRewards: 0,
-  });
-
-  // Define types for referral data
-  interface ReferralItem {
-    address: string;
-    type: string;
-    time: string;
-  }
-
-  interface ReferralData {
-    directCommunity: ReferralItem[];
-    directGroup: ReferralItem[];
-    indirectCommunity: ReferralItem[];
-    indirectGroup: ReferralItem[];
-  }
-
-  // State for referral data
-  const [allReferralData, setAllReferralData] = useState<ReferralData>({
-    directCommunity: [],
-    directGroup: [],
-    indirectCommunity: [],
-    indirectGroup: [],
-  });
-
-  const fetchEarnings = async () => {
-    if (!address) return;
-    const earningsResponse = await fetch("/api/user/earnings", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        address: address.toString(),
-      }),
-    });
-
-    const earningsData = (await earningsResponse.json()).data;
-    setNodeRewardData({
-      referralRewards:
-        (earningsData.NODE_REWARD?.[TxFlowStatus.PENDING] || 0) +
-        (earningsData.NODE_REWARD?.[TxFlowStatus.CONFIRMED] || 0),
-      communityRewards:
-        (earningsData.STAKE_DYNAMIC_NODE_REWARD?.[TxFlowStatus.PENDING] || 0) +
-        (earningsData.STAKE_DYNAMIC_NODE_REWARD?.[TxFlowStatus.CONFIRMED] || 0),
-      incubationRewards:
-        (earningsData.STAKE_DYNAMIC_NODE_INCUBATION_REWARD?.[
-          TxFlowStatus.PENDING
-        ] || 0) +
-        (earningsData.STAKE_DYNAMIC_NODE_INCUBATION_REWARD?.[
-          TxFlowStatus.CONFIRMED
-        ] || 0),
-      dividendsRewards:
-        (earningsData.FEE_DIVIDEND?.[TxFlowStatus.PENDING] || 0) +
-        (earningsData.FEE_DIVIDEND?.[TxFlowStatus.CONFIRMED] || 0),
-    });
-  };
-
-  const formatAddress = (address: string) => {
-    return (
-      address.substring(0, 6) + "..." + address.substring(address.length - 4)
-    );
-  };
-
-  // Fetch referral data from API
-  const fetchReferralData = async () => {
-    if (!address) return;
-
-    try {
-      // Fetch direct referrals with COMMUNITY type
-      const directCommunityResponse = await fetch("/api/user/subordinates", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          walletAddress: address.toString(),
-          isDirect: true,
-          nodeType: UserType.COMMUNITY,
-        }),
-      });
-      const directCommunityData = (await directCommunityResponse.json()).data;
-
-      // Fetch direct referrals with GROUP type
-      const directGroupResponse = await fetch("/api/user/subordinates", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          walletAddress: address.toString(),
-          isDirect: true,
-          nodeType: UserType.GROUP,
-        }),
-      });
-      const directGroupData = (await directGroupResponse.json()).data;
-
-      // Fetch indirect referrals with COMMUNITY type
-      const indirectCommunityResponse = await fetch("/api/user/subordinates", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          walletAddress: address.toString(),
-          isDirect: false,
-          nodeType: UserType.COMMUNITY,
-        }),
-      });
-      const indirectCommunityData = (await indirectCommunityResponse.json())
-        .data;
-
-      // Fetch indirect referrals with GROUP type
-      const indirectGroupResponse = await fetch("/api/user/subordinates", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          walletAddress: address.toString(),
-          isDirect: false,
-          nodeType: UserType.GROUP,
-        }),
-      });
-      const indirectGroupData = (await indirectGroupResponse.json()).data;
-
-      // Format the data for display
-      const formatReferralData = (data: any) => {
-        return data.map((sub: any) => ({
-          address: formatAddress(sub.address),
-          type:
-            sub.type === UserType.COMMUNITY
-              ? t("community_title")
-              : t("group_title"),
-          time: formatDate(new Date(sub.buy_at || "")),
-        }));
-      };
-
-      // Format the data for each category
-      const formattedDirectCommunity = formatReferralData(directCommunityData);
-      const formattedDirectGroup = formatReferralData(directGroupData);
-      const formattedIndirectCommunity = formatReferralData(
-        indirectCommunityData
-      );
-      const formattedIndirectGroup = formatReferralData(indirectGroupData);
-
-      // Update the referral stats
-      setReferralStats({
-        directCommunity: {
-          count: directCommunityData?.length || 0,
-          label: t("direct_community_count"),
-        },
-        directGroup: {
-          count: directGroupData?.length || 0,
-          label: t("direct_group_count"),
-        },
-        indirectCommunity: {
-          count: indirectCommunityData?.length || 0,
-          label: t("indirect_community_count"),
-        },
-        indirectGroup: {
-          count: indirectGroupData?.length || 0,
-          label: t("indirect_group_count"),
-        },
-      });
-
-      // Update the referral data with formatted data
-      setAllReferralData({
-        directCommunity: formattedDirectCommunity,
-        directGroup: formattedDirectGroup,
-        indirectCommunity: formattedIndirectCommunity,
-        indirectGroup: formattedIndirectGroup,
-      });
-    } catch (error) {
-      console.error("Error fetching referral data:", error);
-    }
-  };
-
-  // Get current data based on selected type
-  const currentReferralData = allReferralData[currentDataType] || [];
-  const currentStats = referralStats[currentDataType];
-
-  // Fetch data on component mount and when address changes
-  useEffect(() => {
-    fetchReferralData();
-    fetchEarnings();
-  }, [address]);
-
-  // Handle sliding to previous data type
-  const handlePrevDataType = () => {
-    if (currentDataType === "directCommunity")
-      setCurrentDataType("directGroup");
-    else if (currentDataType === "directGroup")
-      setCurrentDataType("indirectCommunity");
-    else if (currentDataType === "indirectCommunity")
-      setCurrentDataType("indirectGroup");
-    else if (currentDataType === "indirectGroup")
-      setCurrentDataType("directCommunity");
-  };
-
-  // Handle sliding to next data type
-  const handleNextDataType = () => {
-    if (currentDataType === "directGroup")
-      setCurrentDataType("directCommunity");
-    else if (currentDataType === "indirectCommunity")
-      setCurrentDataType("directGroup");
-    else if (currentDataType === "indirectGroup")
-      setCurrentDataType("indirectCommunity");
-    else if (currentDataType === "directCommunity")
-      setCurrentDataType("indirectGroup");
-  };
-
-  // Format the activation date to match the design
-  const formattedDate = activationDate || "2025-05-01";
-
-  // 根据节点类型确定显示信息
-  const isGroupNode = userType === UserType.GROUP;
-  const isCommunityNode = userType === UserType.COMMUNITY;
-  const isGalaxyNode = userType === UserType.GALAXY;
-
-  // 节点标题和状态
-  const nodeTitle = isGroupNode
-    ? t("node_info_text.GROUP.title")
-    : isCommunityNode
-    ? t("node_info_text.COMMUNITY.title")
-    : t("node_info_text.GALAXY.title");
-  const isActivated = isGalaxyNode ? interestActive === true : true; // 银河节点根据interestActive判断激活状态，其他节点默认已激活
-  const statusText = isActivated ? t("activated") : t("unactivated");
-
-  // 节点图片
-  const nodeImage = isGroupNode
-    ? "/images/v2/node/group.png"
-    : isCommunityNode
-    ? "/images/v2/node/community.png"
-    : isActivated
-    ? "/images/v2/node/galaxy-active.png"
-    : "/images/v2/node/galaxy.png";
-
-  // 权益列表
-  const benefits = isGroupNode
-    ? [
-        t("node_info_text.GROUP.min_level"),
-        t("node_info_text.GROUP.reward_cap"),
-        t("node_info_text.GROUP.direct_reward"),
-        t("node_info_text.GROUP.dividends_reward"),
-        t("node_info_text.GROUP.platform_reward"),
-        t("node_info_text.GROUP.airdrop"),
-        t("node_info_text.GROUP.mining"),
-      ]
-    : isCommunityNode
-    ? [
-        t("node_info_text.COMMUNITY.min_level"),
-        t("node_info_text.COMMUNITY.reward_cap"),
-        t("node_info_text.COMMUNITY.direct_reward"),
-        //t("node_info_text.COMMUNITY.diff_reward"),
-        t("node_info_text.COMMUNITY.dividends_reward"),
-        t("node_info_text.COMMUNITY.platform_reward"),
-        t("node_info_text.COMMUNITY.airdrop"),
-        t("node_info_text.COMMUNITY.mining"),
-      ]
-    : [
-        t("node_info_text.GALAXY.direct_reward"),
-        //t("node_info_text.GALAXY.diff_reward"),
-        t("node_info_text.GALAXY.dividends_reward"),
-        t("node_info_text.COMMUNITY.platform_reward"),
-      ];
-
-  return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 pb-16 pt-28">
-        {/* Main Node Card */}
-        <div className="mx-4">
-          <BorderCustom
-            type={2}
-            className="bg-black overflow-hidden relative"
-            style={{
-              border: "1px solid #3B82F6",
-            }}
-          >
-            <div className="p-6 flex flex-col items-center">
-              {/* {t("node_icon")} */}
-              <Image src={nodeImage} alt={nodeTitle} width={240} height={188} />
-
-              {/* {t("title_and_status")} */}
-              <div className="flex items-center h-[40px] w-[250px] border border-blue-500 rounded-lg">
-                <div className="text-black font-bold text-lg bg-[#3B82F6] h-full flex-1 rounded-l-lg flex items-center justify-center">
-                  {nodeTitle}
-                </div>
-                <div
-                  className={`  text-lg flex-1 text-[#3B82F6] text-center bg-black relative z-10`}
-                >
-                  {statusText}
-                </div>
-              </div>
-
-              {/* {t("benefits_list")} */}
-              <BorderCustom
-                className="pt-4 pb-2 mb-4 w-full -mt-6"
-                style={{
-                  border: "1px solid rgba(59, 130, 246, 0.3)",
-                  paddingTop: "30px",
-                }}
-              >
-                {benefits.map((benefit, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center mb-1 last:mb-0 px-4"
-                  >
-                    <div className="w-1 h-1 bg-[#3B82F6] mr-2 rounded-full"></div>
-                    <span
-                      className={`text-xs ${
-                        userType === UserType.GROUP
-                          ? "text-white"
-                          : "text-[#60A5FA]"
-                      }`}
-                    >
-                      {benefit}
-                    </span>
-                  </div>
-                ))}
-                {/* {t("equity_status_or_activation_progress")} */}
-                {isActivated ? (
-                  <div
-                    className="text-[#3B82F6] text-md text-center pt-1 font-bold"
-                    style={{
-                      borderTop: "1px solid rgb(5, 47, 81)",
-                    }}
-                  >
-                    {t("equity_effective")}
-                  </div>
-                ) : isGalaxyNode && activePercent !== null ? (
-                  <div className="w-full  px-4 my-2">
-                    <div className="w-full bg-gray-700 rounded-full h-2">
-                      <div
-                        className=" h-2 rounded-full transition-all duration-300"
-                        style={{
-                          width: `${activePercent}%`,
-                          background:
-                            "linear-gradient(270deg, #2563EB 0%, #60A5FA 100%)",
-                        }}
-                      ></div>
-                    </div>
-                    <div className="text-xs text-[#3B82F6] flex flex-col mt-2">
-                      <span>
-                        {t("node_info_text.GALAXY.active_percent") + activePercent + '%'}
-                      </span>
-                      <span>{t("node_info_text.GALAXY.active_condition")}</span>
-                    </div>
-                  </div>
-                ) : null}
-              </BorderCustom>
-
-              {/* {t("invite_friends_button")} */}
-              <button
-                onClick={() => {
-                  if (address) {
-                    setShowQRModal((prev) => !prev);
-                  }
-                }}
-                className="w-full py-3 px-4 rounded-lg font-medium text-center text-black flex items-center justify-center"
-                style={{
-                  background:
-                    "linear-gradient(270deg, #2563EB 0%, #60A5FA 100%)",
-                }}
-              >
-                <Image
-                  src="/images/v2/node/invite-b.png"
-                  alt="Invite"
-                  width={17}
-                  height={14}
-                  className="mr-1"
-                />
-                {t("invite_friends")}
-              </button>
-            </div>
-          </BorderCustom>
-        </div>
-
-        {/* Node Reward Data Section */}
-        <div className="mx-4 mt-3">
-          <div className="bg-black overflow-hidden">
-            {/* Header */}
-            <div className="flex items-center">
-              <div className="w-1 h-5 bg-[#3B82F6] mr-1"></div>
-              <h2 className="text-md font-medium text-white">
-                {t("node_reward_data")}
-              </h2>
-            </div>
-
-            {/* Reward Cards Grid */}
-            <div className="grid grid-cols-2 gap-1 my-2">
-              <BorderCustom
-                className="bg-black border   p-2"
-                style={{
-                  border: "1px solid rgba(59, 130, 246, 0.3)",
-                }}
-              >
-                <div className="flex items-center justify-center mb-2">
-                  <Image
-                    src="/images/v2/node/icon1.png"
-                    alt="Referral"
-                    width={12}
-                    height={10}
-                    className="mr-1"
-                  />
-                  <span className="text-[12px] text-white ">
-                    {t("referral_reward")}
-                  </span>
-                </div>
-                <div className="text-sm font-bold text-white text-center">
-                  {truncateDecimals(nodeRewardData.referralRewards)} USDT
-                </div>
-              </BorderCustom>
-
-              <BorderCustom
-                className="bg-black border  p-2"
-                style={{
-                  border: "1px solid rgba(59, 130, 246, 0.3)",
-                }}
-              >
-                <div className="flex items-center justify-center mb-2">
-                  <Image
-                    src="/images/v2/node/icon2.png"
-                    alt="Referral"
-                    width={13}
-                    height={13}
-                    className="mr-1"
-                  />
-                  <span className="text-[12px] text-white ">
-                    {t("dividends_reward")}
-                  </span>
-                </div>
-                <div className="text-sm font-bold text-white text-center">
-                  {truncateDecimals(nodeRewardData.dividendsRewards)} TXT
-                </div>
-              </BorderCustom>
-            </div>
-            <div className="flex justify-center">
-              <BorderCustom
-                className="bg-black border  p-2 col-span-2 w-1/2"
-                style={{
-                  border: "1px solid rgba(59, 130, 246, 0.3)",
-                }}
-              >
-                <div className="flex items-center justify-center mb-2">
-                  <Image
-                    src="/images/v2/node/icon3.png"
-                    alt="Referral"
-                    width={12}
-                    height={12}
-                    className="mr-1"
-                  />
-                  <span className="text-[12px] text-white ">
-                    {t("platform_reward")}
-                  </span>
-                </div>
-                <div className="text-sm font-bold text-white text-center">
-                  0.00 TXT
-                </div>
-              </BorderCustom>
-            </div>
-          </div>
-        </div>
-
-        {/* Node Promotion Data Section */}
-        <div className="mx-4 mt-3">
-          <div className="bg-black overflow-hidden">
-            {/* Header */}
-            <div className="flex items-center">
-              <div className="w-1 h-5 bg-[#3B82F6] mr-1"></div>
-              <h2 className="text-md font-medium text-white">
-                {t("node_promotion")}
-              </h2>
-            </div>
-
-            {/* Referral Count with Sliding */}
-            <div
-              style={{
-                background: "linear-gradient(270deg, #2563EB 0%, #60A5FA 100%)",
-              }}
-              className=" px-4 py-2 flex items-center justify-between text-black rounded-t-lg mt-2"
-            >
-              <button onClick={handlePrevDataType} className="text-white">
-                <Image
-                  src="/images/v2/node/left-arrow.png"
-                  alt="Prev"
-                  width={10}
-                  height={14}
-                />
-              </button>
-              <div className="text-center font-bold">
-                <div className=" text-xs">{currentStats.label}</div>
-                <div className="text-xs ">{currentStats.count}</div>
-              </div>
-              <button onClick={handleNextDataType} className="text-white">
-                <Image
-                  src="/images/v2/node/right-arrow.png"
-                  alt="Next"
-                  width={10}
-                  height={14}
-                />
-              </button>
-            </div>
-
-            {/* Referral Table */}
-            <BorderCustom
-              className="p-2"
-              style={{
-                border: "1px solid rgba(59, 130, 246, 0.3)",
-              }}
-            >
-              <div className="grid grid-cols-3 text-[#3B82F6] text-xs mb-2">
-                <div>{t("address")}</div>
-                <div className="text-center">{t("type")}</div>
-                <div className="text-right">{t("time")}</div>
-              </div>
-
-              {/* Table Rows */}
-              {currentReferralData.length > 0 ? (
-                currentReferralData.map((item, index) => (
-                  <div
-                    key={index}
-                    className="grid grid-cols-3 py-3 border-b border-gray-800 text-white text-xs"
-                  >
-                    <div className="truncate">{item.address}</div>
-                    <div className="text-center">{item.type}</div>
-                    <div className="text-right">{item.time}</div>
-                  </div>
-                ))
-              ) : (
-                <div className="text-center text-gray-400 py-4 text-sm">
-                  {t("no_referrals_found")}
-                </div>
-              )}
-            </BorderCustom>
-          </div>
-        </div>
-
-        {/* QR Code Modal */}
-        {showQRModal && address && (
-          <QRCodeModal
-            isOpen={showQRModal}
-            onClose={() => setShowQRModal(false)}
-            publicKey={address?.toString()}
-            userType={userType || null}
-          />
-        )}
-      </div>
-    </div>
-  );
-};
-
-// Node data type definitions
-interface NodeData {
-  price_display: number;
-  price_transfer: number;
-  maxNum: number;
-  leftNum: number;
-  referralReward: number;
-  minLevel: number;
-  incubationReward: number;
-  dynamicRewardCap: number;
-  dynamicRewardCapIncrement: number;
-  dividendReward: number;
-}
-
-interface NodesData {
-  groupNode: NodeData;
-  communityNode: NodeData;
-}
-
-interface Env {
-  environment: string;
-  hotWalletAddress: string;
-}
-
-// Node Market Component (shown when wallet is not connected or user doesn't own a node)
-interface NodeMarketProps {
-  nodeData: NodesData | null;
-  userInfo: {
-    type: string | null;
-    level: number | null;
-    superior: string | null;
-    referral_code: string | null;
-    created_at: string | null;
-    buy_at: string | null;
+interface NodeOverview {
+  collectionWallet: string;
+  usdtTokenAddress?: string;
+  phases: NodePhaseConfig[];
+  saleStartAt: string | null;
+  qualifiedCount: number;
+  capacity: number;
+  thresholdUsdt: number | string;
+  genesis: {
+    qualified: boolean;
+    rank: number | null;
+    accumulated: number | string;
   } | null;
-  handleCommunity: (isBigNode: boolean, recommender: string) => Promise<void>;
 }
 
-const NodeMarket: React.FC<NodeMarketProps> = ({
-  nodeData,
-  userInfo,
-  handleCommunity,
-}) => {
-  const t = useTranslations("node");
+const CN_NUMBERS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 
-  if (!nodeData) {
-    return <LoadingSpinner />;
-  }
+function phaseLabel(phase: number) {
+  return `第${CN_NUMBERS[phase] ?? phase}階段`;
+}
 
+function formatDiscount(discount: number) {
+  return `${(discount * 10).toFixed(1)}折`;
+}
+
+function formatUsdt(value: number) {
+  if (!Number.isFinite(value)) return '--';
+  return String(parseFloat(value.toFixed(6)));
+}
+
+function formatCountdown(ms: number) {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const hhmmss = [hours, minutes, seconds].map((item) => String(item).padStart(2, '0')).join(':');
+  return days > 0 ? `${days}天 ${hhmmss}` : hhmmss;
+}
+
+const cardBg = (path: string): CSSProperties => ({
+  backgroundImage: `url('${path}')`,
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  backgroundSize: '100% 100%',
+});
+
+function CrownBadge() {
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 pb-16 pt-28">
-        <div className="p-4 bg-black text-white">
-          {/* <h1 className="text-2xl font-bold mb-6 flex items-center">
-            <div className="w-1 h-6 bg-gradient-to-b from-gradient-purple-0% to-gradient-purple-100% mr-2"></div>
-            {t('market_title')}
-          </h1> */}
-          {/* 行星节点 (Planet Node) */}
-          <NodeCard
-            price={nodeData.groupNode.price_display.toString()}
-            present={`${nodeData.groupNode.leftNum}`}
-            total={nodeData.groupNode.maxNum.toString()}
-            referralReward={`${new decimal(nodeData.groupNode.referralReward)
-              .mul(100)
-              .toString()}% USDT`}
-            dividendsReward={`${new decimal(0.1).mul(100).toString()}% ${t(
-              "total_fee"
-            )}`}
-            rewardCap={`${new decimal(
-              nodeData.groupNode.dynamicRewardCap
-            ).toString()} USDT`}
-            nodeType={UserType.GROUP}
-            hasSuperior={!!userInfo?.superior}
-            handleCommunity={handleCommunity}
-          />
+    <svg viewBox="0 0 58 58" className="h-[57px] w-[57px] shrink-0" aria-hidden="true">
+      <defs>
+        <linearGradient id="node-crown-ring" x1="5" y1="5" x2="53" y2="53" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#42e8ff" />
+          <stop offset="0.45" stopColor="#7048ff" />
+          <stop offset="1" stopColor="#d94dff" />
+        </linearGradient>
+        <linearGradient id="node-crown-fill" x1="16" y1="17" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#ff7bc8" />
+          <stop offset="0.5" stopColor="#bd55ff" />
+          <stop offset="1" stopColor="#5c5fdb" />
+        </linearGradient>
+      </defs>
+      <circle cx="29" cy="29" r="26.5" fill="#17083d" stroke="url(#node-crown-ring)" strokeWidth="2.5" />
+      <circle cx="29" cy="29" r="22" fill="none" stroke="#5b3bc8" strokeOpacity="0.55" strokeWidth="1" />
+      <path
+        d="M15 36.5 17.2 22.8l7.2 7.2L29 18.7l4.6 11.3 7.2-7.2L43 36.5H15Z"
+        fill="url(#node-crown-fill)"
+      />
+      <path d="M18 38h22l-1.3 3.2H19.2L18 38Z" fill="#cf64fa" />
+      <path d="M29 30.2 32.4 33 29 36l-3.4-3 3.4-2.8Z" fill="#fff" fillOpacity="0.92" />
+    </svg>
+  );
+}
 
-          {/* 恒星节点 (Star Node) */}
-          <NodeCard
-            price={nodeData.communityNode.price_display.toString()}
-            present={`${nodeData.communityNode.leftNum}`}
-            total={nodeData.communityNode.maxNum.toString()}
-            referralReward={`${new decimal(
-              nodeData.communityNode.referralReward
-            )
-              .mul(100)
-              .toString()}% USDT`}
-            dividendsReward={`${new decimal(0.1).mul(100).toString()}% ${t(
-              "total_fee"
-            )}`}
-            rewardCap={`${new decimal(
-              nodeData.communityNode.dynamicRewardCap
-            ).toString()} USDT`}
-            nodeType={UserType.COMMUNITY}
-            hasSuperior={!!userInfo?.superior}
-            handleCommunity={handleCommunity}
-          />
+function FlameIcon() {
+  return (
+    <svg viewBox="0 0 12 14" className="h-[13px] w-[11px] shrink-0" aria-hidden="true">
+      <path
+        d="M6.2.7C7.4 2.5 8.7 3.8 9.6 5.2c1 1.6 1.5 3 1.2 4.6-.4 2.1-2.1 3.7-4.5 3.7-2.7 0-4.9-1.9-4.9-4.5 0-1.5.7-2.7 1.6-3.9.5-.7 1.2-1.5 1.8-2.3C5.4 2 5.9 1.3 6.2.7Z"
+        fill="#ff617d"
+      />
+      <path
+        d="M6.1 5.2c.8 1.1 1.8 2.1 2.1 3.3.3 1.4-.7 2.8-2.1 2.8-1.3 0-2.3-1-2.3-2.2 0-.9.5-1.6 1-2.3.4-.5.8-1 1.3-1.6Z"
+        fill="#ff9d74"
+      />
+    </svg>
+  );
+}
+
+function PeopleIcon() {
+  return (
+    <img
+      src="/assets/39-YdebNrjC.png"
+      alt=""
+      draggable={false}
+      className="h-[33.5px] w-[35.5px] shrink-0"
+    />
+  );
+}
+
+function CoinsIcon() {
+  return (
+    <img
+      src="/assets/40-B2n2XLPw.png"
+      alt=""
+      draggable={false}
+      className="h-[33.5px] w-[35.5px] shrink-0"
+    />
+  );
+}
+
+function ProgressIcon() {
+  return (
+    <svg viewBox="0 0 15 15" className="h-[14px] w-[14px] shrink-0" aria-hidden="true">
+      <circle cx="7.5" cy="7.5" r="6.2" fill="#271061" stroke="#b58cff" strokeWidth="1.6" />
+      <path d="M7.5 1.3a6.2 6.2 0 0 1 0 12.4V1.3Z" fill="#b678ff" />
+    </svg>
+  );
+}
+
+function DiscountIcon() {
+  return (
+    <svg viewBox="0 0 16 15" className="h-[14px] w-[15px] shrink-0" aria-hidden="true">
+      <path d="M2 1.5h12v4.2l-2 1.8 2 1.8v4.2H2V9.3l2-1.8-2-1.8V1.5Z" fill="#c86bff" />
+      <circle cx="5.4" cy="5" r="1.3" fill="#211040" />
+      <circle cx="10.6" cy="10" r="1.3" fill="#211040" />
+      <path d="m10.8 3.6-5.6 7.7" stroke="#211040" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CartIcon() {
+  return (
+    <svg viewBox="0 0 17 17" className="h-[15px] w-[15px] shrink-0" aria-hidden="true">
+      <path d="M1.2 2h2.2l1 2.2h11.5l-1.8 7H5.4L3.7 4H1.2V2Z" fill="#e46eff" />
+      <path d="M5.2 6h8.9l-.9 3.5H6L5.2 6Z" fill="#28104f" fillOpacity="0.28" />
+      <circle cx="6.8" cy="14" r="1.5" fill="#e46eff" />
+      <circle cx="12.4" cy="14" r="1.5" fill="#e46eff" />
+    </svg>
+  );
+}
+
+function CoreGemIcon() {
+  return (
+    <svg viewBox="0 0 58 64" className="h-[63px] w-[58px] shrink-0" aria-hidden="true">
+      <defs>
+        <linearGradient id="node-gem-ring" x1="4" y1="5" x2="54" y2="59" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#54ecff" />
+          <stop offset="0.5" stopColor="#7b4dff" />
+          <stop offset="1" stopColor="#f152ff" />
+        </linearGradient>
+        <linearGradient id="node-gem-fill" x1="15" y1="11" x2="43" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#8af5ff" />
+          <stop offset="0.45" stopColor="#9b52ff" />
+          <stop offset="1" stopColor="#401589" />
+        </linearGradient>
+      </defs>
+      <path d="M29 3 52 16v32L29 61 6 48V16L29 3Z" fill="#16083a" stroke="url(#node-gem-ring)" strokeWidth="2" />
+      <path d="M29 12 42 22 37 48H21L16 22 29 12Z" fill="url(#node-gem-fill)" />
+      <path d="M29 12v36M16 22h26M21 48l8-26 8 26" stroke="#c9fbff" strokeOpacity="0.45" strokeWidth="1" />
+      <path d="M20 22 29 12l4 10H20Z" fill="#e7ffff" fillOpacity="0.35" />
+    </svg>
+  );
+}
+
+function SmallCrestIcon() {
+  return (
+    <svg viewBox="0 0 16 14" className="h-[13px] w-[15px] shrink-0" aria-hidden="true">
+      <path d="m2 11 1.3-8L8 7l4.7-4L14 11H2Z" fill="#fff" />
+      <path d="M4 12h8l-.7 1.5H4.7L4 12Z" fill="#fff" fillOpacity="0.85" />
+    </svg>
+  );
+}
+
+function ReleaseTitleIcon() {
+  return (
+    <svg viewBox="0 0 27 22" className="h-[22px] w-[27px] shrink-0" aria-hidden="true">
+      <path d="M4 3h15l4 4v12H4V3Z" fill="#281064" stroke="#a875ff" strokeWidth="1.5" />
+      <path d="M19 3v5h4" fill="none" stroke="#a875ff" strokeWidth="1.5" />
+      <path d="M8 10h8M8 13.5h10" stroke="#69f2ff" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M7 6.5h5" stroke="#e36dff" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ReleaseClockIcon() {
+  return (
+    <svg viewBox="0 0 34 34" className="h-[33px] w-[33px] shrink-0" aria-hidden="true">
+      <circle cx="17" cy="17" r="15" fill="#1b0b4c" stroke="#55e6ff" strokeWidth="1.7" />
+      <circle cx="17" cy="17" r="11" fill="#241064" stroke="#8a52ff" strokeWidth="1.4" />
+      <path d="M17 9v8l6 4" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M25.5 5.5 29 2M4.5 28.5 8 25" stroke="#e567ff" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function NodeInfoCard({
+  icon,
+  title,
+  description,
+  className = '',
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  className?: string;
+}) {
+  return (
+    <div className={`px-[10px] py-3 ${className}`} style={cardBg('/static/ktb/38.webp')}>
+      <div className="flex items-center">
+        {icon}
+        <div className="ml-[7px] min-w-0">
+          <div className="text-[14px] font-extrabold leading-normal text-white">{title}</div>
+          <div className="mt-[3px] text-[11px] font-medium leading-normal text-white">{description}</div>
         </div>
       </div>
     </div>
-  );
-};
-
-function NodeContent() {
-  const { address } = useAppKitAccount();
-  const [userInfo, setUserInfo] = useState<{
-    type: string | null;
-    level: number | null;
-    superior: string | null;
-    referral_code: string | null;
-    created_at: string | null;
-    buy_at: string | null;
-    active_percent: number | null;
-    interest_active?: boolean;
-  } | null>(null);
-  const [nodeData, setNodeData] = useState<NodesData | null>(null);
-  const [env, setEnv] = useState<Env | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [isJoining, setIsJoining] = useState(false);
-  const [txSignature, setTxSignature] = useState<string | null>(null);
-  const [showTxModal, setShowTxModal] = useState(false);
-  const [showTxErrorModal, setShowTxErrorModal] = useState(false);
-  const [txErrorMessage, setTxErrorMessage] = useState<string | null>(null);
-  const t = useTranslations("node");
-
-  const fetchUserInfo = async () => {
-    try {
-      if (!address) {
-        setUserInfo(null);
-        return;
-      }
-
-      const response = await fetch(
-        `/api/user/info?address=${address.toString()}`
-      );
-      const data = await response.json();
-      console.log("🚀 ~ ConnectedNodeDetails ~ data:", data);
-      setUserInfo(data);
-    } catch (error) {
-      console.error("Error fetching user info:", error);
-    }
-  };
-
-  // Define USDT ABI for the transfer function
-  const usdtAbi = [
-    {
-      name: "transfer",
-      type: "function",
-      stateMutability: "nonpayable",
-      inputs: [
-        { name: "to", type: "address" },
-        { name: "value", type: "uint256" },
-      ],
-      outputs: [{ name: "", type: "bool" }],
-    },
-  ] as const;
-
-  // Setup contract write hook
-  const { writeContractAsync, isPending: isWritePending } = useWriteContract();
-
-  const transferTokens = async (amount: number): Promise<string> => {
-    if (!address) {
-      setError("Wallet not connected");
-      throw new Error("Wallet not connected");
-    }
-
-    try {
-      setError(null);
-
-      // Check if hot wallet address is set
-      if (!env?.hotWalletAddress) {
-        throw new Error("Hot wallet address environment variable is not set");
-      }
-
-      // Convert amount to proper decimals
-      // Since the API now returns price_transfer as a string without scientific notation,
-      // we can safely convert it to BigInt
-      const amountInWei = BigInt(amount);
-
-      setIsJoining(true);
-      // Get the USDT contract address from environment variables
-      const tokenAddress = process.env.NEXT_PUBLIC_USDT_ADDRESS;
-      if (!tokenAddress) {
-        throw new Error(
-          "USDT contract address not found in environment variables"
-        );
-      }
-
-      // Use wagmi's writeContractAsync function to send the transaction
-      // In wagmi v2, we need to use the async version to get the hash
-      const hash = await writeContractAsync({
-        address: tokenAddress as `0x${string}`,
-        abi: usdtAbi,
-        functionName: "transfer",
-        args: [env.hotWalletAddress as `0x${string}`, amountInWei],
-      });
-
-      // If hash is undefined, throw an error
-      if (!hash) {
-        throw new Error("Transaction failed to return a hash");
-      }
-
-      const tx = { hash };
-
-      // Set transaction signature and show modal
-      setTxSignature(tx.hash);
-      setShowTxModal(true);
-
-      return tx.hash;
-    } catch (error) {
-      console.error("Error sending transaction:", error);
-      setError("Failed to send transaction. Please try again.");
-      throw error;
-    } finally {
-      setIsJoining(false);
-    }
-  };
-
-  const handleCommunity = async (isBigNode: boolean, recommender: string) => {
-    if (!address) {
-      triggerWalletConnect();
-      return;
-    }
-    if (isJoining) return;
-    setIsJoining(true);
-    try {
-      setError(null);
-      setSuccess(null);
-
-      if (!address) {
-        setError("Please connect your wallet first");
-        return;
-      }
-
-      if (!nodeData) {
-        setError("Node data not found");
-        return;
-      }
-
-      const points = isBigNode
-        ? nodeData.communityNode.price_transfer
-        : nodeData.groupNode.price_transfer;
-      if (isNaN(points) || points <= 0) {
-        setError("Please enter a valid positive number");
-        return;
-      }
-
-      // Convert points to USDT amount (6 decimals)
-      const type = isBigNode ? COMMUNITY_TYPE : GROUP_TYPE;
-      if (!type) {
-        throw new Error(
-          `Invalid points amount. Must be either ${nodeData?.groupNode?.price_display} USDT or ${nodeData?.communityNode?.price_display} USDT, present points: ${points}`
-        );
-      }
-
-      let txSig;
-      if (env?.environment === DEV_ENV) {
-        console.warn("Using mock transaction hash in development mode");
-        // Generate a random base58 string of correct length for Solana tx hash
-        const randomBytes = new Uint8Array(32);
-        crypto.getRandomValues(randomBytes);
-        txSig = bs58.encode(randomBytes);
-      } else {
-        txSig = await transferTokens(points);
-      }
-
-      // Show transaction signature in modal
-      setTxSignature(txSig);
-      setShowTxModal(true);
-
-      // Call points/community endpoint with transaction signature
-      const response = await fetch("/api/points/community", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          txHash: txSig,
-          dev_address: address.toString(),
-          dev_referralCode: recommender,
-          dev_type: type,
-        }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Failed to verify transaction");
-      }
-      setSuccess("Joined successfully");
-
-      // Refresh the page after successful transaction
-    } catch (err) {
-      setTxErrorMessage(
-        err instanceof Error ? err.message : "Failed to verify transaction"
-      );
-      setShowTxErrorModal(true);
-    } finally {
-      fetchUserInfo();
-      setIsJoining(false);
-    }
-  };
-
-  // Effect for fetching node data - only runs once
-  useEffect(() => {
-    const fetchEnv = async () => {
-      try {
-        // Check if we already have node data
-        if (env) return;
-
-        const response = await fetch("/api/info/env", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-        const data = await response.json();
-        setEnv(data);
-      } catch (error) {
-        console.error("Error fetching node data:", error);
-      }
-    };
-    const fetchNodeData = async () => {
-      try {
-        // Check if we already have node data
-        if (nodeData) return;
-
-        const response = await fetch("/api/info/node", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-        const data = await response.json();
-        setNodeData(data);
-      } catch (error) {
-        console.error("Error fetching node data:", error);
-      }
-    };
-
-    fetchEnv();
-    fetchNodeData();
-  }, []); // Empty dependency array means this only runs once
-
-  // Effect for fetching user info - runs when address changes
-  useEffect(() => {
-    fetchUserInfo();
-  }, [address]);
-
-  const hasNode =
-    userInfo?.type === GROUP_TYPE ||
-    userInfo?.type === COMMUNITY_TYPE ||
-    userInfo?.type === UserType.GALAXY;
-
-  if (!nodeData) {
-    return <LoadingSpinner />;
-  }
-
-  // Calculate rewards for the connected node details
-  const referralReward =
-    hasNode && userInfo.type === COMMUNITY_TYPE
-      ? `${new decimal(nodeData.communityNode.referralReward)
-          .mul(100)
-          .toString()}% USDT`
-      : `${new decimal(nodeData.groupNode.referralReward)
-          .mul(100)
-          .toString()}% USDT`;
-
-  const dividendsReward =
-    hasNode && userInfo.type === COMMUNITY_TYPE
-      ? `${new decimal(0.1).mul(100).toString()}% ${t("total_fee")}`
-      : `${new decimal(0.1).mul(100).toString()}% ${t("total_fee")}`;
-
-  // const incubationMiningReward =
-  //   hasNode && userInfo.type === COMMUNITY_TYPE
-  //     ? `${new decimal(nodeData.communityNode.incubationReward)
-  //         .mul(100)
-  //         .toString()}% TOKE`
-  //     : `${new decimal(nodeData.groupNode.incubationReward)
-  //         .mul(100)
-  //         .toString()}% TXT`;
-
-  // const rewardCapStr =
-  //   hasNode && userInfo.type === COMMUNITY_TYPE
-  //     ? `${new decimal(nodeData.communityNode.dynamicRewardCap).toString()} TXT`
-  //     : `${new decimal(nodeData.groupNode.dynamicRewardCap).toString()} TXT`;
-
-  const rewardCap =
-    hasNode && userInfo.type === COMMUNITY_TYPE
-      ? new decimal(nodeData.communityNode.dynamicRewardCap)
-      : new decimal(nodeData.groupNode.dynamicRewardCap);
-
-  if (isJoining) {
-    return <LoadingSpinnerWithText />;
-  }
-
-  return (
-    <>
-      <TransactionModal
-        isOpen={showTxModal}
-        onClose={() => {
-          setShowTxModal(false);
-          window.location.reload();
-        }}
-        type="success"
-        txSignature={txSignature}
-      />
-      <TransactionModal
-        isOpen={showTxErrorModal}
-        onClose={() => setShowTxErrorModal(false)}
-        type="error"
-        message={txErrorMessage}
-      />
-      {hasNode ? (
-        <ConnectedNodeDetails
-          referralCode={userInfo.referral_code || ""}
-          activationDate={formatDate(new Date(userInfo.buy_at || ""))}
-          userType={userInfo.type}
-          level={userInfo.level}
-          activePercent={userInfo.active_percent}
-          interestActive={userInfo.interest_active}
-        />
-      ) : (
-        <NodeMarket
-          nodeData={nodeData}
-          userInfo={userInfo}
-          handleCommunity={handleCommunity}
-        />
-      )}
-    </>
   );
 }
 
 export default function NodePage() {
+  const [amount, setAmount] = useState('');
+  const [period, setPeriod] = useState<180 | 360>(180);
+  const [visibleSections, setVisibleSections] = useState<Record<string, boolean>>({});
+  const [overview, setOverview] = useState<NodeOverview | null>(null);
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  // now 初始为 0，挂载后才启动计时，避免 SSR/水合时间不一致导致 hydration mismatch
+  const [now, setNow] = useState(0);
+  const [pending, setPending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+
+  const { open } = useAppKit();
+  const { address, isConnected } = useAppKitAccount();
+  const chainId = useChainId();
+  const { mutateAsync: switchChainAsync } = useSwitchChain();
+  const { mutateAsync: writeContractAsync } = useWriteContract();
+  const { signMessageAsync } = useSignMessage();
+
+  const fetchOverview = useCallback(async () => {
+    setOverviewLoading(true);
+    try {
+      const url = address ? `/api/node/overview?address=${address}` : '/api/node/overview';
+      const response = await fetch(url);
+      const result = await response.json();
+      if (response.ok && result?.data) setOverview(result.data as NodeOverview);
+    } catch (error) {
+      console.error('Failed to load node overview:', error);
+    } finally {
+      setOverviewLoading(false);
+    }
+  }, [address]);
+
+  useEffect(() => {
+    void fetchOverview();
+  }, [fetchOverview]);
+
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const sortedPhases = useMemo(
+    () => [...(overview?.phases ?? [])].sort((a, b) => a.startDay - b.startDay),
+    [overview],
+  );
+
+  const phaseState = useMemo<{ phase: NodePhaseConfig | null; ended: boolean; notStarted: boolean }>(() => {
+    if (!sortedPhases.length) return { phase: null, ended: false, notStarted: false };
+    const startMs = overview?.saleStartAt ? new Date(overview.saleStartAt).getTime() : Number.NaN;
+    if (!Number.isFinite(startMs)) return { phase: sortedPhases[0], ended: false, notStarted: false };
+    const day = Math.floor((now - startMs) / 86_400_000);
+    if (day < 0) return { phase: sortedPhases[0], ended: false, notStarted: true };
+    const current = sortedPhases.find((item) => day >= item.startDay && day < item.endDay);
+    if (!current) return { phase: null, ended: true, notStarted: false };
+    return { phase: current, ended: false, notStarted: false };
+  }, [sortedPhases, overview, now]);
+
+  const countdownText = useMemo(() => {
+    if (phaseState.ended) return '已結束';
+    if (!now || !overview?.saleStartAt || !phaseState.phase) return '--:--:--';
+    const startMs = new Date(overview.saleStartAt).getTime();
+    if (!Number.isFinite(startMs)) return '--:--:--';
+    const targetMs = phaseState.notStarted
+      ? startMs
+      : startMs + phaseState.phase.endDay * 86_400_000;
+    return formatCountdown(targetMs - now);
+  }, [phaseState, overview, now]);
+
+  const discount180 = phaseState.phase ? Number(phaseState.phase.discount180) : null;
+  const discount360 = phaseState.phase ? Number(phaseState.phase.discount360) : null;
+  const activeDiscount = period === 180 ? discount180 : discount360;
+
+  const parsedAmount = Number(amount);
+  const amountValid = amount.trim() !== '' && Number.isFinite(parsedAmount) && parsedAmount > 0;
+  const totalValue = amountValid && activeDiscount ? parsedAmount / activeDiscount : null;
+  const dailyRelease = totalValue != null ? totalValue / period : null;
+
+  const genesis = overview?.genesis ?? null;
+  const accumulated = Number(genesis?.accumulated ?? 0) || 0;
+  const threshold = Number(overview?.thresholdUsdt ?? 0) || 0;
+  const progressPercent = threshold > 0 ? Math.min(100, (accumulated / threshold) * 100) : 0;
+
+  const handleSubscribe = async () => {
+    setErrorMessage('');
+    setSuccessMessage('');
+
+    const trimmed = amount.trim();
+    if (!/^\d+(\.\d{1,6})?$/.test(trimmed) || Number(trimmed) <= 0) {
+      setErrorMessage('請輸入有效的認購金額（最多6位小數）');
+      return;
+    }
+    if (!isConnected || !address) {
+      setErrorMessage('請先連接錢包，連接後請重試');
+      void open();
+      return;
+    }
+    if (phaseState.ended) {
+      setErrorMessage('認購已結束');
+      return;
+    }
+    if (phaseState.notStarted || !overview?.saleStartAt) {
+      setErrorMessage('認購尚未開始');
+      return;
+    }
+    if (!phaseState.phase) {
+      setErrorMessage('節點認購配置未就緒，請稍後重試');
+      return;
+    }
+    const collectionWallet = overview?.collectionWallet;
+    const usdtTokenAddress = overview?.usdtTokenAddress;
+    if (
+      !collectionWallet ||
+      !isAddress(collectionWallet) ||
+      collectionWallet.toLowerCase() === ZERO_ADDRESS ||
+      !usdtTokenAddress ||
+      !isAddress(usdtTokenAddress) ||
+      usdtTokenAddress.toLowerCase() === ZERO_ADDRESS
+    ) {
+      setErrorMessage('節點認購配置未就緒，請稍後重試');
+      return;
+    }
+
+    setPending(true);
+    try {
+      const userResponse = await fetch(`/api/user/info?address=${address}`);
+      const userInfo = await userResponse.json().catch(() => null);
+      if (!userResponse.ok || !userInfo?.address) {
+        throw new Error('請先完成錢包登錄與推薦碼綁定後再認購');
+      }
+
+      if (chainId !== polygon.id) {
+        try {
+          await switchChainAsync({ chainId: polygon.id });
+        } catch {
+          throw new Error('請切換到 Polygon 網絡後重試');
+        }
+      }
+
+      const txHash = await writeContractAsync({
+        address: usdtTokenAddress as `0x${string}`,
+        abi: erc20Abi,
+        functionName: 'transfer',
+        args: [collectionWallet as `0x${string}`, parseUnits(trimmed, POLYGON_USDT_DECIMALS)],
+      });
+
+      const receipt = await waitForTransactionReceipt(config, {
+        hash: txHash,
+        confirmations: NODE_PAYMENT_DEFAULT_CONFIRMATIONS,
+      });
+      if (receipt.status !== 'success') throw new Error('鏈上轉賬失敗，請重試');
+
+      const timestamp = Date.now();
+      const normalizedTxHash = txHash.toLowerCase();
+      const message = await generateOperationHash({
+        operationType: NODE_SUBSCRIBE,
+        amount: Number(trimmed),
+        tokenType: 'USDT',
+        walletAddress: address,
+        description: `${normalizedTxHash}|${period}`,
+        timestamp,
+      });
+      const signature = await signMessageAsync({ message });
+
+      const payload = {
+        address,
+        txHash: normalizedTxHash,
+        amount: Number(trimmed),
+        periodDays: period,
+        timestamp,
+        signature,
+      };
+      let subscribed = false;
+      let lastError = '認購失敗，請重試';
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const response = await fetch('/api/node/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.ok) {
+          subscribed = true;
+          break;
+        }
+        lastError = result?.error || lastError;
+        const retryable = /confirmations|missing or failed/i.test(lastError);
+        if (!retryable || attempt === 2) break;
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+      if (!subscribed) throw new Error(lastError);
+
+      setSuccessMessage('認購成功！');
+      setAmount('');
+      void fetchOverview();
+    } catch (error) {
+      const raw = error instanceof Error ? error.message : String(error);
+      if (/reject|denied|cancel/i.test(raw)) {
+        setErrorMessage('您已取消操作');
+      } else {
+        setErrorMessage(raw.length > 120 ? `${raw.slice(0, 120)}…` : raw);
+      }
+    } finally {
+      setPending(false);
+    }
+  };
+
+  useEffect(() => {
+    const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-node-reveal]'));
+    if (!('IntersectionObserver' in window)) {
+      setVisibleSections(Object.fromEntries(elements.map((element) => [element.dataset.nodeReveal || '', true])));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const key = (entry.target as HTMLElement).dataset.nodeReveal;
+          if (!key) return;
+          setVisibleSections((current) => (current[key] ? current : { ...current, [key]: true }));
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: '0px 0px -10% 0px', threshold: 0.08 },
+    );
+
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
+  const revealClass = (key: string, direction: 'left' | 'right') =>
+    `transition-all duration-700 ease-out will-change-transform ${
+      visibleSections[key] ? 'translate-x-0 opacity-100' : `${direction === 'left' ? '-translate-x-8' : 'translate-x-8'} opacity-0`
+    }`;
+
   return (
-    <div className="min-h-screen bg-black text-white">
-      <main>
-        <Suspense fallback={<LoadingSpinner />}>
-          <NodeContent />
-        </Suspense>
-      </main>
+    <div
+      className="mx-auto min-h-screen w-full max-w-[430px] overflow-hidden text-white"
+      style={{
+        backgroundImage: "url('/static/ktb/1.webp')",
+        backgroundPosition: 'center top',
+        backgroundRepeat: 'no-repeat',
+        backgroundSize: 'cover',
+      }}
+    >
+      <div className="px-[15px] pb-0 pt-[15px]">
+        <section className="relative overflow-hidden rounded-[14px]" style={cardBg('/static/ktb/19.webp')}>
+          <div className="relative z-[2] px-[15px] pb-4 pt-[14px]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <CrownBadge />
+                <div className="min-w-0">
+                  <h1 className="text-[13.5px] font-extrabold leading-normal tracking-[0.01em] text-white">
+                    全球300創世節點
+                  </h1>
+                  <p className="mt-[4px] text-[11px] font-medium leading-normal text-white">享受賣稅3%分紅</p>
+                </div>
+              </div>
+              <div className="shrink-0 rounded-[12px] bg-[#521b92ad] px-2 py-[3px] text-[10px] leading-normal text-white">
+                {genesis?.qualified ? `已達標${genesis.rank ? `・第${genesis.rank}名` : ''}` : '未達標'}
+              </div>
+            </div>
+
+            <div className="mt-[10px] flex items-center gap-[7px] text-[11px] font-medium leading-normal text-white">
+              <FlameIcon />
+              <span>創世節點火熱認購中</span>
+              <FlameIcon />
+            </div>
+            <div className="mt-[10px] flex items-center gap-[7px] text-[11px] font-medium leading-normal text-white">
+              <FlameIcon />
+              <span className="min-w-0">獲取創世節點，享受手續費，永久分紅，先到先得</span>
+              <FlameIcon />
+            </div>
+
+            <NodeInfoCard
+              className="mt-[13px]"
+              icon={<PeopleIcon />}
+              title="節點資格："
+              description="前300個累計投入滿5萬U的地址"
+            />
+            <NodeInfoCard
+              className="mt-[10px]"
+              icon={<CoinsIcon />}
+              title="節點專屬權益："
+              description="永久性分取銷售稅6%中的3%作為分紅"
+            />
+
+            <div className="mt-[13px] px-[10px] pb-[8px] pt-[13px]" style={cardBg('/static/ktb/17.webp')}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-[6px] text-[13px] leading-normal text-white">
+                  <ProgressIcon />
+                  <span>創世節點進度</span>
+                </div>
+                <div className="text-[13px] leading-normal text-white">
+                  {formatUsdt(accumulated)}/{threshold ? formatUsdt(threshold) : '--'}
+                </div>
+              </div>
+              <div className="mt-2 h-[9px] overflow-hidden rounded-[5px] border border-[#360a94] bg-[#160657]">
+                <div
+                  className="h-full rounded-[5px] transition-[width] duration-500"
+                  style={{
+                    width: `${progressPercent}%`,
+                    background: 'linear-gradient(90deg,#4c21de 0%,#d45cf7 50.62%,#f783ef 100%)',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-[18px] px-[12px] pb-[16px] pt-[19px]" style={cardBg('/static/ktb/19.webp')}>
+          <div className="flex items-center justify-between gap-2 px-[2px]">
+            <div className="flex items-center gap-[6px]">
+              <DiscountIcon />
+              <h2 className="text-[16px] font-medium leading-normal text-white">階段折扣</h2>
+            </div>
+            <div className="whitespace-nowrap text-[11px] leading-normal text-white">
+              下一輪倒計時： <span>{countdownText}</span>
+            </div>
+          </div>
+
+          <div className="mt-[9px] px-[12px] py-[11px]" style={cardBg('/static/ktb/21.webp')}>
+            <div className="flex items-center justify-between text-[14px] leading-normal text-white">
+              <span>{phaseState.phase ? phaseLabel(phaseState.phase.phase) : '--'}</span>
+              <span className="rounded-[12px] border border-[#b536f2] bg-[#5213a3] px-[7px] py-[3px] text-[9px] leading-normal text-white">
+                {phaseState.ended ? '已結束' : phaseState.notStarted || !overview?.saleStartAt ? '未開始' : '進行中'}
+              </span>
+            </div>
+            <div className="mt-1 flex items-stretch gap-2">
+              <div className="flex-1 px-[13px] py-[7px]" style={cardBg('/static/ktb/22.webp')}>
+                <div className="text-[13px] font-bold leading-normal text-white">180天週期</div>
+                <div className="mt-[4px] text-[15px] font-bold leading-normal text-[#33f5ee]">
+                  {discount180 != null ? formatDiscount(discount180) : '--'}
+                </div>
+              </div>
+              <div className="flex-1 px-[13px] py-[7px]" style={cardBg('/static/ktb/22.webp')}>
+                <div className="text-[13px] font-bold leading-normal text-white">360天週期</div>
+                <div className="mt-[4px] text-[15px] font-bold leading-normal text-[#33f5ee]">
+                  {discount360 != null ? formatDiscount(discount360) : '--'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-[18px] p-[15px]" style={cardBg('/static/ktb/25.webp')}>
+          <div className="flex items-center gap-[6px]">
+            <CartIcon />
+            <h2 className="text-[16px] font-medium leading-normal text-white">認購節點代幣</h2>
+          </div>
+
+          <label htmlFor="node-subscribe-amount" className="mt-[10px] block text-[11px] leading-normal text-white">
+            認購金額（USDT）
+          </label>
+          <div className="mt-[5px] px-[11px] py-1" style={cardBg('/static/ktb/27.webp')}>
+            <input
+              id="node-subscribe-amount"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              type="number"
+              inputMode="decimal"
+              placeholder="請輸入認購金額"
+              className="h-[30px] w-full appearance-none border-none bg-transparent p-0 text-[16px] font-bold leading-[30px] text-white outline-none placeholder:text-white/55 focus:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            />
+          </div>
+
+          <div className="mt-[10px] text-[11px] leading-normal text-white">選擇週期</div>
+          <div className="mt-[5px] flex items-center gap-[9px] text-center">
+            <button
+              type="button"
+              onClick={() => setPeriod(180)}
+              className="h-[33px] flex-1 px-1 text-[14px] font-bold leading-normal text-white"
+              style={cardBg(period === 180 ? '/static/ktb/28.webp' : '/static/ktb/29.webp')}
+            >
+              180天 ({discount180 != null ? formatDiscount(discount180) : '--'})
+            </button>
+            <button
+              type="button"
+              onClick={() => setPeriod(360)}
+              className="h-[33px] flex-1 px-1 text-[14px] font-bold leading-normal text-white"
+              style={cardBg(period === 360 ? '/static/ktb/28.webp' : '/static/ktb/29.webp')}
+            >
+              360天 ({discount360 != null ? formatDiscount(discount360) : '--'})
+            </button>
+          </div>
+
+          <div className="mt-[10px] px-[11px] py-2" style={cardBg('/static/ktb/30.webp')}>
+            <div className="flex items-center justify-between gap-3 text-[11px] leading-normal text-white">
+              <span>預計獲得代幣額度</span>
+              <span>{totalValue != null ? `${formatUsdt(totalValue)} USDT` : '-- USDT'}</span>
+            </div>
+            <div className="mt-[3px] flex items-center justify-between gap-3 text-[11px] leading-normal text-white">
+              <span>每日釋放額度</span>
+              <span>{dailyRelease != null ? `${formatUsdt(dailyRelease)} USDT` : '-- USDT'}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void handleSubscribe()}
+            disabled={pending || phaseState.ended || phaseState.notStarted || !phaseState.phase || !overview?.saleStartAt || overviewLoading}
+            className="mt-[15px] flex h-[40px] w-full items-center justify-center rounded-full text-[16px] font-bold leading-none text-white disabled:cursor-not-allowed disabled:opacity-60"
+            style={{
+              background: 'linear-gradient(87deg,#5854cd 0%,#bb3ef9 50.71%,#8930fd 100%)',
+              boxShadow: '0 4px 11px 1px rgba(8,0,255,0.3)',
+            }}
+          >
+            {pending ? '處理中…' : phaseState.ended ? '認購已結束' : phaseState.notStarted || !overview?.saleStartAt ? '認購未開始' : '立即認購'}
+          </button>
+          {errorMessage && (
+            <div className="mt-[8px] break-words text-center text-[11px] leading-normal text-[#ff8fa8]">
+              {errorMessage}
+            </div>
+          )}
+          {successMessage && (
+            <div className="mt-[8px] text-center text-[11px] leading-normal text-[#5ff2c8]">
+              {successMessage}
+            </div>
+          )}
+        </section>
+
+        <section
+          data-node-reveal="benefit"
+          className={`mt-[19px] px-[11px] pb-3 pt-[9px] ${revealClass('benefit', 'left')}`}
+          style={cardBg('/static/ktb/41.webp')}
+        >
+          <div className="flex items-center">
+            <CoreGemIcon />
+            <div className="ml-[7px] min-w-0">
+              <div className="inline-block pb-[3px] pl-[5px] pr-[13px] pt-[2px]" style={cardBg('/static/ktb/43.webp')}>
+                <div className="flex items-center">
+                  <SmallCrestIcon />
+                  <span className="ml-1 text-[13px] font-bold leading-normal text-white">節點核心權益</span>
+                </div>
+              </div>
+              <div className="mt-[2px] max-w-[250px] leading-normal">
+                <span className="text-[9.5px] font-normal text-white">永久享有KTB賣稅</span>
+                <span className="mx-[2px] text-[13px] leading-none text-[#74fcff]">3%</span>
+                <span className="text-[9.5px] font-normal text-white">手續費池分紅，生態持續發展，分紅持續釋放。</span>
+              </div>
+              <div className="mt-[1px] text-[9.5px] font-medium leading-normal text-white">
+                節點綜合收益模型測算，最高可具備一年75倍增長潛力。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          data-node-reveal="release"
+          className={`mt-[19px] px-3 pb-[8px] pt-[6px] ${revealClass('release', 'right')}`}
+          style={cardBg('/static/ktb/45.webp')}
+        >
+          <div className="flex items-center">
+            <ReleaseTitleIcon />
+            <h2 className="ml-[6px] text-[13px] font-bold leading-normal text-white">釋放規則</h2>
+          </div>
+          <div className="ml-[10px] mt-2 flex items-center">
+            <ReleaseClockIcon />
+            <div className="ml-[11px] flex h-[34px] w-[4px] shrink-0 items-center justify-center">
+              <div className="h-full w-[2px] rounded-full bg-gradient-to-b from-[#6a48ff] via-[#b74cff] to-[#42e7ff]" />
+            </div>
+            <div className="ml-[7px] min-w-0 text-[8.5px] font-normal leading-normal text-white">
+              <p>新加坡9:00，韓國10:00，美國紐約前一天20:00，按代幣池實時價格線性釋放代幣額度</p>
+              <p>額度以 U 計價，折扣放大代幣總價值，長線逐步解鎖</p>
+            </div>
+          </div>
+        </section>
+
+        <div className="h-10" />
+      </div>
     </div>
   );
-  // const router = useRouter();
-  
-  // // Redirect to home page on component mount
-  // useEffect(() => {
-  //   router.push("/");
-  // }, [router]);
-
-  // // Return empty div while redirecting
-  // return <div className="min-h-screen bg-black"></div>;
 }

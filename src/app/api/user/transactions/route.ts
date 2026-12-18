@@ -1,48 +1,30 @@
-import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
-import { ErrorCode } from '@/lib/errors';
-import { TxFlowStatus } from '@prisma/client';
+import { NextRequest, NextResponse } from 'next/server';
+import prisma from '@/lib/prisma';
+import { apiError } from '@/lib/api';
+import { TxFlowStatus, TxFlowType } from '@prisma/client';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  try {
+    const { address, cursor = 0, take = 50 } = await request.json();
+    const normalized = String(address || '').toLowerCase();
+    if (!normalized) return NextResponse.json({ error: 'MISSING_WALLET_ADDRESS' }, { status: 400 });
 
-  const body = await request.json();
-  const { address, flowTypeArr, cursor, take } = body;
-
-  if (!address.toLowerCase()) {
-    return NextResponse.json({ error: ErrorCode.MISSING_WALLET_ADDRESS }, { status: 400 })
+    const where = {
+      from_address: normalized,
+      type: TxFlowType.OUT,
+      status: { in: [TxFlowStatus.CONFIRMED, TxFlowStatus.PENDING, TxFlowStatus.SENDING, TxFlowStatus.SUBMITTED, TxFlowStatus.FAILED] },
+    };
+    const [rows, total] = await Promise.all([
+      prisma.transaction.findMany({
+        where,
+        orderBy: { created_at: 'desc' },
+        skip: Number(cursor) || 0,
+        take: Math.min(Number(take) || 50, 100),
+      }),
+      prisma.transaction.count({ where }),
+    ]);
+    return NextResponse.json({ data: rows, total, nextCursor: (Number(cursor) || 0) + rows.length });
+  } catch (error) {
+    return apiError(error, 400);
   }
-
-  // Get where clause for both queries
-  const whereClause = {
-    from_address: address.toLowerCase(),
-    status: {
-      in: [TxFlowStatus.CONFIRMED, TxFlowStatus.PENDING, TxFlowStatus.AUDITING, TxFlowStatus.REFUSED]
-    },
-    ...(flowTypeArr && {
-      type: {
-        in: flowTypeArr
-      }
-    })
-  };
-
-  // Get total count for pagination
-  const totalCount = await prisma.transaction.count({
-    where: whereClause
-  });
-
-  // Get paginated data
-  const txFlows = await prisma.transaction.findMany({
-    where: whereClause,
-    orderBy: {
-      updated_at: 'desc'
-    },
-    take: take ? Number(take) : undefined,
-    skip: cursor ? Number(cursor) : 0
-  });
-
-  return NextResponse.json({
-    data: txFlows,
-    nextCursor: txFlows.length === take ? txFlows[txFlows.length - 1].id : null,
-    total: totalCount
-  })
 }

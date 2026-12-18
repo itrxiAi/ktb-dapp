@@ -1,123 +1,55 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { getWithdrawInnerFee, getWithdrawTokenFeeRatio } from '@/lib/config';
-import decimal from 'decimal.js';
-import { ErrorCode } from '@/lib/errors';
-import { getUserLevel, getUserTotalPerformance } from '@/lib/userCache';
-import { getActivePercent } from '@/lib/user';
-import { UserType } from '@prisma/client';
+import { apiError, normalizeAddressParam } from '@/lib/api';
+import { ensureUserBalance } from '@/lib/offchain-balance';
 
-/**
- * Get user points
- */
 export async function GET(req: NextRequest) {
   try {
-    // Get wallet address from query params
-    const { searchParams } = new URL(req.url);
-    const tmpAddress = searchParams.get('address');
-    if (!tmpAddress) {
-      return NextResponse.json(
-        { error: ErrorCode.MISSING_WALLET_ADDRESS },
-        { status: 400 }
-      );
-    }
-    const walletAddress = tmpAddress.toLowerCase();
-
-    // Get user info and balance
-    const userInfo = await prisma.user_info.findUnique({
-      where: { address: walletAddress },
-      select: {
-        type: true,
-        level: true,
-        referral_code: true,
-        superior: true,
-        created_at: true,
-        buy_at: true,
-        interest_active: true
-      }
-    })
-    const userLevel = await getUserLevel(walletAddress)
-    const performance = await getUserTotalPerformance(walletAddress)
-    let activePercent = 100;
-    if (userInfo?.type == UserType.GALAXY && !userInfo?.interest_active) {
-      activePercent = await getActivePercent({
-        walletAddress,
-        userType: userInfo?.type || UserType.GROUP
-      })
-    }
-
-    const userBalance = await prisma.user_balance.findUnique({
-      where: { address: walletAddress },
-      select: {
-        usdt_points: true,
-        token_points: true,
-        token_locked_points: true,
-        token_staked_points: true,
-        stake_reward_cap: true,
-        stake_dynamic_reward_cap: true
-      }
-    })
-
-    if (!userInfo) {
+    const address = normalizeAddressParam(req.nextUrl.searchParams.get('address'));
+    const user = await prisma.user_info.findUnique({ where: { address } });
+    if (!user) {
       return NextResponse.json({
         type: null,
         level: 0,
-        performance: new decimal(0),
-        usdt_points: new decimal(0),
-        token_points: new decimal(0),
-        usdt_withdrawable: new decimal(0),
-        token_withdrawable: new decimal(0),
-        token_locked_points: new decimal(0),
-        token_staked_points: new decimal(0),
-        stake_reward_cap: new decimal(0),
-        stake_dynamic_reward_cap: new decimal(0),
-        active_percent: 0,
-        is_special: false
+        team_level: 0,
+        is_valid: false,
+        performance: 0,
+        usdt_points: 0,
+        token_points: 0,
+        token_locked_points: 0,
+        token_staked_points: 0,
+        usdt_withdrawable: 0,
+        token_withdrawable: 0,
       });
     }
 
-    let superior_referral_code: string | null = null;
-
-    if (userInfo.superior) {
-      const superiorInfo = await prisma.user_info.findUnique({
-        where: { address: userInfo.superior },
-        select: {
-          referral_code: true
-        }
-      })
-      superior_referral_code = superiorInfo?.referral_code || null;
-    }
-    
-
-    // Calculate withdrawable amounts
-    const usdt_withdrawable = Math.max(0, new decimal(userBalance?.usdt_points || 0).dividedBy(new decimal(1 + await getWithdrawTokenFeeRatio())).toNumber());
-    const token_withdrawable = Math.max(0, new decimal(userBalance?.token_points || 0).dividedBy(new decimal(1 + await getWithdrawTokenFeeRatio())).toNumber());
+    const [balance, snapshot, superior] = await Promise.all([
+      ensureUserBalance(address),
+      prisma.performance_snapshot.findFirst({ where: { address }, orderBy: { created_at: 'desc' } }),
+      user.superior
+        ? prisma.user_info.findUnique({ where: { address: user.superior }, select: { referral_code: true } })
+        : Promise.resolve(null),
+    ]);
 
     return NextResponse.json({
-      ...userInfo,
-      // Set interest_active to true if usertype is not GALAXY
-      interest_active: userInfo?.type !== UserType.GALAXY ? true : userInfo?.interest_active,
-      level: userLevel,
-      performance: performance,
-      active_percent: activePercent,
-      superior_referral_code,
-      ...userBalance || {
-        usdt_points: new decimal(0),
-        token_points: new decimal(0),
-        token_locked_points: new decimal(0),
-        token_staked_points: new decimal(0),
-        stake_reward_cap: new decimal(0),
-        stake_dynamic_reward_cap: new decimal(0)
-      },
-      usdt_withdrawable: new decimal(usdt_withdrawable),
-      token_withdrawable: new decimal(token_withdrawable),
-      is_special: false
+      ...user,
+      type: 'NORMAL',
+      level: user.team_level,
+      performance: snapshot?.team_holding_usdt || 0,
+      snapshot,
+      superior_referral_code: superior?.referral_code || null,
+      usdt_points: balance.usdt_points,
+      token_points: balance.token_points,
+      token_locked_points: balance.token_locked_points,
+      token_staked_points: balance.token_staked_points,
+      stake_reward_cap: balance.stake_reward_cap,
+      stake_dynamic_reward_cap: balance.stake_dynamic_reward_cap,
+      usdt_withdrawable: balance.usdt_points,
+      token_withdrawable: balance.token_points,
+      active_percent: 100,
+      is_special: false,
     });
   } catch (error) {
-    console.error('Error getting points:', error);
-    return NextResponse.json(
-      { error: ErrorCode.SERVER_ERROR },
-      { status: 500 }
-    );
+    return apiError(error, 400);
   }
 }

@@ -1,49 +1,25 @@
-import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
-import { ErrorCode } from '@/lib/errors';
+import { NextRequest, NextResponse } from 'next/server';
+import prisma from '@/lib/prisma';
+import { apiError } from '@/lib/api';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  try {
+    const { address, cursor = 0, take = 50 } = await request.json();
+    const normalized = String(address || '').toLowerCase();
+    if (!normalized) return NextResponse.json({ error: 'MISSING_WALLET_ADDRESS' }, { status: 400 });
 
-  const body = await request.json();
-  const { address, status, flowTypeArr, cursor, take } = body;
+    const [rewards, rewardCount] = await Promise.all([
+      prisma.reward_flow.findMany({
+        where: { user_address: normalized },
+        orderBy: { created_at: 'desc' },
+        skip: Number(cursor) || 0,
+        take: Math.min(Number(take) || 50, 100),
+      }),
+      prisma.reward_flow.count({ where: { user_address: normalized } }),
+    ]);
 
-  if (!address.toLowerCase()) {
-    return NextResponse.json({ error: ErrorCode.MISSING_WALLET_ADDRESS }, { status: 400 })
+    return NextResponse.json({ data: rewards, total: rewardCount, nextCursor: (Number(cursor) || 0) + rewards.length });
+  } catch (error) {
+    return apiError(error, 400);
   }
-
-  // Get where clause for both queries
-  const whereClause = {
-    user_address: address.toLowerCase(),
-    ...(status && {
-      status: {
-        in: status
-      }
-    }),
-    ...(flowTypeArr && {
-      type: {
-        in: flowTypeArr
-      }
-    })
-  };
-
-  // Get total count for pagination
-  const totalCount = await prisma.tx_flow.count({
-    where: whereClause
-  });
-
-  // Get paginated data
-  const txFlows = await prisma.tx_flow.findMany({
-    where: whereClause,
-    orderBy: {
-      executed_at: 'desc'
-    },
-    take: take ? Number(take) : undefined,
-    skip: cursor ? Number(cursor) : 0
-  });
-
-  return NextResponse.json({
-    data: txFlows,
-    nextCursor: txFlows.length === take ? txFlows[txFlows.length - 1].id : null,
-    total: totalCount
-  })
 }

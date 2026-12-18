@@ -5,7 +5,6 @@ import { MAX_REQUESTS_PER_SECOND } from './constants';
 import { ExpiringMap } from './utils/expiringMap';
 import createMiddleware from 'next-intl/middleware';
 import { routing } from './i18n/routing';
-import { getEnvironment } from './lib/config';
 
 // In-memory store for rate limiting
 const requestCounts = new ExpiringMap<string, number>();
@@ -18,14 +17,6 @@ export async function middleware(request: NextRequest) {
   
   // Skip internationalization for API routes
   if (request.nextUrl.pathname.startsWith('/api/')) {
-    // Handle API test routes in non-development environments
-    if (request.nextUrl.pathname.startsWith('/api/test') && getEnvironment() !== 'development') {
-      return NextResponse.json(
-        { error: 'Test API endpoints are only available in development environment' },
-        { status: 403 }
-      );
-    }
-    
     // Rate limiting for API routes
     const headerList = await headers();
     const ip = headerList.get('x-forwarded-for') || headerList.get('x-real-ip') || 'unknown';

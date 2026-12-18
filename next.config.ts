@@ -7,9 +7,6 @@ const nextConfig: NextConfig = {
     domains: ["localhost"],
     dangerouslyAllowSVG: true,
   },
-  security: {
-    dangerouslyAllowHTML: true,
-  },
   webpack: (config) => {
     config.resolve.fallback = {
       ...config.resolve.fallback,

@@ -12,12 +12,6 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
 
-  // Initialize on server side
-    /* if (typeof window === 'undefined') {
-      console.log('Initializing cron jobs...');
-      initCronJobs();
-    } */
-
   // Ensure that the incoming `locale` is valid
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {

@@ -2,9 +2,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAppKitAccount } from "@reown/appkit/react";
 import { useSignMessage } from "wagmi";
-import { generateOperationHash } from "@/utils/auth";
 import { UPDATE_REFERRAL } from "@/constants";
-import bs58 from "bs58";
 import { ErrorCode } from "@/lib/errors";
 
 interface RecommenderModalProps {
@@ -35,8 +33,6 @@ export function RecommenderModal({
   const t = useTranslations("recommender_confirm");
   const tErrors = useTranslations("errors");
 
-  const encoder = new TextEncoder();
-
   const [recommenderError, setRecommenderError] = useState<string | null>(
     t("tip")
   );
@@ -58,7 +54,7 @@ export function RecommenderModal({
       description: initialReferralCode,
       timestamp: timestamp,
     };
-    const hash = await generateOperationHash(info);
+    const hash = [info.timestamp, info.operationType, info.amount, info.walletAddress.toLowerCase(), info.description || "", "KTB"].join(":");
 
     try {
       // For Ethereum, we sign the message directly as a string

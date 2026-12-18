@@ -24,12 +24,11 @@ const IndexBtn: React.FC<IndexBtnProps> = ({
     return (
       <button
         data-wallet-connect
-        className="bg-gradient-to-r from-[#0066CC]/40 to-[#50C8FF]/40 hover:bg-gradient-to-r hover:from-[#0066CC] hover:to-[#B3FFE6] transition-all duration-300"
+        className="transition-all duration-200 hover:brightness-110"
         onClick={onClick}
         style={{
-          width: "124px",
-          height: "32px",
-          borderRadius: "6px",
+          height: "29px",
+          borderRadius: "6.5px",
           color: "#fff",
           border: "none",
           cursor: "pointer",
@@ -37,22 +36,19 @@ const IndexBtn: React.FC<IndexBtnProps> = ({
           alignItems: "center",
           justifyContent: "center",
           fontWeight: 600,
-          transition: "all 0.3s ease",
           whiteSpace: "nowrap",
-          padding: "10px 20px",
-          boxShadow: "0px 4px 4px 0px rgba(80, 200, 255, 0.18)",
-          background: "#0066CC",
+          padding: "7px 10px",
+          background: "linear-gradient(91deg, #b565ff 0%, #3a0ea9 100%)",
         }}
       >
         <span
           style={{
-            height: "16px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "12px",
-            lineHeight: "16px",
-            gap: "4px",
+            fontSize: "11px",
+            lineHeight: "1",
+            gap: "3px",
           }}
         >
           {children}

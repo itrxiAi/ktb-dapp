@@ -1,60 +1,45 @@
-import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
-import { randomReferralCode } from '@/utils/auth';
-import { updateUserPath } from '@/lib/user';
-import { Prisma } from '@prisma/client';
+import { NextRequest, NextResponse } from 'next/server';
+import { createUserWithReferrer, createUserIfMissing, getUserByAddress, isEvmAddress, normalizeAddress } from '@/lib/user';
+import { ensureUserBalance } from '@/lib/offchain-balance';
+import { apiError } from '@/lib/api';
+import { assertTimestampFresh, verifySignature } from '@/utils/auth';
+import { normalizeReferralCodeInput } from '@/utils/login';
+import { generateOperationHash } from '@/utils/operation';
+import { USER_INIT } from '@/constants';
 
-export async function POST(request: Request) {
-
+export async function POST(request: NextRequest) {
+  try {
     const body = await request.json();
-    const { address, referralCode } = body;
+    const address = normalizeAddress(String(body.walletAddress || body.address || ''));
+    if (!isEvmAddress(address)) throw new Error('INVALID_ADDRESS');
 
-    const exist = await prisma.user_info.findUnique({
-        where: { address: address.toLowerCase() },
-        select: { address: true, type: true, level: true }
-    });
-
-    if (exist) {
-        return NextResponse.json({
-            exist: true,
-            data: exist
-        })
+    const timestamp = Number(body.timestamp);
+    const signature = String(body.signature || '');
+    const referralCode = normalizeReferralCodeInput(body.referralCode);
+    if (!timestamp || !signature) {
+      return NextResponse.json({ error: 'INVALID_SIGNATURE' }, { status: 401 });
     }
 
-    let superior: { address: string, path: string | null } | null = null;
-    if (referralCode) {
-        superior = await prisma.user_info.findUnique({
-            where: { referral_code: referralCode },
-            select: { address: true, path: true }
-        });
-    }
-
-
-    prisma.$transaction(async (tx) => {
-        const user = await tx.user_info.create({
-            data: {
-                address: address.toLowerCase(),
-                superior: superior?.address || null,
-                referral_code: randomReferralCode(address.toLowerCase()),
-                last_activity: new Date(),
-                balance: {
-                    create: {
-                        usdt_points: 0,
-                        token_points: 0,
-                        token_locked_points: 0,
-                        token_staked_points: 0
-                    }
-                }
-            }
-        });
-
-        await updateUserPath(user.id, superior?.path || null, tx);
+    assertTimestampFresh(timestamp);
+    const message = await generateOperationHash({
+      operationType: USER_INIT,
+      amount: 0,
+      walletAddress: address,
+      description: referralCode,
+      timestamp,
     });
+    const valid = await verifySignature(address, signature, message);
+    if (!valid) return NextResponse.json({ error: 'INVALID_SIGNATURE' }, { status: 401 });
 
-    return NextResponse.json({
-        exist: true,
-        data: {
-            address: address.toLowerCase(),
-        }
-    })
+    const existingUser = await getUserByAddress(address);
+    if (!existingUser && !referralCode) throw new Error('REFERRAL_REQUIRED');
+
+    const { user, created } = referralCode
+      ? await createUserWithReferrer(address, referralCode)
+      : await createUserIfMissing(address);
+    await ensureUserBalance(user.address);
+    return NextResponse.json({ exist: !created, data: user });
+  } catch (error) {
+    return apiError(error, 400);
+  }
 }
