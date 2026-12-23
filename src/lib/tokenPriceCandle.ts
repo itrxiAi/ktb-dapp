@@ -1,11 +1,11 @@
 import Decimal from 'decimal.js';
 import { TimeInterval } from '@prisma/client';
 import prisma from '@/lib/prisma';
-import { withRedis } from '@/lib/redis';
 import { readPairPriceUsdt } from '@/lib/chain';
 
-const PRICE_CACHE_KEY = 'ktb:price:usdt';
 const PRICE_CACHE_MS = 55_000;
+
+let memoryPriceCache: { price: Decimal; expiresAt: number } | null = null;
 
 export async function getCandles(interval: TimeInterval, startTime: Date, endTime: Date) {
   return await prisma.token_price_candle.findMany({
@@ -17,37 +17,27 @@ export async function getCandles(interval: TimeInterval, startTime: Date, endTim
   });
 }
 
-async function getRedisPrice() {
-  try {
-    return await withRedis(async (client) => {
-      const value = await client.get(PRICE_CACHE_KEY);
-      return value ? new Decimal(value) : null;
-    });
-  } catch {
-    return null;
+async function getCachedPrice() {
+  if (memoryPriceCache && memoryPriceCache.expiresAt > Date.now()) {
+    return memoryPriceCache.price;
   }
+  return null;
 }
 
-export async function setRedisPrice(price: Decimal) {
-  try {
-    await withRedis(async (client) => {
-      await client.set(PRICE_CACHE_KEY, price.toFixed(), { PX: PRICE_CACHE_MS });
-    });
-  } catch {
-    return;
-  }
+export async function setCachedPrice(price: Decimal) {
+  memoryPriceCache = { price, expiresAt: Date.now() + PRICE_CACHE_MS };
 }
 
 export async function refreshTokenPriceFromPair() {
   const price = await readPairPriceUsdt();
   if (price && price.gt(0)) {
-    await setRedisPrice(price);
+    await setCachedPrice(price);
   }
   return price;
 }
 
 export async function getTokenPrice(): Promise<Decimal> {
-  const cached = await getRedisPrice();
+  const cached = await getCachedPrice();
   if (cached && cached.gt(0)) return cached;
 
   const live = await refreshTokenPriceFromPair();
