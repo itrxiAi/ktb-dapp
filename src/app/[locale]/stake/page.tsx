@@ -77,7 +77,7 @@ export default function StakePage() {
 
   return (
     <div
-      className="min-h-screen pb-[15px] text-white"
+      className="mx-auto min-h-screen w-full max-w-[430px] pb-[15px] text-white"
       style={{
         background: "#08064d url('/static/team/0.webp') center top / cover no-repeat",
       }}

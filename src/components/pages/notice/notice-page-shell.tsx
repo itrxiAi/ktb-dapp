@@ -33,7 +33,7 @@ export default async function NoticePageShell({
   const tt = await getUiText();
   return (
     <div
-      className="min-h-screen w-full bg-[#080707] bg-cover bg-center bg-no-repeat bg-fixed text-white"
+      className="mx-auto min-h-screen w-full max-w-[430px] bg-[#080707] bg-cover bg-center bg-no-repeat bg-fixed text-white"
       style={{
         backgroundImage: "url('/static/ktb/1.webp')",
         fontFamily:

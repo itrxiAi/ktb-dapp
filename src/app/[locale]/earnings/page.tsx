@@ -97,7 +97,7 @@ export default function EarningsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black px-4 pb-24 pt-24 text-white">
+    <div className="mx-auto min-h-screen w-full max-w-[430px] bg-black px-4 pb-24 pt-24 text-white">
       <div className="mx-auto max-w-6xl space-y-6">
         <section className="rounded-2xl border border-yellow-900 bg-gradient-to-br from-yellow-950 to-black p-6">
           <h1 className="text-3xl font-bold">{t("title")}</h1>

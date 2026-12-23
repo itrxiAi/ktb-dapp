@@ -332,7 +332,7 @@ export default function DashboardPage() {
 
   return (
     <div
-      className="min-h-screen bg-[#08064d] px-[15px] pb-[15px] text-white"
+      className="mx-auto min-h-screen w-full max-w-[430px] bg-[#08064d] px-[15px] pb-[15px] text-white"
       style={{
         backgroundImage: "linear-gradient(145deg, rgba(30, 0, 92, 0.18), rgba(0, 5, 63, 0.42))",
         backgroundPosition: "center top",
