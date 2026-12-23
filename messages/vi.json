@@ -206,7 +206,7 @@
     },
     {
       "source": "6大基金會聯合發行，已有36億美元的實體資產作爲運營儲備，42億美金作爲托底儲備,托底價格是0.5美金",
-      "text": "Được phát hành bởi sáu quỹ lớn, hiện có tài sản vật chất trị giá 3,6 tỷ USD dưới dạng dự trữ hoạt động và 4,2 tỷ USD dưới dạng dự trữ cơ bản. Giá cơ bản là 0,5 USD"
+      "text": "Được phát hành chung bởi sáu quỹ lớn, với 3,6 tỷ USD tài sản thực làm dự trữ vận hành và 4,2 tỷ USD làm dự trữ hỗ trợ. Giá sàn là 0,5 USD."
     },
     {
       "source": "KTB · 馬蹄鏈創世節點招募",
@@ -234,7 +234,7 @@
     },
     {
       "source": "Web3 生態，鎖定永久分潤權",
-      "text": "Hệ sinh thái Web3, khóa quyền chia sẻ lợi nhuận vĩnh viễn"
+      "text": "hệ sinh thái Web3 và khóa quyền chia sẻ doanh thu vĩnh viễn"
     },
     {
       "source": "{days}天 ({discount})",
@@ -302,7 +302,7 @@
     },
     {
       "source": "個創世節點名額",
-      "text": "suất nút genesis"
+      "text": "suất node Genesis trên toàn cầu"
     },
     {
       "source": "借貸",
@@ -322,7 +322,7 @@
     },
     {
       "source": "全球僅",
-      "text": "Chỉ trên toàn cầu"
+      "text": "Chỉ có"
     },
     {
       "source": "全球創世節點 已經開放",
@@ -338,11 +338,11 @@
     },
     {
       "source": "全球通用虛擬卡·秒級開通",
-      "text": "Thẻ ảo toàn cầu, được kích hoạt sau vài giây"
+      "text": "Thẻ ảo sử dụng toàn cầu · kích hoạt trong vài giây"
     },
     {
       "source": "全球通申請",
-      "text": "Ứng dụng liên kết toàn cầu"
+      "text": "Đăng ký thẻ toàn cầu"
     },
     {
       "source": "全網公告",
@@ -366,11 +366,11 @@
     },
     {
       "source": "共建",
-      "text": "Cùng nhau xây dựng"
+      "text": "Cùng xây dựng"
     },
     {
       "source": "分",
-      "text": "điểm"
+      "text": "Phút"
     },
     {
       "source": "切換到第 {index} 張活動圖",
@@ -402,7 +402,7 @@
     },
     {
       "source": "創世節點倒計時",
-      "text": "Đếm ngược nút genesis"
+      "text": "Đếm ngược node Genesis"
     },
     {
       "source": "創世節點火熱認購",
@@ -462,7 +462,7 @@
     },
     {
       "source": "合作機構",
-      "text": "Cơ quan hợp tác"
+      "text": "Đối tác"
     },
     {
       "source": "團隊地址數",
@@ -490,7 +490,7 @@
     },
     {
       "source": "天",
-      "text": "ngày"
+      "text": "Ngày"
     },
     {
       "source": "失敗",
@@ -526,7 +526,7 @@
     },
     {
       "source": "已結束",
-      "text": "đã kết thúc"
+      "text": "Đã kết thúc"
     },
     {
       "source": "已連接",
@@ -602,7 +602,7 @@
     },
     {
       "source": "持幣前十",
-      "text": "Mười loại tiền tệ nắm giữ hàng đầu"
+      "text": "Top 10 người nắm giữ"
     },
     {
       "source": "推薦人",
@@ -662,7 +662,7 @@
     },
     {
       "source": "時",
-      "text": "thời gian"
+      "text": "Giờ"
     },
     {
       "source": "暫不可贖回",
@@ -770,7 +770,7 @@
     },
     {
       "source": "準入條件:前 300 累計達標 5 萬 U 地址，先到先得",
-      "text": "Điều kiện truy cập: 300 địa chỉ U tích lũy đầu tiên đạt tiêu chuẩn 50.000, đến trước được phục vụ trước"
+      "text": "Điều kiện tham gia: 300 địa chỉ đầu tiên tích lũy đủ 50.000 USDT, ai đến trước được trước"
     },
     {
       "source": "獎勵池",
@@ -834,7 +834,7 @@
     },
     {
       "source": "立即申請",
-      "text": "Đăng ký ngay bây giờ"
+      "text": "Đăng ký ngay"
     },
     {
       "source": "立即認購",
@@ -1062,7 +1062,7 @@
     },
     {
       "source": "進行中",
-      "text": "Đang tiến hành"
+      "text": "Đang diễn ra"
     },
     {
       "source": "選擇週期",

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { COINPAY_APPLY_URL, GENESIS_SALE_DURATION_DAYS, NODE_SALE_START_AT } from "@/constants";
+import { useUiText } from "@/utils/use-ui-text";
 import {
   ClockIcon,
   GemIcon,
@@ -17,12 +18,14 @@ const cardBg = (path: string): CSSProperties => ({
 });
 
 function GlobalCardApply() {
+  const tt = useUiText();
+
   return (
     <section className="relative mt-5 overflow-hidden rounded-[10px]" style={cardBg("/assets/5-2ukUdeyT.png")}>
       <div className="relative flex items-center pb-[20.5px] pl-[75px] pr-[10px] pt-[17px]">
         <div className="min-w-0">
-          <div className="text-base font-medium leading-[1.3] text-white">全球通申請</div>
-          <div className="mt-[1px] text-[11px] leading-[1.35] text-[#a19fe8]">全球通用虛擬卡·秒級開通</div>
+          <div className="text-base font-medium leading-[1.3] text-white">{tt("全球通申請")}</div>
+          <div className="mt-[1px] text-[11px] leading-[1.35] text-[#a19fe8]">{tt("全球通用虛擬卡·秒級開通")}</div>
         </div>
         <button
           type="button"
@@ -31,7 +34,7 @@ function GlobalCardApply() {
           }}
           className="ml-auto flex shrink-0 items-center gap-[4.5px] rounded-[10px] bg-[linear-gradient(90deg,#f34efa_0%,#3d24f8_100%)] px-[11px] py-[6px] text-[11px] leading-none text-white"
         >
-          立即申請
+          {tt("立即申請")}
           <span className="text-[13px] leading-none">›</span>
         </button>
       </div>
@@ -49,6 +52,7 @@ function pad2(n: number): string {
 }
 
 function GenesisCountdownCard() {
+  const tt = useUiText();
   // now 初始为 0，挂载后才启动计时，避免 SSR/水合时间不一致导致 hydration mismatch
   const [now, setNow] = useState(0);
 
@@ -65,9 +69,9 @@ function GenesisCountdownCard() {
   const minutes = Math.floor(remainingMs / 60_000) % 60;
 
   const countdownItems = [
-    { value: now > 0 ? pad2(days) : "--", unit: "天" },
-    { value: now > 0 ? pad2(hours) : "--", unit: "時" },
-    { value: now > 0 ? pad2(minutes) : "--", unit: "分" },
+    { key: "days", value: now > 0 ? pad2(days) : "--", unit: tt("天") },
+    { key: "hours", value: now > 0 ? pad2(hours) : "--", unit: tt("時") },
+    { key: "minutes", value: now > 0 ? pad2(minutes) : "--", unit: tt("分") },
   ];
 
   return (
@@ -75,17 +79,17 @@ function GenesisCountdownCard() {
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-[7px] text-base leading-none text-white">
           <ClockIcon className="h-[25px] w-[25px] text-[#ff5f9d]" />
-          創世節點倒計時
+          {tt("創世節點倒計時")}
         </h2>
         <div className="rounded-[11px] border border-[#6f1e41] px-2 py-[3.5px] text-[11px] leading-none text-white">
-          {ended ? "已結束" : "進行中"}
+          {ended ? tt("已結束") : tt("進行中")}
         </div>
       </div>
 
       <div className="mt-[18px] flex items-center justify-between gap-[15px]">
         {countdownItems.map((item) => (
           <div
-            key={item.unit}
+            key={item.key}
             className="flex-1 rounded-[5px] border border-[#c77892] bg-[rgba(30,0,49,0.45)] p-[6px]"
           >
             <div className="text-center text-[21px] font-extrabold leading-none text-[#e84773]">{item.value}</div>
@@ -99,7 +103,7 @@ function GenesisCountdownCard() {
           className="text-[21px] font-extrabold leading-[1.35]"
           style={{ textShadow: "0 1.5px 1px #5A02C5" }}
         >
-          KTB · 馬蹄鏈創世節點招募
+          {tt("KTB · 馬蹄鏈創世節點招募")}
         </h3>
         <div
           className="mt-1 text-[17px] font-bold leading-[1.4] text-[#49e8ff]"
@@ -109,9 +113,9 @@ function GenesisCountdownCard() {
             className="text-[21px] font-extrabold text-white"
             style={{ textShadow: "0 1.5px 1px #5A02C5" }}
           >
-            共建
+            {tt("共建")}
           </span>{" "}
-          Web3 生態，鎖定永久分潤權
+          {tt("Web3 生態，鎖定永久分潤權")}
         </div>
 
         <div
@@ -122,7 +126,7 @@ function GenesisCountdownCard() {
             <GemIcon className="h-[23px] w-[23px]" />
           </div>
           <div className="flex-1 text-left text-[9px] font-bold leading-[1.45] text-white">
-            6大基金會聯合發行，已有36億美元的實體資產作爲運營儲備，42億美金作爲托底儲備,托底價格是0.5美金
+            {tt("6大基金會聯合發行，已有36億美元的實體資產作爲運營儲備，42億美金作爲托底儲備,托底價格是0.5美金")}
           </div>
         </div>
 
@@ -130,14 +134,14 @@ function GenesisCountdownCard() {
           className="mt-[2px] flex items-center justify-center gap-[6px] whitespace-nowrap px-[25px] text-[16.5px] font-bold leading-[1.35] text-white"
           style={cardBg("/static/ktb/54.webp")}
         >
-          <span style={{ textShadow: "0 4px 4px #4b00ff" }}>全球僅</span>
+          <span style={{ textShadow: "0 4px 4px #4b00ff" }}>{tt("全球僅")}</span>
           <span
             className="text-[31px] font-black leading-[1.35] text-[#ffd84d]"
             style={{ textShadow: "2px 6px 9px #AC084A" }}
           >
             300
           </span>
-          <span style={{ textShadow: "0 4px 4px #4b00ff" }}>個創世節點名額</span>
+          <span style={{ textShadow: "0 4px 4px #4b00ff" }}>{tt("個創世節點名額")}</span>
         </div>
 
         <div
@@ -148,7 +152,7 @@ function GenesisCountdownCard() {
             <ShieldIcon className="h-[23px] w-[23px]" />
           </div>
           <div className="flex-1 text-left text-[11.5px] font-bold leading-[1.5] text-white">
-            準入條件:前 300 累計達標 5 萬 U 地址，先到先得
+            {tt("準入條件:前 300 累計達標 5 萬 U 地址，先到先得")}
           </div>
         </div>
       </div>
@@ -219,6 +223,7 @@ function HolderRow({ holder }: { holder: HolderDisplayRow }) {
 }
 
 function TopHoldersCard() {
+  const tt = useUiText();
   const [holders, setHolders] = useState<TokenHolder[]>([]);
 
   useEffect(() => {
@@ -264,7 +269,7 @@ function TopHoldersCard() {
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-[7px] text-base leading-none text-white">
           <TrophyIcon className="h-[16px] w-[17px] text-[#ffd84d]" />
-          持幣前十
+          {tt("持幣前十")}
         </h2>
       </div>
       <div className="mt-[10px]">
@@ -330,6 +335,8 @@ function PartnerMarqueeRow({ reverse, items }: { reverse: boolean; items: { icon
 }
 
 function PartnersSection() {
+  const tt = useUiText();
+
   return (
     <>
       <style>{`
@@ -375,7 +382,7 @@ function PartnersSection() {
       `}</style>
       <div className="mt-5 flex items-center justify-center gap-[6px] text-base font-medium text-white">
         <div className="h-px w-[65px] bg-[linear-gradient(90deg,rgba(6,9,66,0)_0%,#9443ff_100%)] opacity-70" />
-        合作機構
+        {tt("合作機構")}
         <div className="h-px w-[65px] bg-[linear-gradient(270deg,rgba(6,9,66,0)_0%,#9443ff_100%)] opacity-70" />
       </div>
       <div>

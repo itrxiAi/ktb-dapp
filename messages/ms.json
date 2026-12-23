@@ -206,7 +206,7 @@
     },
     {
       "source": "6大基金會聯合發行，已有36億美元的實體資產作爲運營儲備，42億美金作爲托底儲備,托底價格是0.5美金",
-      "text": "Diterbitkan bersama oleh enam yayasan utama, sudah ada AS$3.6 bilion aset fizikal sebagai rizab operasi dan AS$4.2 bilion sebagai rizab asas. Harga asas ialah AS$0.5"
+      "text": "Diterbitkan secara bersama oleh enam yayasan utama, dengan aset fizikal bernilai AS$3.6 bilion sebagai rizab operasi dan AS$4.2 bilion sebagai rizab sokongan. Harga lantai ialah AS$0.5."
     },
     {
       "source": "KTB · 馬蹄鏈創世節點招募",
@@ -234,7 +234,7 @@
     },
     {
       "source": "Web3 生態，鎖定永久分潤權",
-      "text": "Ekologi Web3, mengunci hak perkongsian keuntungan kekal"
+      "text": "ekosistem Web3 dan jamin hak perkongsian hasil yang kekal"
     },
     {
       "source": "{days}天 ({discount})",
@@ -302,7 +302,7 @@
     },
     {
       "source": "個創世節點名額",
-      "text": "slot nod genesis"
+      "text": "slot nod Genesis di seluruh dunia"
     },
     {
       "source": "借貸",
@@ -322,7 +322,7 @@
     },
     {
       "source": "全球僅",
-      "text": "Secara global sahaja"
+      "text": "Hanya"
     },
     {
       "source": "全球創世節點 已經開放",
@@ -338,11 +338,11 @@
     },
     {
       "source": "全球通用虛擬卡·秒級開通",
-      "text": "Kad maya global, diaktifkan dalam beberapa saat"
+      "text": "Kad maya global · diaktifkan dalam beberapa saat"
     },
     {
       "source": "全球通申請",
-      "text": "Aplikasi Pautan Global"
+      "text": "Permohonan kad global"
     },
     {
       "source": "全網公告",
@@ -370,7 +370,7 @@
     },
     {
       "source": "分",
-      "text": "mata"
+      "text": "Minit"
     },
     {
       "source": "切換到第 {index} 張活動圖",
@@ -402,7 +402,7 @@
     },
     {
       "source": "創世節點倒計時",
-      "text": "Undur nod genesis"
+      "text": "Undur nod Genesis"
     },
     {
       "source": "創世節點火熱認購",
@@ -462,7 +462,7 @@
     },
     {
       "source": "合作機構",
-      "text": "Institusi yang bekerjasama"
+      "text": "Rakan kongsi"
     },
     {
       "source": "團隊地址數",
@@ -490,7 +490,7 @@
     },
     {
       "source": "天",
-      "text": "hari"
+      "text": "Hari"
     },
     {
       "source": "失敗",
@@ -526,7 +526,7 @@
     },
     {
       "source": "已結束",
-      "text": "tamat"
+      "text": "Tamat"
     },
     {
       "source": "已連接",
@@ -602,7 +602,7 @@
     },
     {
       "source": "持幣前十",
-      "text": "Sepuluh pegangan mata wang teratas"
+      "text": "10 pemegang teratas"
     },
     {
       "source": "推薦人",
@@ -662,7 +662,7 @@
     },
     {
       "source": "時",
-      "text": "masa"
+      "text": "Jam"
     },
     {
       "source": "暫不可贖回",
@@ -770,7 +770,7 @@
     },
     {
       "source": "準入條件:前 300 累計達標 5 萬 U 地址，先到先得",
-      "text": "Syarat akses: 300 alamat U terkumpul pertama mencapai standard 50,000, siapa cepat dia dapat"
+      "text": "Syarat kelayakan: 300 alamat pertama yang mengumpulkan 50,000 USDT, siapa cepat, dia dapat"
     },
     {
       "source": "獎勵池",

@@ -206,11 +206,11 @@
     },
     {
       "source": "6大基金會聯合發行，已有36億美元的實體資產作爲運營儲備，42億美金作爲托底儲備,托底價格是0.5美金",
-      "text": "Gemeinsam von sechs großen Stiftungen ausgegeben, gibt es bereits 3,6 Milliarden US-Dollar an physischen Vermögenswerten als Betriebsreserven und 4,2 Milliarden US-Dollar als Grundreserven. Der Grundpreis beträgt 0,5 US-Dollar"
+      "text": "Gemeinsam von sechs großen Stiftungen ausgegeben, mit realen Vermögenswerten im Wert von 3,6 Mrd. USD als Betriebsreserve und 4,2 Mrd. USD als Absicherungsreserve. Der Mindestpreis beträgt 0,5 USD."
     },
     {
       "source": "KTB · 馬蹄鏈創世節點招募",
-      "text": "KTB · Genesis-Node-Rekrutierung auf Polygon"
+      "text": "KTB · Rekrutierung von Polygon-Genesis-Nodes"
     },
     {
       "source": "KTB 可提餘額",
@@ -234,7 +234,7 @@
     },
     {
       "source": "Web3 生態，鎖定永久分潤權",
-      "text": "Web3-Ökologie, die dauerhafte Gewinnbeteiligungsrechte sichert"
+      "text": "das Web3-Ökosystem aufbauen und dauerhafte Gewinnbeteiligungsrechte sichern"
     },
     {
       "source": "{days}天 ({discount})",
@@ -302,7 +302,7 @@
     },
     {
       "source": "個創世節點名額",
-      "text": "Genesis-Node-Plätze"
+      "text": "Genesis-Node-Plätze weltweit"
     },
     {
       "source": "借貸",
@@ -322,7 +322,7 @@
     },
     {
       "source": "全球僅",
-      "text": "Nur global"
+      "text": "Nur"
     },
     {
       "source": "全球創世節點 已經開放",
@@ -338,11 +338,11 @@
     },
     {
       "source": "全球通用虛擬卡·秒級開通",
-      "text": "Globale virtuelle Karte, in Sekunden aktiviert"
+      "text": "Weltweit nutzbare virtuelle Karte · Aktivierung in Sekunden"
     },
     {
       "source": "全球通申請",
-      "text": "Globale Link-Anwendung"
+      "text": "Globale Karte beantragen"
     },
     {
       "source": "全網公告",
@@ -366,11 +366,11 @@
     },
     {
       "source": "共建",
-      "text": "Gemeinsam bauen"
+      "text": "Gemeinsam"
     },
     {
       "source": "分",
-      "text": "Punkte"
+      "text": "Minuten"
     },
     {
       "source": "切換到第 {index} 張活動圖",
@@ -462,7 +462,7 @@
     },
     {
       "source": "合作機構",
-      "text": "Kooperierende Institutionen"
+      "text": "Partner"
     },
     {
       "source": "團隊地址數",
@@ -490,7 +490,7 @@
     },
     {
       "source": "天",
-      "text": "Tag"
+      "text": "Tage"
     },
     {
       "source": "失敗",
@@ -526,7 +526,7 @@
     },
     {
       "source": "已結束",
-      "text": "beendet"
+      "text": "Beendet"
     },
     {
       "source": "已連接",
@@ -602,7 +602,7 @@
     },
     {
       "source": "持幣前十",
-      "text": "Die zehn größten Währungsbestände"
+      "text": "Top-10-Inhaber"
     },
     {
       "source": "推薦人",
@@ -662,7 +662,7 @@
     },
     {
       "source": "時",
-      "text": "Zeit"
+      "text": "Stunden"
     },
     {
       "source": "暫不可贖回",
@@ -770,7 +770,7 @@
     },
     {
       "source": "準入條件:前 300 累計達標 5 萬 U 地址，先到先得",
-      "text": "Zugangsbedingungen: Die ersten 300 kumulativen U-Adressen erreichen den Standard von 50.000, wer zuerst kommt, mahlt zuerst"
+      "text": "Zugangsvoraussetzung: die ersten 300 Adressen mit kumulativ 50.000 USDT, in Reihenfolge des Eingangs"
     },
     {
       "source": "獎勵池",
@@ -834,7 +834,7 @@
     },
     {
       "source": "立即申請",
-      "text": "Bewerben Sie sich jetzt"
+      "text": "Jetzt beantragen"
     },
     {
       "source": "立即認購",
@@ -1062,7 +1062,7 @@
     },
     {
       "source": "進行中",
-      "text": "In Bearbeitung"
+      "text": "Läuft"
     },
     {
       "source": "選擇週期",

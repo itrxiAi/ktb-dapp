@@ -150,7 +150,7 @@ export default function HomeCarousel() {
                 href={slide.link}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={slide.title}
+                aria-label={slide.rawText ? slide.title : tt(slide.title)}
                 className="absolute inset-0 z-[3]"
                 onClick={(event) => event.stopPropagation()}
               />

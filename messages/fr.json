@@ -206,7 +206,7 @@
     },
     {
       "source": "6大基金會聯合發行，已有36億美元的實體資產作爲運營儲備，42億美金作爲托底儲備,托底價格是0.5美金",
-      "text": "Émis conjointement par six grandes fondations, il existe déjà 3,6 milliards de dollars d'actifs physiques sous forme de réserves d'exploitation et 4,2 milliards de dollars de réserves de base. Le prix de base est de 0,5 USD"
+      "text": "Émis conjointement par six grandes fondations, avec 3,6 milliards de dollars d’actifs réels en réserve opérationnelle et 4,2 milliards de dollars en réserve de soutien. Prix plancher : 0,5 dollar."
     },
     {
       "source": "KTB · 馬蹄鏈創世節點招募",
@@ -234,7 +234,7 @@
     },
     {
       "source": "Web3 生態，鎖定永久分潤權",
-      "text": "Écologie Web3, verrouillage des droits permanents de participation aux bénéfices"
+      "text": "l’écosystème Web3 et garantissons des droits permanents de partage des revenus"
     },
     {
       "source": "{days}天 ({discount})",
@@ -302,7 +302,7 @@
     },
     {
       "source": "個創世節點名額",
-      "text": "places de nœud genesis"
+      "text": "places de nœud Genesis dans le monde"
     },
     {
       "source": "借貸",
@@ -322,7 +322,7 @@
     },
     {
       "source": "全球僅",
-      "text": "Uniquement à l'échelle mondiale"
+      "text": "Seulement"
     },
     {
       "source": "全球創世節點 已經開放",
@@ -338,11 +338,11 @@
     },
     {
       "source": "全球通用虛擬卡·秒級開通",
-      "text": "Carte virtuelle globale, activée en quelques secondes"
+      "text": "Carte virtuelle internationale · activation en quelques secondes"
     },
     {
       "source": "全球通申請",
-      "text": "Application de liaison globale"
+      "text": "Demande de carte mondiale"
     },
     {
       "source": "全網公告",
@@ -366,11 +366,11 @@
     },
     {
       "source": "共建",
-      "text": "Construire ensemble"
+      "text": "Construisons ensemble"
     },
     {
       "source": "分",
-      "text": "points"
+      "text": "Minutes"
     },
     {
       "source": "切換到第 {index} 張活動圖",
@@ -402,7 +402,7 @@
     },
     {
       "source": "創世節點倒計時",
-      "text": "Compte à rebours des nœuds genesis"
+      "text": "Compte à rebours du nœud Genesis"
     },
     {
       "source": "創世節點火熱認購",
@@ -462,7 +462,7 @@
     },
     {
       "source": "合作機構",
-      "text": "Institutions coopérantes"
+      "text": "Partenaires"
     },
     {
       "source": "團隊地址數",
@@ -490,7 +490,7 @@
     },
     {
       "source": "天",
-      "text": "jour"
+      "text": "Jours"
     },
     {
       "source": "失敗",
@@ -526,7 +526,7 @@
     },
     {
       "source": "已結束",
-      "text": "terminé"
+      "text": "Terminé"
     },
     {
       "source": "已連接",
@@ -602,7 +602,7 @@
     },
     {
       "source": "持幣前十",
-      "text": "Dix principaux avoirs en devises"
+      "text": "Top 10 des détenteurs"
     },
     {
       "source": "推薦人",
@@ -662,7 +662,7 @@
     },
     {
       "source": "時",
-      "text": "temps"
+      "text": "Heures"
     },
     {
       "source": "暫不可贖回",
@@ -770,7 +770,7 @@
     },
     {
       "source": "準入條件:前 300 累計達標 5 萬 U 地址，先到先得",
-      "text": "Conditions d'accès : Les 300 premières adresses U cumulées atteignent la norme des 50 000, premier arrivé, premier servi"
+      "text": "Conditions d’accès : les 300 premières adresses à accumuler 50 000 USDT, premier arrivé, premier servi"
     },
     {
       "source": "獎勵池",
@@ -834,7 +834,7 @@
     },
     {
       "source": "立即申請",
-      "text": "Postulez maintenant"
+      "text": "Demander maintenant"
     },
     {
       "source": "立即認購",
