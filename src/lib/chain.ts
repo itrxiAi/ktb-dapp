@@ -9,11 +9,10 @@ import {
   keccak256,
   parseUnits,
   type Address,
-  type Log,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { ACTIVE_CHAIN, getActiveChainRpcUrl } from '@/lib/active-chain';
-import { CHAIN_CONFIRMATIONS, KTB_DECIMALS, NODE_PAYMENT_DEFAULT_CONFIRMATIONS, POLYGON_USDT_DECIMALS, ZERO_ADDRESS } from '@/constants';
+import { KTB_DECIMALS, NODE_PAYMENT_DEFAULT_CONFIRMATIONS, POLYGON_USDT_DECIMALS, ZERO_ADDRESS } from '@/constants';
 import { erc20Abi, pairAbi } from '@/lib/abis';
 import { getKtbTokenAddress, getKtbUsdtPairAddress, getUsdtTokenAddress } from '@/lib/config';
 
@@ -34,23 +33,8 @@ export function isConfiguredAddress(address?: string | null): address is string 
   return !!address && /^0x[a-fA-F0-9]{40}$/.test(address) && address.toLowerCase() !== ZERO_ADDRESS;
 }
 
-export function normalizeChainData<T>(value: T): T {
-  if (typeof value === 'bigint') return value.toString() as T;
-  if (Array.isArray(value)) return value.map((item) => normalizeChainData(item)) as T;
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, normalizeChainData(item)])
-    ) as T;
-  }
-  return value;
-}
-
 export async function getLatestBlockNumber() {
   return await chainPublicClient.getBlockNumber();
-}
-
-export function getConfirmedBlockNumber(latest: bigint, confirmations = CHAIN_CONFIRMATIONS) {
-  return latest > BigInt(confirmations) ? latest - BigInt(confirmations) : BigInt(0);
 }
 
 export interface VerifiedTransfer {
@@ -222,5 +206,3 @@ export async function broadcastSignedTransaction(serializedTransaction: `0x${str
 export async function waitForTransaction(hash: string) {
   return await chainPublicClient.waitForTransactionReceipt({ hash: hash as `0x${string}` });
 }
-
-export type ChainLog = Log<bigint, number, false>;

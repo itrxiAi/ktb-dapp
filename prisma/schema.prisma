@@ -56,19 +56,19 @@ enum RewardType {
 }
 
 model user_info {
-  id            Int      @id @default(autoincrement())
-  address       String   @unique
+  id            Int           @id @default(autoincrement())
+  address       String        @unique
   superior      String?
   path          String?
-  depth         Int      @default(0)
-  team_level    Int      @default(0)
-  referral_code String?  @unique
-  is_valid      Boolean  @default(false)
+  depth         Int           @default(0)
+  team_level    Int           @default(0)
+  referral_code String?       @unique
+  is_valid      Boolean       @default(false)
   nonce         String?
   blacklist     Boolean?
   balance       user_balance?
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+  created_at    DateTime      @default(now())
+  updated_at    DateTime      @updatedAt
 
   @@index([superior])
   @@index([path])
@@ -77,31 +77,31 @@ model user_info {
 }
 
 model user_balance {
-  address                 String    @id
-  usdt_points             Decimal   @default(0)
-  token_points            Decimal   @default(0)
-  token_locked_points     Decimal   @default(0)
-  token_staked_points     Decimal   @default(0)
-  stake_reward_cap        Decimal   @default(0)
-  stake_dynamic_reward_cap Decimal  @default(0)
-  created_at              DateTime  @default(now())
-  updated_at              DateTime  @updatedAt
-  user                    user_info @relation(fields: [address], references: [address])
+  address                  String    @id
+  usdt_points              Decimal   @default(0)
+  token_points             Decimal   @default(0)
+  token_locked_points      Decimal   @default(0)
+  token_staked_points      Decimal   @default(0)
+  stake_reward_cap         Decimal   @default(0)
+  stake_dynamic_reward_cap Decimal   @default(0)
+  created_at               DateTime  @default(now())
+  updated_at               DateTime  @updatedAt
+  user                     user_info @relation(fields: [address], references: [address])
 }
 
 model tx_flow {
-  id            Int           @id @default(autoincrement())
-  user_address  String
-  to_address    String        @default("")
-  amount        Decimal
-  type          TxFlowType
-  token_type    TokenType
-  tx_hash       String?
-  status        TxFlowStatus  @default(PENDING)
-  description   String?
-  created_at    DateTime      @default(now())
-  updated_at    DateTime      @updatedAt
-  executed_at   DateTime      @default(now())
+  id           Int          @id @default(autoincrement())
+  user_address String
+  to_address   String       @default("")
+  amount       Decimal
+  type         TxFlowType
+  token_type   TokenType
+  tx_hash      String?
+  status       TxFlowStatus @default(PENDING)
+  description  String?
+  created_at   DateTime     @default(now())
+  updated_at   DateTime     @updatedAt
+  executed_at  DateTime     @default(now())
 
   @@index([user_address])
   @@index([type])
@@ -109,25 +109,25 @@ model tx_flow {
 }
 
 model transaction {
-  id            Int           @id @default(autoincrement())
-  tx_hash       String?
-  from_address  String
-  to_address    String
-  type          TxFlowType
-  token_type    TokenType
-  amount        Decimal
-  amount_fee    Decimal?
-  tx_fee        Decimal?
-  status        TxFlowStatus  @default(PENDING)
-  description   String?
-  error         String?
-  sender_nonce  Int?
+  id              Int          @id @default(autoincrement())
+  tx_hash         String?
+  from_address    String
+  to_address      String
+  type            TxFlowType
+  token_type      TokenType
+  amount          Decimal
+  amount_fee      Decimal?
+  tx_fee          Decimal?
+  status          TxFlowStatus @default(PENDING)
+  description     String?
+  error           String?
+  sender_nonce    Int?
   send_started_at DateTime?
-  submitted_at  DateTime?
-  confirmed_at  DateTime?
-  created_at    DateTime      @default(now())
-  updated_at    DateTime      @updatedAt
-  swap_order    swap_order?
+  submitted_at    DateTime?
+  confirmed_at    DateTime?
+  created_at      DateTime     @default(now())
+  updated_at      DateTime     @updatedAt
+  swap_order      swap_order?
 
   @@index([from_address, type, status])
   @@index([tx_hash])
@@ -151,13 +151,6 @@ model swap_order {
   @@index([status])
 }
 
-model schedule_process {
-  key        String   @id @unique
-  value      String
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-}
-
 model config {
   key        String   @id @unique
   value      String
@@ -177,47 +170,25 @@ model proclaim {
   updated_at DateTime @updatedAt
 }
 
-model chain_event {
-  id           Int      @id @default(autoincrement())
-  tx_hash      String
-  log_index    Int
-  block_number Int
-  contract     String
-  event_name   String
-  user_address String?
-  data         Json
-  created_at   DateTime @default(now())
-
-  @@unique([tx_hash, log_index])
-  @@index([user_address, event_name])
-  @@index([block_number])
-}
-
-model token_holder {
-  address    String   @id
-  balance    String
-  updated_at DateTime @updatedAt
-}
-
 model stake_order {
-  id             Int         @id @default(autoincrement())
-  chain_order_id String      @unique
-  user_address   String
-  stake_type     StakeType
-  amount         Decimal
-  initial_amount Decimal     @default(0)
-  redeemed_amount Decimal    @default(0)
-  start_at       DateTime
-  end_at         DateTime?
-  status         StakeStatus
-  total_reward   Decimal     @default(0)
-  claimed_reward Decimal     @default(0)
-  accrual_synced_total Decimal @default(0)
-  accrual_synced_period Int    @default(0)
-  accrual_synced_at DateTime?
-  accrual_finalized Boolean    @default(false)
-  created_at     DateTime    @default(now())
-  updated_at     DateTime    @updatedAt
+  id                    Int         @id @default(autoincrement())
+  chain_order_id        String      @unique
+  user_address          String
+  stake_type            StakeType
+  amount                Decimal
+  initial_amount        Decimal     @default(0)
+  redeemed_amount       Decimal     @default(0)
+  start_at              DateTime
+  end_at                DateTime?
+  status                StakeStatus
+  total_reward          Decimal     @default(0)
+  claimed_reward        Decimal     @default(0)
+  accrual_synced_total  Decimal     @default(0)
+  accrual_synced_period Int         @default(0)
+  accrual_synced_at     DateTime?
+  accrual_finalized     Boolean     @default(false)
+  created_at            DateTime    @default(now())
+  updated_at            DateTime    @updatedAt
 
   @@index([user_address, status])
 }
@@ -290,7 +261,7 @@ model performance_snapshot {
 }
 
 model reward_flow {
-  id           Int           @id @default(autoincrement())
+  id           Int          @id @default(autoincrement())
   user_address String
   from_address String
   source_type  RewardType
@@ -299,9 +270,9 @@ model reward_flow {
   amount_usdt  Decimal
   asset        TokenType
   tx_hash      String?
-  dedupe_key   String?       @unique
-  status       TxFlowStatus  @default(PENDING)
-  created_at   DateTime      @default(now())
+  dedupe_key   String?      @unique
+  status       TxFlowStatus @default(PENDING)
+  created_at   DateTime     @default(now())
 
   @@index([user_address, source_type])
   @@index([from_address])

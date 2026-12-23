@@ -1,8 +1,6 @@
 import cron from 'node-cron';
 import '@/utils/logger';
 import { getCronConfig } from '@/lib/config';
-import { runIndexer, reconcileStakeMirror } from '@/tasks/indexer';
-import { runHolderSync } from '@/tasks/holderSync';
 import { processTokenPrice } from '@/tasks/tokenPrice';
 import { processNodeRelease } from '@/tasks/nodeRelease';
 import { processPerformanceSnapshot } from '@/tasks/performance';
@@ -38,36 +36,25 @@ export async function initCronJobs() {
     nodeReleaseCron,
     performanceSnapshotCron,
     rewardSettlementCron,
-    reconciliationCron,
     poolDeflationCron,
     rewardFundingWatchCron,
     stakeAccrualCron,
     taxConversionCron,
-    holderSyncCron,
   ] = await Promise.all([
-    getCronConfig('INDEXER_CRON', '* * * * *'),
+    getCronConfig('FAST_CRON', '* * * * *'),
     getCronConfig('NODE_RELEASE_CRON', '0 9 * * *'),
     getCronConfig('PERFORMANCE_SNAPSHOT_CRON', '59 23 * * *'),
     getCronConfig('REWARD_SETTLEMENT_CRON', '20 0 * * *'),
-    getCronConfig('RECONCILIATION_CRON', '30 1 * * *'),
     getCronConfig('POOL_DEFLATION_CRON', '0 2 * * *'),
     getCronConfig('REWARD_FUNDING_WATCH_CRON', '0 * * * *'),
     getCronConfig('STAKE_ACCRUAL_CRON', '7 * * * *'),
     getCronConfig('TAX_CONVERSION_CRON', '*/10 * * * *'),
-    getCronConfig('HOLDER_SYNC_CRON', '* * * * *'),
   ]);
 
   cron.schedule(fastCron, async () => {
-    await safeRun('indexer', runIndexer);
     await safeRun('tokenPrice', processTokenPrice);
     await safeRun('withdrawalSending', handleTxSendingBatch);
     await safeRun('withdrawalConfirmations', handleTxConfirmBatch);
-  });
-
-  // Holder bootstrap can take minutes, so it is deliberately independent of the
-  // fast pipeline; overlapping minute ticks are skipped inside runHolderSync.
-  cron.schedule(holderSyncCron, async () => {
-    await safeRun('holderSync', runHolderSync);
   });
 
   cron.schedule(nodeReleaseCron, async () => {
@@ -102,10 +89,6 @@ export async function initCronJobs() {
       if (rewards.status !== 'success') throw new Error(`reward settlement incomplete: ${JSON.stringify(rewards)}`);
       return rewards;
     });
-  }, { timezone: 'UTC' });
-
-  cron.schedule(reconciliationCron, async () => {
-    await safeRun('stakeReconciliation', reconcileStakeMirror);
   }, { timezone: 'UTC' });
 
   cron.schedule(poolDeflationCron, async () => {

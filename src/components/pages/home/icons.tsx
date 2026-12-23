@@ -89,15 +89,3 @@ export function ShieldIcon({ className = "" }: IconProps) {
   );
 }
 
-export function TrophyIcon({ className = "" }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M7 4h10v5.2a5 5 0 0 1-10 0V4Z" />
-      <path d="M7 5.5H4.2a3.2 3.2 0 0 0 3.1 4.5" />
-      <path d="M17 5.5h2.8a3.2 3.2 0 0 1-3.1 4.5" />
-      <path d="M12 14v3" />
-      <path d="M8.5 20h7" />
-      <path d="M10 17h4l.7 3H9.3L10 17Z" />
-    </svg>
-  );
-}

@@ -4,13 +4,13 @@ import React, { useState } from "react";
 import { Panel, apiFetch, btnCls, inputCls, yesterdayUtc } from "./common";
 
 const TASKS = [
-  "indexer", "tokenPrice", "nodeRelease", "stakeAccrual", "performanceSnapshot",
+  "tokenPrice", "nodeRelease", "stakeAccrual", "performanceSnapshot",
   "rewardSettlement", "settlement", "withdrawalSending", "withdrawalConfirmations",
-  "reconcileStake", "poolDeflation", "taxConversion", "rewardFundingWatch", "holderSync",
+  "poolDeflation", "taxConversion", "rewardFundingWatch",
 ];
 
 export default function TasksTab({ token, onDone }: { token: string; onDone: () => Promise<void> | void }) {
-  const [taskFunc, setTaskFunc] = useState("indexer");
+  const [taskFunc, setTaskFunc] = useState("tokenPrice");
   const [useDate, setUseDate] = useState(false);
   const [date, setDate] = useState(yesterdayUtc());
   const [result, setResult] = useState("");

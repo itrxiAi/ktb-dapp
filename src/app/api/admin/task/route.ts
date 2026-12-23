@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { validateBearerToken } from '@/utils/auth';
 import { initCronJobs, settlement } from '@/tasks';
-import { runIndexer, reconcileStakeMirror, rollbackChainEventsFromBlock } from '@/tasks/indexer';
-import { runHolderSync } from '@/tasks/holderSync';
 import { processTokenPrice } from '@/tasks/tokenPrice';
 import { processNodeRelease } from '@/tasks/nodeRelease';
 import { processPerformanceSnapshot } from '@/tasks/performance';
@@ -17,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (validationResponse) return validationResponse;
 
   try {
-    const { func, year, month, day, blockNumber } = await req.json();
+    const { func, year, month, day } = await req.json();
     const now = new Date();
     const y = Number(year ?? now.getUTCFullYear());
     const m = Number(month ?? now.getUTCMonth() + 1);
@@ -27,9 +25,6 @@ export async function POST(req: NextRequest) {
     switch (func) {
       case 'init':
         result = await initCronJobs();
-        break;
-      case 'indexer':
-        result = await runIndexer();
         break;
       case 'tokenPrice':
         result = await processTokenPrice();
@@ -59,12 +54,6 @@ export async function POST(req: NextRequest) {
       case 'withdrawalConfirmations':
         result = await handleTxConfirmBatch();
         break;
-      case 'reconcileStake':
-        result = await reconcileStakeMirror();
-        break;
-      case 'rollbackIndexer':
-        result = await rollbackChainEventsFromBlock(Number(blockNumber || 0));
-        break;
       case 'poolDeflation':
         result = await executePoolDeflation();
         break;
@@ -73,9 +62,6 @@ export async function POST(req: NextRequest) {
         break;
       case 'rewardFundingWatch':
         result = await rewardFundingWatch();
-        break;
-      case 'holderSync':
-        result = await runHolderSync();
         break;
       default:
         return NextResponse.json({ error: 'Invalid function' }, { status: 400 });
