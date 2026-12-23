@@ -10,6 +10,7 @@ import {
   toNum,
 } from "@/utils/stake-client";
 import { StakeOrderList } from "@/components/pages/stake/stake-order-list";
+import { useUiText } from "@/utils/use-ui-text";
 
 const innerBoxStyle: React.CSSProperties = {
   background: "rgba(5,15,70,0.7)",
@@ -22,6 +23,7 @@ const innerBoxStyle: React.CSSProperties = {
  */
 export default function StakePage() {
   const router = useRouter();
+  const tt = useUiText();
   const [amount, setAmount] = useState("");
   const { info, userStake, loading, ktbBalance, ktbBalanceReady, refetch } = useStakeData();
   const {
@@ -93,7 +95,7 @@ export default function StakePage() {
         >
           <div className="flex min-h-[31px] items-center justify-between">
             <span className="max-w-[65%] text-[13px] leading-[1.35] text-[#b8bfd5]">
-              全網總質押 KTB
+              {tt('全網總質押 KTB')}
             </span>
             <span className="text-[18px] font-semibold text-[#f4f2ff]">
               {loading && !info ? "--" : formatTotal(totalStaking, 2)}
@@ -101,7 +103,7 @@ export default function StakePage() {
           </div>
           <div className="flex min-h-[31px] items-center justify-between">
             <span className="max-w-[65%] text-[13px] leading-[1.35] text-[#b8bfd5]">
-              全網參與質押人數
+              {tt('全網參與質押人數')}
             </span>
             <span className="text-[18px] font-semibold text-[#f4f2ff]">
               {info ? (info.activeUsers ?? 0) : "--"}
@@ -109,7 +111,7 @@ export default function StakePage() {
           </div>
           <div className="flex min-h-[31px] items-center justify-between">
             <span className="max-w-[65%] text-[13px] leading-[1.35] text-[#b8bfd5]">
-              總質押 KTB 價值
+              {tt('總質押 KTB 價值')}
             </span>
             <span className="text-[18px] font-semibold text-[#f4f2ff]">
               {totalValue != null ? `$ ${formatTotal(totalValue, 2)}` : "--"}
@@ -128,7 +130,7 @@ export default function StakePage() {
           }}
         >
           <span className="max-w-[65%] text-[13px] leading-[1.35] text-[#b8bfd5]">
-            當前個人質押 KTB
+            {tt('當前個人質押 KTB')}
           </span>
           <span className="text-[19px] font-semibold text-[#bd5cff]">
             {userStake ? formatTotal(activeStaked, 2) : "0.00"}
@@ -152,7 +154,7 @@ export default function StakePage() {
                 alt=""
                 className="h-[16px] w-[16px] object-contain"
               />
-              <span>活期質押</span>
+              <span>{tt('活期質押')}</span>
             </div>
           </div>
 
@@ -162,8 +164,8 @@ export default function StakePage() {
             style={innerBoxStyle}
           >
             <div className="mb-[9px] flex items-center justify-between gap-[8px] text-[12.5px] text-[#b8bfd5]">
-              <span>質押數量</span>
-              <span className="text-[#bd5cff]">餘額：{balanceText} KTB</span>
+              <span>{tt('質押數量')}</span>
+              <span className="text-[#bd5cff]">{tt('餘額：{balance} KTB', { balance: balanceText })}</span>
             </div>
             <div className="flex h-[35px] items-center justify-between rounded-[6px] border border-[rgba(150,134,255,0.8)] pl-[9px] pr-[3px]">
               <input
@@ -181,7 +183,7 @@ export default function StakePage() {
                 onClick={handleMax}
                 className="rounded-[5px] bg-[#b64dff] px-[13px] py-[7px] text-[13px] text-white"
               >
-                MAX
+                {tt('MAX')}
               </button>
             </div>
           </div>
@@ -192,13 +194,13 @@ export default function StakePage() {
             style={innerBoxStyle}
           >
             <div className="flex min-h-[29px] items-center justify-between text-[12.5px] text-[#b8bfd5]">
-              <span>預計每 6 小時收益</span>
+              <span>{tt('預計每 6 小時收益')}</span>
               <span className="text-white">
                 {per6hReward != null ? `${formatToken(per6hReward, 6)} KTB` : "--"}
               </span>
             </div>
             <div className="flex min-h-[29px] items-center justify-between text-[12.5px] text-[#b8bfd5]">
-              <span>日化參考收益率</span>
+              <span>{tt('日化參考收益率')}</span>
               <span className="text-white">
                 {dailyRatePercent != null ? `${dailyRatePercent.toFixed(4)}%` : "--"}
               </span>
@@ -210,14 +212,14 @@ export default function StakePage() {
             className="mt-[10px] rounded-[8px] border border-[rgba(176,150,255,0.8)] px-[8px] py-[9px] text-center text-[11px] leading-[1.5] text-[#b8bfd5]"
             style={innerBoxStyle}
           >
-            ⓘ 冷卻期 24 小時，每 6 小時爆塊一次，24 小時後可贖回
+            {tt('ⓘ 冷卻期 24 小時，每 6 小時爆塊一次，24 小時後可贖回')}
           </div>
 
           {errorMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{errorMessage}</div>
+            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{tt(errorMessage)}</div>
           ) : null}
           {successMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{successMessage}</div>
+            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{tt(successMessage)}</div>
           ) : null}
 
           {/* 確認質押 */}
@@ -230,7 +232,7 @@ export default function StakePage() {
               background: "linear-gradient(90deg, #5756d5, #b02cff)",
             }}
           >
-            {pending ? "處理中…" : "確認質押"}
+            {pending ? tt('處理中…') : tt('確認質押')}
           </button>
         </section>
 
@@ -251,24 +253,24 @@ export default function StakePage() {
                 alt=""
                 className="h-[16px] w-[16px] object-contain"
               />
-              <span>活期質押訂單</span>
+              <span>{tt('活期質押訂單')}</span>
             </div>
             <button
               type="button"
               onClick={() => router.push('/turbine')}
-              title="前往渦輪頁領取收益"
+              title={tt('前往渦輪頁領取收益')}
               className="flex min-h-[23px] min-w-[65px] shrink-0 items-center justify-center rounded-[20px] px-[8px] text-[11.5px] text-white"
               style={{
                 background: "linear-gradient(90deg, #6253d9, #a326ff)",
               }}
             >
-              一鍵領取
+              {tt('一鍵領取')}
             </button>
           </div>
 
           <StakeOrderList
             orders={flexibleOrders}
-            emptyText="暫無質押訂單"
+            emptyText={tt('暫無質押訂單')}
             pending={pending}
             redeemingId={redeemingId}
             onRedeem={(order) => void redeemOrder(order)}

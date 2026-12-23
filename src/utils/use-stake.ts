@@ -90,7 +90,7 @@ export function useWalletGuard() {
     }
     const initialized = await checkUserInitialized(address);
     if (!initialized) {
-      throw new Error('請先完成錢包登錄與推薦碼綁定後再操作');
+      throw new Error('請先完成錢包登錄後再操作');
     }
     if (chainId !== polygon.id) {
       try {
@@ -194,6 +194,8 @@ export function useStakeActions(onChanged: () => void) {
         void onChanged();
         return true;
       } catch (error) {
+        // readableError() fixed strings come from stake-client.ts as source keys;
+        // the render layer maps known ones and passes unknown backend error codes through.
         setErrorMessage(readableError(error));
         return false;
       } finally {

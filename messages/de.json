@@ -141,15 +141,9 @@
     "directCount": "Direct referrals",
     "validDirects": "Valid directs",
     "invite": "Invite",
-    "inviteCode": "Invite code",
     "connectToGenerate": "Connect wallet to generate your invite link",
     "copyInvite": "Copy invite link",
     "copied": "Copied",
-    "bindReferrer": "Bind referrer",
-    "currentReferrer": "Current referrer",
-    "referralCodePlaceholder": "Enter referral code",
-    "bind": "Bind",
-    "bindSuccess": "Referrer bound successfully",
     "directList": "Direct referral list",
     "address": "Address",
     "level": "Level",
@@ -180,31 +174,14 @@
     "my": "Konto"
   },
   "login": {
-    "referralTitle": "Enter inviter code",
-    "referralDescription": "A referral code is required to create your account. It cannot be changed after binding.",
-    "referralPlaceholder": "Enter referral code",
-    "referralRequired": "Referral code is required",
-    "signIn": "Sign in",
-    "signing": "Signing...",
-    "cancel": "Cancel",
-    "retry": "Retry"
-  },
-  "qr_code": {
-    "grid_icon_alt": "Invitation QR Code",
-    "invite_friends": "Invite Friends",
-    "invite_code": "Invitation Code",
-    "copy_link": "Copy Link",
-    "got_it": "Got it"
-  },
-  "recommender_confirm": {
-    "title": "Confirm Your Inviter",
-    "tip": "Cannot be modified after binding, please confirm it's correct",
-    "cancel": "Cancel",
-    "ok": "Confirm",
-    "updating": "Updating..."
+    "referralRequired": "Für die Registrierung ist ein Einladungslink erforderlich",
+    "invalidReferrer": "Ungültige Adresse des Einladenden",
+    "cannotReferSelf": "Sie können sich nicht selbst einladen",
+    "referralLimit": "Dieser Einladende hat das Limit direkter Einladungen erreicht",
+    "retry": "Erneut versuchen"
   },
   "wallet": {
-    "connect_wallet": "Connect Wallet"
+    "connect_wallet": "Wallet verbinden"
   },
   "errors": {
     "DUPLICATED_OPERATION": "Duplicate Operation",
@@ -217,5 +194,1175 @@
     "TRANSACTION_FAILED": "Transaction Failed",
     "INVALID_AMOUNT": "Invalid Amount",
     "NOT_FOUND": "Not Found"
-  }
+  },
+  "ui": [
+    {
+      "source": "180 天週期，每 6 小時爆塊一次，收益直接計入訂單額度。另有浮動收益，本金按 180 天總基數每 6 小時釋放。",
+      "text": "180-Tage-Laufzeit. Rewards fallen alle 6 Stunden an und werden direkt der Order gutgeschrieben. Zusätzlich gibt es variable Rewards; das Kapital wird über die 180-tägige Basislaufzeit alle 6 Stunden freigegeben."
+    },
+    {
+      "source": "360 天週期，每 6 小時爆塊一次，收益直接計入訂單額度。另有浮動收益，本金按 360 天總基數每 6 小時釋放。",
+      "text": "360-Tage-Laufzeit. Rewards fallen alle 6 Stunden an und werden direkt der Order gutgeschrieben. Zusätzlich gibt es variable Rewards; das Kapital wird über die 360-tägige Basislaufzeit alle 6 Stunden freigegeben."
+    },
+    {
+      "source": "6大基金會聯合發行，已有36億美元的實體資產作爲運營儲備，42億美金作爲托底儲備,托底價格是0.5美金",
+      "text": "Gemeinsam von sechs großen Stiftungen ausgegeben, gibt es bereits 3,6 Milliarden US-Dollar an physischen Vermögenswerten als Betriebsreserven und 4,2 Milliarden US-Dollar als Grundreserven. Der Grundpreis beträgt 0,5 US-Dollar"
+    },
+    {
+      "source": "KTB · 馬蹄鏈創世節點招募",
+      "text": "KTB · Genesis-Node-Rekrutierung auf Polygon"
+    },
+    {
+      "source": "KTB 可提餘額",
+      "text": "KTB-Auszahlguthaben"
+    },
+    {
+      "source": "KTB 餘額不足",
+      "text": "Unzureichendes KTB-Guthaben"
+    },
+    {
+      "source": "K盟",
+      "text": "K-Liga"
+    },
+    {
+      "source": "QuickSwap 報價失敗，請稍後重試",
+      "text": "Das QuickSwap-Angebot ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal"
+    },
+    {
+      "source": "USDT 可提餘額",
+      "text": "USDT-Auszahlungssaldo"
+    },
+    {
+      "source": "Web3 生態，鎖定永久分潤權",
+      "text": "Web3-Ökologie, die dauerhafte Gewinnbeteiligungsrechte sichert"
+    },
+    {
+      "source": "{days}天 ({discount})",
+      "text": "{days} Tage ({discount})"
+    },
+    {
+      "source": "{days}天 {time}",
+      "text": "{days} Tage {time}"
+    },
+    {
+      "source": "{days}天週期",
+      "text": "{days}-Tage-Zyklus"
+    },
+    {
+      "source": "{label}數量",
+      "text": "{label}-Menge"
+    },
+    {
+      "source": "{period} 天",
+      "text": "{period} Tage"
+    },
+    {
+      "source": "{value}折",
+      "text": "{percent}%"
+    },
+    {
+      "source": "ⓘ 冷卻期 24 小時，每 6 小時爆塊一次，24 小時後可贖回",
+      "text": "ⓘ 24 Stunden Cooldown. Rewards fallen alle 6 Stunden an; eine Rückzahlung ist nach 24 Stunden möglich"
+    },
+    {
+      "source": "一鍵領取",
+      "text": "Alles claimen"
+    },
+    {
+      "source": "下一輪倒計時： {time}",
+      "text": "Nächste Runde in: {time}"
+    },
+    {
+      "source": "主選單",
+      "text": "Hauptmenü"
+    },
+    {
+      "source": "主選單項目",
+      "text": "Hauptmenüpunkt"
+    },
+    {
+      "source": "交易",
+      "text": "Transaktion"
+    },
+    {
+      "source": "交易賣稅手續費 3% 分紅權益",
+      "text": "Transaktionsumsatzsteuer-Bearbeitungsgebühr 3 % Dividendenanspruch"
+    },
+    {
+      "source": "享受賣稅3%分紅",
+      "text": "Profitieren Sie von einer Dividende von 3 % auf die Umsatzsteuer"
+    },
+    {
+      "source": "代幣閃兌",
+      "text": "Token-Swap"
+    },
+    {
+      "source": "個人持倉(KTB)",
+      "text": "Persönliche Position (KTB)"
+    },
+    {
+      "source": "個創世節點名額",
+      "text": "Genesis-Node-Plätze"
+    },
+    {
+      "source": "借貸",
+      "text": "Darlehen"
+    },
+    {
+      "source": "價格走勢",
+      "text": "Preisentwicklung"
+    },
+    {
+      "source": "儀表盤",
+      "text": "Armaturenbrett"
+    },
+    {
+      "source": "全球300創世節點",
+      "text": "300 globale Genesis-Nodes"
+    },
+    {
+      "source": "全球僅",
+      "text": "Nur global"
+    },
+    {
+      "source": "全球創世節點 已經開放",
+      "text": "Der globale Genesis-Knoten wurde geöffnet"
+    },
+    {
+      "source": "全球節點",
+      "text": "globaler Knoten"
+    },
+    {
+      "source": "全球通",
+      "text": "Globale Kommunikation"
+    },
+    {
+      "source": "全球通用虛擬卡·秒級開通",
+      "text": "Globale virtuelle Karte, in Sekunden aktiviert"
+    },
+    {
+      "source": "全球通申請",
+      "text": "Globale Link-Anwendung"
+    },
+    {
+      "source": "全網公告",
+      "text": "Netzwerkweite Ankündigung"
+    },
+    {
+      "source": "全網參與質押人數",
+      "text": "Staking-Teilnehmer"
+    },
+    {
+      "source": "全網總質押 KTB",
+      "text": "Netzwerkweit gestaktes KTB"
+    },
+    {
+      "source": "公告",
+      "text": "Ankündigung"
+    },
+    {
+      "source": "公告詳情",
+      "text": "Einzelheiten zur Ankündigung"
+    },
+    {
+      "source": "共建",
+      "text": "Gemeinsam bauen"
+    },
+    {
+      "source": "分",
+      "text": "Punkte"
+    },
+    {
+      "source": "切換到第 {index} 張活動圖",
+      "text": "Zum Aktionsbild {index} wechseln"
+    },
+    {
+      "source": "前 300 個累計達標 5 萬 U 的地址，達標地址即可成為創世節點，享有交易賣稅手續費 3% 分紅權益，分紅相關詳情可在節點主頁面查閱。",
+      "text": "Die ersten 300 Adressen, die insgesamt 50.000 U angesammelt haben, können ein Genesis-Node werden und eine Dividende von 3 % der Transaktionsumsatzsteuergebühr erhalten. Einzelheiten zur Dividende finden Sie auf der Hauptknotenseite."
+    },
+    {
+      "source": "前300個累計投入滿5萬U的地址",
+      "text": "Die ersten 300 Adressen mit einer kumulierten Investition von 50.000 U"
+    },
+    {
+      "source": "前300名享3%賣稅分紅",
+      "text": "Die ersten 300 Personen erhalten eine Umsatzsteuerdividende von 3 %"
+    },
+    {
+      "source": "前往參與",
+      "text": "Gehen Sie zur Teilnahme"
+    },
+    {
+      "source": "前往渦輪頁領取收益",
+      "text": "Gehen Sie zur Turbo-Seite, um Ihre Rewards einzufordern"
+    },
+    {
+      "source": "剩餘本金",
+      "text": "verbleibender Auftraggeber"
+    },
+    {
+      "source": "創世節點倒計時",
+      "text": "Genesis-Node-Countdown"
+    },
+    {
+      "source": "創世節點火熱認購",
+      "text": "Genesis-Node-Zeichnung läuft"
+    },
+    {
+      "source": "創世節點火熱認購中",
+      "text": "Genesis-Node-Zeichnung läuft"
+    },
+    {
+      "source": "創世節點計劃正式上線",
+      "text": "Der Genesis Node Plan wird offiziell gestartet"
+    },
+    {
+      "source": "創世節點計劃正式上線，全球限量 300 個創世節點名額，名額判定規則：前 300 個累計達標 5 萬 U 的地址，達標地址即可成為創世節點。",
+      "text": "Der Genesis-Node-Programm wird offiziell gestartet. Es gibt weltweit nur 300 Genesis-Node-Kontingente. Die Kontingentbestimmungsregeln lauten: Die ersten 300 Adressen, die den kumulativen Standard von 50.000 U erreichen, können zum Genesis-Node werden."
+    },
+    {
+      "source": "創世節點進度",
+      "text": "Genesis-Node-Fortschritt"
+    },
+    {
+      "source": "功能更新",
+      "text": "Funktionsaktualisierungen"
+    },
+    {
+      "source": "動態推廣收益35%-130%",
+      "text": "Dynamisches Werbeeinkommen 35 %–130 %"
+    },
+    {
+      "source": "匯率",
+      "text": "Wechselkurs"
+    },
+    {
+      "source": "即將開放",
+      "text": "Bald eröffnet"
+    },
+    {
+      "source": "可提額度：{amount} KTB",
+      "text": "Auszahlbarer Betrag: {amount} KTB"
+    },
+    {
+      "source": "可提餘額：{amount} {tokenType}",
+      "text": "Auszahlbares Guthaben: {amount} {tokenType}"
+    },
+    {
+      "source": "可贖回本金",
+      "text": "Einlösbarer Kapitalbetrag"
+    },
+    {
+      "source": "可領取渦輪收益",
+      "text": "Kann Turboneinkommen erhalten"
+    },
+    {
+      "source": "各位社區夥伴：創世節點計劃正式上線，全球限量 300 個創世節點名額，名額判定規則：前 300 個累計達標 5 萬 U 的地址，達標地址即可成為創世節點，享有交易賣稅手續費 3% 分紅權益，分紅相關詳情可在節點主頁面查閱。",
+      "text": "Liebe Community-Partner: Der Genesis-Node-Programm ist offiziell gestartet. Es gibt weltweit nur 300 Genesis-Node-Kontingente. Die Kontingentermittlungsregeln sind: die ersten 300 Adressen, die insgesamt den Standard von 50.000 U erreicht haben. Die Adressen, die den Standard erfüllen, können zum Genesis-Node werden und genießen Dividendenrechte in Höhe von 3 % der Bearbeitungsgebühr für die Transaktionsumsatzsteuer. Einzelheiten zur Dividende finden Sie auf der Hauptseite des Knotens."
+    },
+    {
+      "source": "合作機構",
+      "text": "Kooperierende Institutionen"
+    },
+    {
+      "source": "團隊地址數",
+      "text": "Anzahl der Teamadressen"
+    },
+    {
+      "source": "團隊持倉幣量(KTB)",
+      "text": "Team-Währungsbestände (KTB)"
+    },
+    {
+      "source": "團隊激勵",
+      "text": "Teammotivation"
+    },
+    {
+      "source": "團隊級別越高收益越高",
+      "text": "Je höher die Teamstufe, desto höher das Rewards."
+    },
+    {
+      "source": "團隊質押(KTB)",
+      "text": "Team-Staking (KTB)"
+    },
+    {
+      "source": "地址",
+      "text": "Adresse"
+    },
+    {
+      "source": "天",
+      "text": "Tag"
+    },
+    {
+      "source": "失敗",
+      "text": "gescheitert"
+    },
+    {
+      "source": "實時",
+      "text": "Echtzeit"
+    },
+    {
+      "source": "實際領取數量",
+      "text": "Tatsächlich erhaltene Menge"
+    },
+    {
+      "source": "審核中",
+      "text": "Wird überprüft"
+    },
+    {
+      "source": "已取消",
+      "text": "Abgesagt"
+    },
+    {
+      "source": "已完成",
+      "text": "Abgeschlossen"
+    },
+    {
+      "source": "已拒絕",
+      "text": "Abgelehnt"
+    },
+    {
+      "source": "已提交",
+      "text": "Eingereicht"
+    },
+    {
+      "source": "已結束",
+      "text": "beendet"
+    },
+    {
+      "source": "已連接",
+      "text": "Verbunden"
+    },
+    {
+      "source": "已達標",
+      "text": "Bereits erreicht"
+    },
+    {
+      "source": "已達標・第{rank}名",
+      "text": "Qualifiziert · Rang {rank}"
+    },
+    {
+      "source": "已領取收益",
+      "text": "Verdient"
+    },
+    {
+      "source": "已領取渦輪收益",
+      "text": "Erhaltene Turboneinnahmen"
+    },
+    {
+      "source": "帳戶",
+      "text": "Konto"
+    },
+    {
+      "source": "帳戶資料載入失敗，請稍後重試",
+      "text": "Kontoinformationen konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal"
+    },
+    {
+      "source": "帳戶餘額",
+      "text": "Kontostand"
+    },
+    {
+      "source": "幣值估算",
+      "text": "Währungswertschätzung"
+    },
+    {
+      "source": "平台公告",
+      "text": "Ankündigung der Plattform"
+    },
+    {
+      "source": "底池總量",
+      "text": "Gesamttopfgröße"
+    },
+    {
+      "source": "您已取消操作",
+      "text": "Sie haben den Vorgang abgebrochen"
+    },
+    {
+      "source": "您已取消簽名",
+      "text": "Sie haben Ihre Unterschrift storniert"
+    },
+    {
+      "source": "我的邀請鏈接",
+      "text": "Mein Referral-Link"
+    },
+    {
+      "source": "我的餘額",
+      "text": "mein Gleichgewicht"
+    },
+    {
+      "source": "所有資產的未來價值（估算）",
+      "text": "Zukünftiger Wert aller Vermögenswerte (Schätzung)"
+    },
+    {
+      "source": "手續費",
+      "text": "Bearbeitungsgebühr"
+    },
+    {
+      "source": "手續費比例",
+      "text": "Bearbeitungsgebührenverhältnis"
+    },
+    {
+      "source": "持幣前十",
+      "text": "Die zehn größten Währungsbestände"
+    },
+    {
+      "source": "推薦人",
+      "text": "Empfehlungsgeber"
+    },
+    {
+      "source": "提交中...",
+      "text": "Einreichen..."
+    },
+    {
+      "source": "提交失敗，請重試",
+      "text": "Die Übermittlung ist fehlgeschlagen. Bitte versuchen Sie es erneut"
+    },
+    {
+      "source": "提現失敗，請重試",
+      "text": "Die Auszahlung ist fehlgeschlagen. Bitte versuchen Sie es erneut"
+    },
+    {
+      "source": "提現數量",
+      "text": "Entnahmemenge"
+    },
+    {
+      "source": "提現數量超出可提餘額",
+      "text": "Der Auszahlungsbetrag übersteigt den Auszahlungssaldo"
+    },
+    {
+      "source": "提現申請已提交",
+      "text": "Der Widerrufsantrag wurde eingereicht"
+    },
+    {
+      "source": "提現記錄",
+      "text": "Auszahlungsunterlagen"
+    },
+    {
+      "source": "支付",
+      "text": "zahlen"
+    },
+    {
+      "source": "收款地址",
+      "text": "Zahlungsadresse"
+    },
+    {
+      "source": "收款地址格式不正確",
+      "text": "Das Format der Zahlungsadresse ist falsch"
+    },
+    {
+      "source": "收益計算器",
+      "text": "Umsatzrechner"
+    },
+    {
+      "source": "新加坡9:00，韓國10:00，美國紐約前一天20:00，按代幣池實時價格線性釋放代幣額度",
+      "text": "Um 9:00 Uhr in Singapur, 10:00 Uhr in Südkorea und 20:00 Uhr am Vortag in New York, USA, wird die Token-Quote linear entsprechend dem Echtzeitpreis des Token-Pools freigegeben."
+    },
+    {
+      "source": "日化參考收益率",
+      "text": "Tägliche Referenzrendite"
+    },
+    {
+      "source": "時",
+      "text": "Zeit"
+    },
+    {
+      "source": "暫不可贖回",
+      "text": "Noch nicht einlösbar"
+    },
+    {
+      "source": "暫無提現記錄",
+      "text": "Noch kein Auszahlungsprotokoll"
+    },
+    {
+      "source": "暫無數據",
+      "text": "Noch keine Daten"
+    },
+    {
+      "source": "暫無更多公告",
+      "text": "Noch keine weiteren Ankündigungen"
+    },
+    {
+      "source": "暫無記錄",
+      "text": "Noch keine Aufzeichnung"
+    },
+    {
+      "source": "暫無資金流水",
+      "text": "Es fließen noch keine Mittel"
+    },
+    {
+      "source": "暫無質押訂單",
+      "text": "Noch keine Staking-Orders"
+    },
+    {
+      "source": "最新平台動態與行業資訊",
+      "text": "Aktuelle Plattformdynamik und Brancheninformationen"
+    },
+    {
+      "source": "最近 {count} 條",
+      "text": "Neueste {count}"
+    },
+    {
+      "source": "未連接",
+      "text": "Nicht verbunden"
+    },
+    {
+      "source": "未達標",
+      "text": "Nicht dem Standard entsprechend"
+    },
+    {
+      "source": "未開始",
+      "text": "Nicht gestartet"
+    },
+    {
+      "source": "未領取收益",
+      "text": "Nicht beanspruchte Rewards"
+    },
+    {
+      "source": "查看詳情",
+      "text": "Details anzeigen"
+    },
+    {
+      "source": "每 6 小時爆塊收益",
+      "text": "Rewards alle 6 Stunden"
+    },
+    {
+      "source": "每日9點準時釋放",
+      "text": "Jeden Tag pünktlich um 9 Uhr freigegeben"
+    },
+    {
+      "source": "每日釋放額度",
+      "text": "Tägliches Veröffentlichungskontingent"
+    },
+    {
+      "source": "永久享有KTB賣稅{percent}手續費池分紅，生態持續發展，分紅持續釋放。",
+      "text": "Dauerhafter Genuss der KTB-Umsatzsteuer{percent}, Umgang mit Fee-Pool-Dividenden, nachhaltige ökologische Entwicklung und kontinuierliche Freigabe von Dividenden."
+    },
+    {
+      "source": "永久性分取銷售稅6%中的3%作為分紅",
+      "text": "Nehmen Sie dauerhaft 3 % der 6 % Umsatzsteuer als Dividende"
+    },
+    {
+      "source": "活期質押",
+      "text": "Flexibles Staking"
+    },
+    {
+      "source": "活期質押訂單",
+      "text": "Flexible Staking-Orders"
+    },
+    {
+      "source": "渦輪收益概覽",
+      "text": "Überblick über die Rewards von Turbon"
+    },
+    {
+      "source": "渦輪規則說明",
+      "text": "Turbo-Regeln erklärt"
+    },
+    {
+      "source": "渦輪記錄",
+      "text": "Turbonaufzeichnungen"
+    },
+    {
+      "source": "渦輪配置未就緒，請稍後重試",
+      "text": "Die Turbo-Konfiguration ist nicht bereit. Bitte versuchen Sie es später noch einmal"
+    },
+    {
+      "source": "渦輪領取",
+      "text": "Turbo-Anspruch"
+    },
+    {
+      "source": "準入條件:前 300 累計達標 5 萬 U 地址，先到先得",
+      "text": "Zugangsbedingungen: Die ersten 300 kumulativen U-Adressen erreichen den Standard von 50.000, wer zuerst kommt, mahlt zuerst"
+    },
+    {
+      "source": "獎勵池",
+      "text": "Belohnungspool"
+    },
+    {
+      "source": "獲取創世節點，享受手續費，永久分紅，先到先得",
+      "text": "Erhalten Sie den Genesis-Node, genießen Sie Bearbeitungsgebühren und dauerhafte Dividenden, wer zuerst kommt, mahlt zuerst"
+    },
+    {
+      "source": "獲得",
+      "text": "bekommen"
+    },
+    {
+      "source": "當前KTB價格",
+      "text": "Aktueller KTB-Preis"
+    },
+    {
+      "source": "當前代幣價格",
+      "text": "Aktueller Token-Preis"
+    },
+    {
+      "source": "當前個人質押 KTB",
+      "text": "Ihr gestaktes KTB"
+    },
+    {
+      "source": "當前無可贖回本金",
+      "text": "Derzeit gibt es kein rückzahlbares Kapital"
+    },
+    {
+      "source": "當前無可領取收益",
+      "text": "Derzeit sind keine Rewards zu erzielen"
+    },
+    {
+      "source": "發送中",
+      "text": "Senden"
+    },
+    {
+      "source": "直推地址數",
+      "text": "Direkte Empfehlungsadressen"
+    },
+    {
+      "source": "直推持倉幣量(KTB)",
+      "text": "Direkte Referrals von Währungsbeständen (KTB)"
+    },
+    {
+      "source": "直推清單",
+      "text": "Liste direkter Empfehlungen"
+    },
+    {
+      "source": "確認提現",
+      "text": "Auszahlung bestätigen"
+    },
+    {
+      "source": "確認質押",
+      "text": "Staking bestätigen"
+    },
+    {
+      "source": "確認閃兌",
+      "text": "Swap bestätigen"
+    },
+    {
+      "source": "立即申請",
+      "text": "Bewerben Sie sich jetzt"
+    },
+    {
+      "source": "立即認購",
+      "text": "Jetzt abonnieren"
+    },
+    {
+      "source": "第 {index} 張",
+      "text": "Bild {index}"
+    },
+    {
+      "source": "第{phase}階段",
+      "text": "Phase {phase}"
+    },
+    {
+      "source": "等級",
+      "text": "Ebene"
+    },
+    {
+      "source": "等級: T{level}",
+      "text": "Level: T{level}"
+    },
+    {
+      "source": "等級: T{level} · 有效賬號",
+      "text": "Level: T{level} · gültiges Konto"
+    },
+    {
+      "source": "節點專屬權益：",
+      "text": "Exklusive Rechte und Interessen des Knotens:"
+    },
+    {
+      "source": "節點核心權益",
+      "text": "Kernrechte und -interessen des Knotens"
+    },
+    {
+      "source": "節點綜合收益模型測算，最高可具備一年75倍增長潛力。",
+      "text": "Das Knoten-Gesamteinkommensmodell schätzt, dass es ein Wachstumspotenzial von bis zu 75 Mal pro Jahr haben kann."
+    },
+    {
+      "source": "節點認購配置未就緒，請稍後重試",
+      "text": "Die Konfiguration des Knotenabonnements ist noch nicht fertig. Bitte versuchen Sie es später noch einmal."
+    },
+    {
+      "source": "節點資格：",
+      "text": "Knotenqualifikationen:"
+    },
+    {
+      "source": "總質押 KTB 價值",
+      "text": "Wert des gestakten KTB"
+    },
+    {
+      "source": "處理中",
+      "text": "Verarbeitung"
+    },
+    {
+      "source": "處理中…",
+      "text": "Verarbeitung…"
+    },
+    {
+      "source": "複製鏈接",
+      "text": "Link kopieren"
+    },
+    {
+      "source": "訂單 #{id}",
+      "text": "Bestellnummer{id}"
+    },
+    {
+      "source": "認購失敗，請重試",
+      "text": "Das Abonnement ist fehlgeschlagen. Bitte versuchen Sie es erneut"
+    },
+    {
+      "source": "認購尚未開始",
+      "text": "Das Abonnement hat noch nicht begonnen"
+    },
+    {
+      "source": "認購已結束",
+      "text": "Das Abonnement ist beendet"
+    },
+    {
+      "source": "認購成功！",
+      "text": "Abonnement erfolgreich!"
+    },
+    {
+      "source": "認購未開始",
+      "text": "Das Abonnement wurde nicht gestartet"
+    },
+    {
+      "source": "認購節點代幣",
+      "text": "Abonnieren Sie Knotentokens"
+    },
+    {
+      "source": "認購金額（USDT）",
+      "text": "Zeichnungsbetrag (USDT)"
+    },
+    {
+      "source": "請先完成錢包登錄後再操作",
+      "text": "Bitte schließen Sie die Wallet-Anmeldung ab, bevor Sie fortfahren."
+    },
+    {
+      "source": "請先完成錢包登錄後再認購",
+      "text": "Bitte vervollständigen Sie die Wallet-Anmeldung, bevor Sie sich anmelden"
+    },
+    {
+      "source": "請先連接錢包",
+      "text": "Bitte verbinden Sie zuerst das Wallet"
+    },
+    {
+      "source": "請先連接錢包，連接後請重試",
+      "text": "Bitte verbinden Sie zuerst das Wallet und versuchen Sie es nach der Verbindung erneut."
+    },
+    {
+      "source": "請切換到 Polygon 網絡後重試",
+      "text": "Bitte wechseln Sie zum Polygon-Netzwerk und versuchen Sie es erneut"
+    },
+    {
+      "source": "請輸入收款錢包地址",
+      "text": "Bitte geben Sie die Zahlungs-Wallet-Adresse ein"
+    },
+    {
+      "source": "請輸入有效的提現數量",
+      "text": "Bitte geben Sie einen gültigen Auszahlungsbetrag ein"
+    },
+    {
+      "source": "請輸入有效的認購金額（最多6位小數）",
+      "text": "Bitte geben Sie einen gültigen Abonnementbetrag ein (bis zu 6 Dezimalstellen)"
+    },
+    {
+      "source": "請輸入有效的質押數量（最多6位小數）",
+      "text": "Bitte geben Sie einen gültigen Staking-Betrag ein (bis zu 6 Dezimalstellen)"
+    },
+    {
+      "source": "請輸入有效的領取數量（最多6位小數）",
+      "text": "Bitte geben Sie eine gültige Claim-Menge ein (bis zu 6 Dezimalstellen)"
+    },
+    {
+      "source": "請輸入認購金額",
+      "text": "Bitte geben Sie den Abonnementbetrag ein"
+    },
+    {
+      "source": "請連接錢包查看帳戶資料",
+      "text": "Bitte verbinden Sie das Wallet, um Kontoinformationen anzuzeigen"
+    },
+    {
+      "source": "買稅",
+      "text": "Kaufsteuer"
+    },
+    {
+      "source": "資產提現",
+      "text": "Vermögensabzug"
+    },
+    {
+      "source": "資金流水",
+      "text": "Kapitalfluss"
+    },
+    {
+      "source": "賣稅",
+      "text": "Umsatzsteuer"
+    },
+    {
+      "source": "質押",
+      "text": "Staking"
+    },
+    {
+      "source": "質押180天享浮動收益",
+      "text": "180 Tage staken und variable Rewards erhalten"
+    },
+    {
+      "source": "質押中 KTB",
+      "text": "Gestaktes KTB"
+    },
+    {
+      "source": "質押成功！",
+      "text": "Staking erfolgreich!"
+    },
+    {
+      "source": "質押提交失敗，請重試",
+      "text": "Die Staking-Übertragung ist fehlgeschlagen. Bitte versuchen Sie es erneut"
+    },
+    {
+      "source": "質押數量",
+      "text": "Staking-Betrag"
+    },
+    {
+      "source": "質押週期",
+      "text": "Staking-Laufzeit"
+    },
+    {
+      "source": "質押配置未就緒，請稍後重試",
+      "text": "Die Staking-Konfiguration ist nicht bereit. Bitte versuchen Sie es später noch einmal."
+    },
+    {
+      "source": "質押金額",
+      "text": "Staking-Betrag"
+    },
+    {
+      "source": "贖回中",
+      "text": "Einlösend"
+    },
+    {
+      "source": "贖回中…",
+      "text": "Einlösen…"
+    },
+    {
+      "source": "贖回全部可贖回本金",
+      "text": "Lösen Sie alle rückzahlbaren Kapitalbeträge ein"
+    },
+    {
+      "source": "贖回失敗，請重試",
+      "text": "Die Einlösung ist fehlgeschlagen. Bitte versuchen Sie es erneut"
+    },
+    {
+      "source": "贖回成功，本金已計入賬戶餘額",
+      "text": "Die Einlösung ist erfolgreich und der Kapitalbetrag wurde dem Kontostand gutgeschrieben."
+    },
+    {
+      "source": "載入中...",
+      "text": "Laden..."
+    },
+    {
+      "source": "返回",
+      "text": "Rückkehr"
+    },
+    {
+      "source": "連接錢包",
+      "text": "Wallet verbinden"
+    },
+    {
+      "source": "進行中",
+      "text": "In Bearbeitung"
+    },
+    {
+      "source": "選擇週期",
+      "text": "Zyklus auswählen"
+    },
+    {
+      "source": "邀請",
+      "text": "Referrals"
+    },
+    {
+      "source": "邀請鏈接已複製",
+      "text": "Referral-Link kopiert"
+    },
+    {
+      "source": "釋放規則",
+      "text": "Freigaberegeln"
+    },
+    {
+      "source": "錢包地址",
+      "text": "Wallet-Adresse"
+    },
+    {
+      "source": "錢包餘額不足以支付交易與手續費",
+      "text": "Das Guthaben in der Brieftasche reicht nicht aus, um die Transaktions- und Bearbeitungsgebühren zu decken"
+    },
+    {
+      "source": "鎖定中 KTB",
+      "text": "KTB gesperrt"
+    },
+    {
+      "source": "鏈上轉賬失敗，請重試",
+      "text": "Die Übertragung in der Kette ist fehlgeschlagen. Bitte versuchen Sie es erneut"
+    },
+    {
+      "source": "長期質押",
+      "text": "Langfristiges Staking"
+    },
+    {
+      "source": "長期質押訂單",
+      "text": "Langfristige Staking-Orders"
+    },
+    {
+      "source": "關閉",
+      "text": "Schließen"
+    },
+    {
+      "source": "關閉選單",
+      "text": "Menü schließen"
+    },
+    {
+      "source": "限時活動",
+      "text": "zeitlich begrenzte Veranstaltung"
+    },
+    {
+      "source": "階段折扣",
+      "text": "Bühnenrabatt"
+    },
+    {
+      "source": "預計到賬",
+      "text": "Voraussichtliche Ankunft"
+    },
+    {
+      "source": "預計手續費",
+      "text": "Geschätzte Bearbeitungsgebühr"
+    },
+    {
+      "source": "預計每 6 小時收益",
+      "text": "Geschätzte Rewards pro 6 Stunden"
+    },
+    {
+      "source": "預計獲得代幣額度",
+      "text": "Geschätzte Menge der zu erhaltenden Token"
+    },
+    {
+      "source": "預計週期總收益（估算）",
+      "text": "Geschätztes gesamtes Zykluseinkommen (Schätzung)"
+    },
+    {
+      "source": "領取成功！",
+      "text": "Erfolgreich empfangen!"
+    },
+    {
+      "source": "領取成功！實際領取 {amount} KTB",
+      "text": "Claim erfolgreich! Tatsächlich geclaumt: {amount} KTB"
+    },
+    {
+      "source": "領取提交失敗，請重試",
+      "text": "Fehler beim Claim-Übertragung. Bitte versuchen Sie es erneut"
+    },
+    {
+      "source": "領取數量",
+      "text": "Claim-Menge"
+    },
+    {
+      "source": "領取數量超出當前可領取收益",
+      "text": "Der erhaltene Betrag übersteigt das aktuell erzielbare Rewards"
+    },
+    {
+      "source": "領取方式",
+      "text": "Claim-Methode"
+    },
+    {
+      "source": "領取條件",
+      "text": "Empfangsbedingungen"
+    },
+    {
+      "source": "領取的收益計入賬戶 KTB 餘額，可提現或再次質押",
+      "text": "Die erhaltenen Rewards werden in den KTB-Kontostand eingerechnet und können abgehoben oder erneut gestakt werden"
+    },
+    {
+      "source": "額外浮動收益（估算）",
+      "text": "Zusätzliches variable Rewards (Schätzung)"
+    },
+    {
+      "source": "額度以 U 計價，折扣放大代幣總價值，長線逐步解鎖",
+      "text": "Der Preis für das Kontingent beträgt U und der Rabatt erhöht den Gesamtwert der Token, die langfristig schrittweise freigeschaltet werden."
+    },
+    {
+      "source": "類型",
+      "text": "Typ"
+    },
+    {
+      "source": "餘額：0.00",
+      "text": "Saldo: 0,00"
+    },
+    {
+      "source": "餘額：{balance} KTB",
+      "text": "Guthaben: {balance} KTB"
+    },
+    {
+      "source": "首頁",
+      "text": "Startseite"
+    },
+    {
+      "source": "首頁活動輪播",
+      "text": "Veranstaltungskarussell auf der Startseite"
+    },
+    {
+      "source": "高收益",
+      "text": "hoher Ertrag"
+    },
+    {
+      "source": "開啟選單",
+      "text": "Menü öffnen"
+    },
+    {
+      "source": "我的認購",
+      "text": "Meine Zeichnungen"
+    },
+    {
+      "source": "釋放中",
+      "text": "Wird freigegeben"
+    },
+    {
+      "source": "本金",
+      "text": "Kapitalbetrag"
+    },
+    {
+      "source": "總額度",
+      "text": "Gesamtkontingent"
+    },
+    {
+      "source": "已釋放進度",
+      "text": "Freigabefortschritt"
+    },
+    {
+      "source": "釋放記錄",
+      "text": "Freigabeverlauf"
+    },
+    {
+      "source": "釋放價值",
+      "text": "Freigegebener Wert"
+    },
+    {
+      "source": "幣價",
+      "text": "Token-Preis"
+    },
+    {
+      "source": "到賬數量",
+      "text": "Gutgeschriebene Menge"
+    },
+    {
+      "source": "餘額：{balance}",
+      "text": "Guthaben: {balance}"
+    },
+    {
+      "source": "切換兌換方向",
+      "text": "Tauschrichtung wechseln"
+    },
+    {
+      "source": "請輸入有效的兌換數量",
+      "text": "Bitte geben Sie einen gültigen Tauschbetrag ein"
+    },
+    {
+      "source": "輸入數量超出錢包餘額",
+      "text": "Betrag übersteigt das Wallet-Guthaben"
+    },
+    {
+      "source": "金庫可兌付 USDT 不足，當前無法完成賣出，請減少數量或稍後再試",
+      "text": "Die Vault verfügt über unzureichend USDT für die Auszahlung. Verkauf derzeit nicht möglich; reduzieren Sie den Betrag oder versuchen Sie es später erneut"
+    },
+    {
+      "source": "兌換成功！",
+      "text": "Tausch erfolgreich!"
+    },
+    {
+      "source": "兌換成功，您已同時收到等額真 USDT 兌付",
+      "text": "Tausch erfolgreich — Sie haben gleichzeitig den gleichen Betrag in echtem USDT erhalten"
+    },
+    {
+      "source": "授權失敗，請重試",
+      "text": "Autorisierung fehlgeschlagen, bitte erneut versuchen"
+    },
+    {
+      "source": "兌換失敗，請重試",
+      "text": "Tausch fehlgeschlagen, bitte erneut versuchen"
+    },
+    {
+      "source": "最少獲得",
+      "text": "Mindestens erhalten"
+    },
+    {
+      "source": "1 USDT ≈ {rate} KTB",
+      "text": "1 USDT ≈ {rate} KTB"
+    },
+    {
+      "source": "賣出後您將同時收到等額真 USDT 兌付",
+      "text": "Nach dem Verkauf erhalten Sie in derselben Transaktion den gleichen Betrag in echtem USDT"
+    },
+    {
+      "source": "付款已確認，KTB 發貨中…",
+      "text": "Zahlung bestätigt, KTB wird gesendet…"
+    },
+    {
+      "source": "KTB 已發送到您的錢包",
+      "text": "KTB wurde an Ihre Wallet gesendet"
+    },
+    {
+      "source": "發貨失敗，請聯繫客服處理",
+      "text": "Lieferung fehlgeschlagen. Bitte wenden Sie sich an den Support"
+    },
+    {
+      "source": "買入採用後台 OTC 成交，按池子實時匯率全額交割，無滑點",
+      "text": "Käufe werden über Backend-OTC zum aktuellen Pool-Kurs vollständig und ohne Slippage abgewickelt"
+    },
+    {
+      "source": "預計獲得",
+      "text": "Voraussichtlich erhalten"
+    },
+    {
+      "source": "單筆買入金額需在 1 到 100000 USDT 之間",
+      "text": "Der Betrag pro Kauf muss zwischen 1 und 100000 USDT liegen"
+    },
+    {
+      "source": "OTC 收款地址未就緒，請稍後重試",
+      "text": "Die OTC-Empfangsadresse ist nicht bereit. Bitte versuchen Sie es später erneut"
+    },
+    {
+      "source": "買入提交失敗，請重試",
+      "text": "Der Kauf konnte nicht übermittelt werden. Bitte versuchen Sie es erneut"
+    },
+    {
+      "source": "渦輪收益需通過 OTC 買入 KTB 才能領取",
+      "text": "Turbo-Rewards können erst nach einem OTC-Kauf von KTB ausgezahlt werden"
+    },
+    {
+      "source": "OTC 買入後即可領取可領收益",
+      "text": "Nach einem OTC-Kauf können verfügbare Rewards ausgezahlt werden"
+    },
+    {
+      "source": "實際領取數量以 OTC 未使用買入額度與可領收益較小者為準",
+      "text": "Der tatsächliche Auszahlungsbetrag ist der kleinere Wert aus ungenutzter OTC-Kaufquote und auszahlbaren Rewards"
+    },
+    {
+      "source": "OTC 可用額度",
+      "text": "Verfügbare OTC-Quote"
+    },
+    {
+      "source": "後台 OTC 買入記錄",
+      "text": "Backend-OTC-Kaufdatensatz"
+    },
+    {
+      "source": "以 OTC 可用額度與可領收益較小者為準",
+      "text": "Nach dem kleineren Wert aus verfügbarer OTC-Quote und auszahlbaren Rewards"
+    },
+    {
+      "source": "確認領取",
+      "text": "Auszahlung bestätigen"
+    },
+    {
+      "source": "OTC 買入後即可領取可領收益，無需再提交鏈上交易。",
+      "text": "Nach einem OTC-Kauf können Sie verfügbare Rewards auszahlen, ohne erneut eine On-Chain-Transaktion zu senden."
+    },
+    {
+      "source": "當前無 OTC 可用額度",
+      "text": "Derzeit ist keine OTC-Quote verfügbar"
+    },
+    {
+      "source": "領取數量超出當前可領取額度",
+      "text": "Der Auszahlungsbetrag übersteigt die aktuell verfügbare Quote"
+    }
+  ]
 }

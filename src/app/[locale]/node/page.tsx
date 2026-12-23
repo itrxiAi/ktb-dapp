@@ -1,15 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useLocale } from 'next-intl';
 import { useAppKit, useAppKitAccount } from '@reown/appkit/react';
 import { useChainId, useSignMessage, useSwitchChain, useWriteContract } from 'wagmi';
 import { waitForTransactionReceipt } from '@wagmi/core';
 import { isAddress, parseUnits } from 'viem';
-import { polygon } from 'wagmi/chains';
+import { ACTIVE_CHAIN_ID, USDT_DECIMALS } from '@/lib/active-chain';
 import { config } from '@/config/wagmi';
 import { erc20Abi } from '@/lib/abis';
 import { NODE_PAYMENT_DEFAULT_CONFIRMATIONS, NODE_SUBSCRIBE, POLYGON_USDT_DECIMALS, ZERO_ADDRESS } from '@/constants';
 import { generateOperationHash } from '@/utils/operation';
+import { useUiText } from '@/utils/use-ui-text';
 
 interface NodePhaseConfig {
   phase: number;
@@ -17,6 +19,27 @@ interface NodePhaseConfig {
   endDay: number;
   discount180: number | string;
   discount360: number | string;
+}
+
+interface NodeSubscription {
+  id: number;
+  period_days: number;
+  invest_usdt: number | string;
+  total_value_usdt: number | string;
+  daily_release: number | string;
+  released_usdt: number | string;
+  status: string;
+  start_at: string;
+  created_at: string;
+}
+
+interface NodeReleaseLog {
+  id: number;
+  subscription_id: number;
+  release_usdt: number | string;
+  token_price: number | string;
+  release_token: number | string;
+  executed_at: string;
 }
 
 interface NodeOverview {
@@ -27,6 +50,8 @@ interface NodeOverview {
   qualifiedCount: number;
   capacity: number;
   thresholdUsdt: number | string;
+  subscriptions?: NodeSubscription[];
+  releaseLogs?: NodeReleaseLog[];
   genesis: {
     qualified: boolean;
     rank: number | null;
@@ -34,14 +59,23 @@ interface NodeOverview {
   } | null;
 }
 
-const CN_NUMBERS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+type UiTextTranslator = ReturnType<typeof useUiText>;
 
-function phaseLabel(phase: number) {
-  return `第${CN_NUMBERS[phase] ?? phase}階段`;
+const CN_NUMBERS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const CORE_BENEFIT_PERCENT_TOKEN = '__CORE_BENEFIT_PERCENT__';
+
+function phaseLabel(phase: number, tt: UiTextTranslator, useChineseNumerals: boolean) {
+  return tt('第{phase}階段', {
+    phase: useChineseNumerals ? (CN_NUMBERS[phase] ?? phase) : phase,
+  });
 }
 
-function formatDiscount(discount: number) {
-  return `${(discount * 10).toFixed(1)}折`;
+function formatDiscount(discount: number, tt: UiTextTranslator) {
+  return tt('{value}折', {
+    value: (discount * 10).toFixed(1),
+    percent: (discount * 100).toFixed(0),
+    off: (100 - discount * 100).toFixed(0),
+  });
 }
 
 function formatUsdt(value: number) {
@@ -49,14 +83,29 @@ function formatUsdt(value: number) {
   return String(parseFloat(value.toFixed(6)));
 }
 
-function formatCountdown(ms: number) {
+function subscriptionCap(subscription: NodeSubscription) {
+  const totalValue = Number(subscription.total_value_usdt) || 0;
+  const daily = Number(subscription.daily_release) || 0;
+  return Math.max(totalValue, daily * subscription.period_days);
+}
+
+function formatReleaseDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '--';
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatCountdown(ms: number, tt: UiTextTranslator) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   const days = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
   const hhmmss = [hours, minutes, seconds].map((item) => String(item).padStart(2, '0')).join(':');
-  return days > 0 ? `${days}天 ${hhmmss}` : hhmmss;
+  return days > 0 ? tt('{days}天 {time}', { days, time: hhmmss }) : hhmmss;
 }
 
 const cardBg = (path: string): CSSProperties => ({
@@ -250,6 +299,9 @@ export default function NodePage() {
   const [pending, setPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const tt = useUiText();
+  const locale = useLocale();
+  const useChineseNumerals = locale.startsWith('zh');
 
   const { open } = useAppKit();
   const { address, isConnected } = useAppKitAccount();
@@ -299,15 +351,15 @@ export default function NodePage() {
   }, [sortedPhases, overview, now]);
 
   const countdownText = useMemo(() => {
-    if (phaseState.ended) return '已結束';
+    if (phaseState.ended) return tt('已結束');
     if (!now || !overview?.saleStartAt || !phaseState.phase) return '--:--:--';
     const startMs = new Date(overview.saleStartAt).getTime();
     if (!Number.isFinite(startMs)) return '--:--:--';
     const targetMs = phaseState.notStarted
       ? startMs
       : startMs + phaseState.phase.endDay * 86_400_000;
-    return formatCountdown(targetMs - now);
-  }, [phaseState, overview, now]);
+    return formatCountdown(targetMs - now, tt);
+  }, [phaseState, overview, now, tt]);
 
   const discount180 = phaseState.phase ? Number(phaseState.phase.discount180) : null;
   const discount360 = phaseState.phase ? Number(phaseState.phase.discount360) : null;
@@ -319,9 +371,16 @@ export default function NodePage() {
   const dailyRelease = totalValue != null ? totalValue / period : null;
 
   const genesis = overview?.genesis ?? null;
+  const subscriptions = overview?.subscriptions ?? [];
+  const releaseLogs = overview?.releaseLogs ?? [];
   const accumulated = Number(genesis?.accumulated ?? 0) || 0;
   const threshold = Number(overview?.thresholdUsdt ?? 0) || 0;
   const progressPercent = threshold > 0 ? Math.min(100, (accumulated / threshold) * 100) : 0;
+  const coreBenefitCopy = tt('永久享有KTB賣稅{percent}手續費池分紅，生態持續發展，分紅持續釋放。', {
+    percent: CORE_BENEFIT_PERCENT_TOKEN,
+  });
+  const [coreBenefitBefore, ...coreBenefitRest] = coreBenefitCopy.split(CORE_BENEFIT_PERCENT_TOKEN);
+  const coreBenefitAfter = coreBenefitRest.join(CORE_BENEFIT_PERCENT_TOKEN);
 
   const handleSubscribe = async () => {
     setErrorMessage('');
@@ -368,12 +427,12 @@ export default function NodePage() {
       const userResponse = await fetch(`/api/user/info?address=${address}`);
       const userInfo = await userResponse.json().catch(() => null);
       if (!userResponse.ok || !userInfo?.address) {
-        throw new Error('請先完成錢包登錄與推薦碼綁定後再認購');
+        throw new Error('請先完成錢包登錄後再認購');
       }
 
-      if (chainId !== polygon.id) {
+      if (chainId !== ACTIVE_CHAIN_ID) {
         try {
-          await switchChainAsync({ chainId: polygon.id });
+          await switchChainAsync({ chainId: ACTIVE_CHAIN_ID });
         } catch {
           throw new Error('請切換到 Polygon 網絡後重試');
         }
@@ -383,7 +442,7 @@ export default function NodePage() {
         address: usdtTokenAddress as `0x${string}`,
         abi: erc20Abi,
         functionName: 'transfer',
-        args: [collectionWallet as `0x${string}`, parseUnits(trimmed, POLYGON_USDT_DECIMALS)],
+        args: [collectionWallet as `0x${string}`, parseUnits(trimmed, USDT_DECIMALS)],
       });
 
       const receipt = await waitForTransactionReceipt(config, {
@@ -413,7 +472,7 @@ export default function NodePage() {
         signature,
       };
       let subscribed = false;
-      let lastError = '認購失敗，請重試';
+      let lastError = tt('認購失敗，請重試');
       for (let attempt = 0; attempt < 3; attempt++) {
         const response = await fetch('/api/node/subscribe', {
           method: 'POST',
@@ -494,45 +553,49 @@ export default function NodePage() {
                 <CrownBadge />
                 <div className="min-w-0">
                   <h1 className="text-[13.5px] font-extrabold leading-normal tracking-[0.01em] text-white">
-                    全球300創世節點
+                    {tt('全球300創世節點')}
                   </h1>
-                  <p className="mt-[4px] text-[11px] font-medium leading-normal text-white">享受賣稅3%分紅</p>
+                  <p className="mt-[4px] text-[11px] font-medium leading-normal text-white">{tt('享受賣稅3%分紅')}</p>
                 </div>
               </div>
               <div className="shrink-0 rounded-[12px] bg-[#521b92ad] px-2 py-[3px] text-[10px] leading-normal text-white">
-                {genesis?.qualified ? `已達標${genesis.rank ? `・第${genesis.rank}名` : ''}` : '未達標'}
+                {genesis?.qualified
+                  ? genesis.rank
+                    ? tt('已達標・第{rank}名', { rank: genesis.rank })
+                    : tt('已達標')
+                  : tt('未達標')}
               </div>
             </div>
 
             <div className="mt-[10px] flex items-center gap-[7px] text-[11px] font-medium leading-normal text-white">
               <FlameIcon />
-              <span>創世節點火熱認購中</span>
+              <span>{tt('創世節點火熱認購中')}</span>
               <FlameIcon />
             </div>
             <div className="mt-[10px] flex items-center gap-[7px] text-[11px] font-medium leading-normal text-white">
               <FlameIcon />
-              <span className="min-w-0">獲取創世節點，享受手續費，永久分紅，先到先得</span>
+              <span className="min-w-0">{tt('獲取創世節點，享受手續費，永久分紅，先到先得')}</span>
               <FlameIcon />
             </div>
 
             <NodeInfoCard
               className="mt-[13px]"
               icon={<PeopleIcon />}
-              title="節點資格："
-              description="前300個累計投入滿5萬U的地址"
+              title={tt('節點資格：')}
+              description={tt('前300個累計投入滿5萬U的地址')}
             />
             <NodeInfoCard
               className="mt-[10px]"
               icon={<CoinsIcon />}
-              title="節點專屬權益："
-              description="永久性分取銷售稅6%中的3%作為分紅"
+              title={tt('節點專屬權益：')}
+              description={tt('永久性分取銷售稅6%中的3%作為分紅')}
             />
 
             <div className="mt-[13px] px-[10px] pb-[8px] pt-[13px]" style={cardBg('/static/ktb/17.webp')}>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-[6px] text-[13px] leading-normal text-white">
                   <ProgressIcon />
-                  <span>創世節點進度</span>
+                  <span>{tt('創世節點進度')}</span>
                 </div>
                 <div className="text-[13px] leading-normal text-white">
                   {formatUsdt(accumulated)}/{threshold ? formatUsdt(threshold) : '--'}
@@ -555,31 +618,31 @@ export default function NodePage() {
           <div className="flex items-center justify-between gap-2 px-[2px]">
             <div className="flex items-center gap-[6px]">
               <DiscountIcon />
-              <h2 className="text-[16px] font-medium leading-normal text-white">階段折扣</h2>
+              <h2 className="text-[16px] font-medium leading-normal text-white">{tt('階段折扣')}</h2>
             </div>
             <div className="whitespace-nowrap text-[11px] leading-normal text-white">
-              下一輪倒計時： <span>{countdownText}</span>
+              {tt('下一輪倒計時： {time}', { time: countdownText })}
             </div>
           </div>
 
           <div className="mt-[9px] px-[12px] py-[11px]" style={cardBg('/static/ktb/21.webp')}>
             <div className="flex items-center justify-between text-[14px] leading-normal text-white">
-              <span>{phaseState.phase ? phaseLabel(phaseState.phase.phase) : '--'}</span>
+              <span>{phaseState.phase ? phaseLabel(phaseState.phase.phase, tt, useChineseNumerals) : '--'}</span>
               <span className="rounded-[12px] border border-[#b536f2] bg-[#5213a3] px-[7px] py-[3px] text-[9px] leading-normal text-white">
-                {phaseState.ended ? '已結束' : phaseState.notStarted || !overview?.saleStartAt ? '未開始' : '進行中'}
+                {phaseState.ended ? tt('已結束') : phaseState.notStarted || !overview?.saleStartAt ? tt('未開始') : tt('進行中')}
               </span>
             </div>
             <div className="mt-1 flex items-stretch gap-2">
               <div className="flex-1 px-[13px] py-[7px]" style={cardBg('/static/ktb/22.webp')}>
-                <div className="text-[13px] font-bold leading-normal text-white">180天週期</div>
+                <div className="text-[13px] font-bold leading-normal text-white">{tt('{days}天週期', { days: 180 })}</div>
                 <div className="mt-[4px] text-[15px] font-bold leading-normal text-[#33f5ee]">
-                  {discount180 != null ? formatDiscount(discount180) : '--'}
+                  {discount180 != null ? formatDiscount(discount180, tt) : '--'}
                 </div>
               </div>
               <div className="flex-1 px-[13px] py-[7px]" style={cardBg('/static/ktb/22.webp')}>
-                <div className="text-[13px] font-bold leading-normal text-white">360天週期</div>
+                <div className="text-[13px] font-bold leading-normal text-white">{tt('{days}天週期', { days: 360 })}</div>
                 <div className="mt-[4px] text-[15px] font-bold leading-normal text-[#33f5ee]">
-                  {discount360 != null ? formatDiscount(discount360) : '--'}
+                  {discount360 != null ? formatDiscount(discount360, tt) : '--'}
                 </div>
               </div>
             </div>
@@ -589,11 +652,11 @@ export default function NodePage() {
         <section className="mt-[18px] p-[15px]" style={cardBg('/static/ktb/25.webp')}>
           <div className="flex items-center gap-[6px]">
             <CartIcon />
-            <h2 className="text-[16px] font-medium leading-normal text-white">認購節點代幣</h2>
+            <h2 className="text-[16px] font-medium leading-normal text-white">{tt('認購節點代幣')}</h2>
           </div>
 
           <label htmlFor="node-subscribe-amount" className="mt-[10px] block text-[11px] leading-normal text-white">
-            認購金額（USDT）
+            {tt('認購金額（USDT）')}
           </label>
           <div className="mt-[5px] px-[11px] py-1" style={cardBg('/static/ktb/27.webp')}>
             <input
@@ -602,12 +665,12 @@ export default function NodePage() {
               onChange={(event) => setAmount(event.target.value)}
               type="number"
               inputMode="decimal"
-              placeholder="請輸入認購金額"
+              placeholder={tt('請輸入認購金額')}
               className="h-[30px] w-full appearance-none border-none bg-transparent p-0 text-[16px] font-bold leading-[30px] text-white outline-none placeholder:text-white/55 focus:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           </div>
 
-          <div className="mt-[10px] text-[11px] leading-normal text-white">選擇週期</div>
+          <div className="mt-[10px] text-[11px] leading-normal text-white">{tt('選擇週期')}</div>
           <div className="mt-[5px] flex items-center gap-[9px] text-center">
             <button
               type="button"
@@ -615,7 +678,10 @@ export default function NodePage() {
               className="h-[33px] flex-1 px-1 text-[14px] font-bold leading-normal text-white"
               style={cardBg(period === 180 ? '/static/ktb/28.webp' : '/static/ktb/29.webp')}
             >
-              180天 ({discount180 != null ? formatDiscount(discount180) : '--'})
+              {tt('{days}天 ({discount})', {
+                days: 180,
+                discount: discount180 != null ? formatDiscount(discount180, tt) : '--',
+              })}
             </button>
             <button
               type="button"
@@ -623,17 +689,20 @@ export default function NodePage() {
               className="h-[33px] flex-1 px-1 text-[14px] font-bold leading-normal text-white"
               style={cardBg(period === 360 ? '/static/ktb/28.webp' : '/static/ktb/29.webp')}
             >
-              360天 ({discount360 != null ? formatDiscount(discount360) : '--'})
+              {tt('{days}天 ({discount})', {
+                days: 360,
+                discount: discount360 != null ? formatDiscount(discount360, tt) : '--',
+              })}
             </button>
           </div>
 
           <div className="mt-[10px] px-[11px] py-2" style={cardBg('/static/ktb/30.webp')}>
             <div className="flex items-center justify-between gap-3 text-[11px] leading-normal text-white">
-              <span>預計獲得代幣額度</span>
+              <span>{tt('預計獲得代幣額度')}</span>
               <span>{totalValue != null ? `${formatUsdt(totalValue)} USDT` : '-- USDT'}</span>
             </div>
             <div className="mt-[3px] flex items-center justify-between gap-3 text-[11px] leading-normal text-white">
-              <span>每日釋放額度</span>
+              <span>{tt('每日釋放額度')}</span>
               <span>{dailyRelease != null ? `${formatUsdt(dailyRelease)} USDT` : '-- USDT'}</span>
             </div>
           </div>
@@ -648,19 +717,136 @@ export default function NodePage() {
               boxShadow: '0 4px 11px 1px rgba(8,0,255,0.3)',
             }}
           >
-            {pending ? '處理中…' : phaseState.ended ? '認購已結束' : phaseState.notStarted || !overview?.saleStartAt ? '認購未開始' : '立即認購'}
+            {pending
+              ? tt('處理中…')
+              : phaseState.ended
+                ? tt('認購已結束')
+                : phaseState.notStarted || !overview?.saleStartAt
+                  ? tt('認購未開始')
+                  : tt('立即認購')}
           </button>
           {errorMessage && (
             <div className="mt-[8px] break-words text-center text-[11px] leading-normal text-[#ff8fa8]">
-              {errorMessage}
+              {tt(errorMessage)}
             </div>
           )}
           {successMessage && (
             <div className="mt-[8px] text-center text-[11px] leading-normal text-[#5ff2c8]">
-              {successMessage}
+              {tt(successMessage)}
             </div>
           )}
         </section>
+
+        {subscriptions.length > 0 && (
+          <section className="mt-[18px]">
+            <div className="flex items-center gap-[6px] px-[2px]">
+              <ProgressIcon />
+              <h2 className="text-[16px] font-medium leading-normal text-white">{tt('我的認購')}</h2>
+            </div>
+            <div className="mt-[10px] space-y-[10px]">
+              {subscriptions.map((subscription) => {
+                const cap = subscriptionCap(subscription);
+                const released = Number(subscription.released_usdt) || 0;
+                const releasePercent = cap > 0 ? Math.max(0, Math.min(100, (released / cap) * 100)) : 0;
+                const statusLabel =
+                  subscription.status === 'RELEASING'
+                    ? tt('釋放中')
+                    : subscription.status === 'DONE'
+                      ? tt('已完成')
+                      : subscription.status;
+
+                return (
+                  <article key={subscription.id} className="px-[11px] py-[10px]" style={cardBg('/static/ktb/41.webp')}>
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="text-[13px] font-bold leading-normal text-white">
+                        {tt('{days}天週期', { days: subscription.period_days })}
+                      </h3>
+                      <span
+                        className={`shrink-0 rounded-[10px] px-[7px] py-[2px] text-[9px] leading-normal text-white ${
+                          subscription.status === 'DONE' ? 'bg-[#176b57]' : 'bg-[#5213a3]'
+                        }`}
+                      >
+                        {statusLabel}
+                      </span>
+                    </div>
+
+                    <div className="mt-[7px] grid grid-cols-2 gap-x-3 gap-y-[4px] text-[10px] leading-normal text-white">
+                      <div className="min-w-0">
+                        <span>{tt('本金')}</span>
+                        <span className="ml-1 font-bold">{formatUsdt(Number(subscription.invest_usdt) || 0)} USDT</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span>{tt('總額度')}</span>
+                        <span className="ml-1 font-bold">{formatUsdt(Number(subscription.total_value_usdt) || 0)} USDT</span>
+                      </div>
+                      <div className="col-span-2 min-w-0">
+                        <span>{tt('每日釋放額度')}</span>
+                        <span className="ml-1 font-bold">{formatUsdt(Number(subscription.daily_release) || 0)} USDT</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-[9px] flex items-center justify-between gap-2 text-[10px] leading-normal text-white">
+                      <span>{tt('已釋放進度')}</span>
+                      <span className="shrink-0">
+                        {formatUsdt(released)}/{formatUsdt(cap)} USDT
+                      </span>
+                    </div>
+                    <div className="mt-[5px] flex items-center gap-[7px]">
+                      <div className="h-[7px] flex-1 overflow-hidden rounded-[4px] border border-[#360a94] bg-[#160657]">
+                        <div
+                          className="h-full rounded-[4px] transition-[width] duration-500"
+                          style={{
+                            width: `${releasePercent}%`,
+                            background: 'linear-gradient(87deg,#5854cd 0%,#bb3ef9 50.71%,#8930fd 100%)',
+                          }}
+                        />
+                      </div>
+                      <span className="w-[41px] shrink-0 text-right text-[10px] leading-normal text-white">
+                        {releasePercent.toFixed(1)}%
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {releaseLogs.length > 0 && (
+          <section className="mt-[18px]">
+            <div className="flex items-center gap-[6px] px-[2px]">
+              <ReleaseTitleIcon />
+              <h2 className="text-[16px] font-medium leading-normal text-white">{tt('釋放記錄')}</h2>
+            </div>
+            <div className="mt-[10px] max-h-[320px] space-y-[8px] overflow-y-auto pr-[3px]">
+              {releaseLogs.map((log) => {
+                const releaseToken = Number(log.release_token);
+
+                return (
+                  <article key={log.id} className="px-[10px] py-[8px]" style={cardBg('/static/ktb/30.webp')}>
+                    <div className="flex items-center justify-between gap-3 text-[11px] leading-normal text-white">
+                      <span className="shrink-0 font-bold">{formatReleaseDate(log.executed_at)}</span>
+                      <span className="min-w-0 text-right">
+                        <span>{tt('釋放價值')}</span>
+                        <span className="ml-1 font-bold text-[#5ff2c8]">
+                          +{formatUsdt(Number(log.release_usdt) || 0)} USDT
+                        </span>
+                      </span>
+                    </div>
+                    <div className="mt-[6px] flex flex-wrap gap-x-3 gap-y-[4px] text-[10px] leading-normal text-white">
+                      <span>
+                        {tt('幣價')} {formatUsdt(Number(log.token_price) || 0)} USDT
+                      </span>
+                      <span>
+                        {tt('到賬數量')} {Number.isFinite(releaseToken) ? releaseToken.toFixed(2) : '--'} KTB
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <section
           data-node-reveal="benefit"
@@ -673,16 +859,16 @@ export default function NodePage() {
               <div className="inline-block pb-[3px] pl-[5px] pr-[13px] pt-[2px]" style={cardBg('/static/ktb/43.webp')}>
                 <div className="flex items-center">
                   <SmallCrestIcon />
-                  <span className="ml-1 text-[13px] font-bold leading-normal text-white">節點核心權益</span>
+                  <span className="ml-1 text-[13px] font-bold leading-normal text-white">{tt('節點核心權益')}</span>
                 </div>
               </div>
               <div className="mt-[2px] max-w-[250px] leading-normal">
-                <span className="text-[9.5px] font-normal text-white">永久享有KTB賣稅</span>
+                <span className="text-[9.5px] font-normal text-white">{coreBenefitBefore}</span>
                 <span className="mx-[2px] text-[13px] leading-none text-[#74fcff]">3%</span>
-                <span className="text-[9.5px] font-normal text-white">手續費池分紅，生態持續發展，分紅持續釋放。</span>
+                <span className="text-[9.5px] font-normal text-white">{coreBenefitAfter}</span>
               </div>
               <div className="mt-[1px] text-[9.5px] font-medium leading-normal text-white">
-                節點綜合收益模型測算，最高可具備一年75倍增長潛力。
+                {tt('節點綜合收益模型測算，最高可具備一年75倍增長潛力。')}
               </div>
             </div>
           </div>
@@ -695,7 +881,7 @@ export default function NodePage() {
         >
           <div className="flex items-center">
             <ReleaseTitleIcon />
-            <h2 className="ml-[6px] text-[13px] font-bold leading-normal text-white">釋放規則</h2>
+            <h2 className="ml-[6px] text-[13px] font-bold leading-normal text-white">{tt('釋放規則')}</h2>
           </div>
           <div className="ml-[10px] mt-2 flex items-center">
             <ReleaseClockIcon />
@@ -703,8 +889,8 @@ export default function NodePage() {
               <div className="h-full w-[2px] rounded-full bg-gradient-to-b from-[#6a48ff] via-[#b74cff] to-[#42e7ff]" />
             </div>
             <div className="ml-[7px] min-w-0 text-[8.5px] font-normal leading-normal text-white">
-              <p>新加坡9:00，韓國10:00，美國紐約前一天20:00，按代幣池實時價格線性釋放代幣額度</p>
-              <p>額度以 U 計價，折扣放大代幣總價值，長線逐步解鎖</p>
+              <p>{tt('新加坡9:00，韓國10:00，美國紐約前一天20:00，按代幣池實時價格線性釋放代幣額度')}</p>
+              <p>{tt('額度以 U 計價，折扣放大代幣總價值，長線逐步解鎖')}</p>
             </div>
           </div>
         </section>

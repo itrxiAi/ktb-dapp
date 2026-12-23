@@ -127,9 +127,28 @@ model transaction {
   confirmed_at  DateTime?
   created_at    DateTime      @default(now())
   updated_at    DateTime      @updatedAt
+  swap_order    swap_order?
 
   @@index([from_address, type, status])
   @@index([tx_hash])
+}
+
+model swap_order {
+  id              Int          @id @default(autoincrement())
+  user_address    String
+  payment_tx_hash String       @unique
+  usdt_amount     Decimal      @db.Decimal(65, 6)
+  pool_price      Decimal      @db.Decimal(65, 18)
+  ktb_amount      Decimal      @db.Decimal(65, 18)
+  turbo_claimed   Decimal      @default(0) @db.Decimal(65, 18)
+  transaction_id  Int?         @unique
+  transaction     transaction? @relation(fields: [transaction_id], references: [id])
+  status          String       @default("PENDING")
+  created_at      DateTime     @default(now())
+  updated_at      DateTime     @updatedAt
+
+  @@index([user_address, created_at])
+  @@index([status])
 }
 
 model schedule_process {
@@ -172,6 +191,12 @@ model chain_event {
   @@unique([tx_hash, log_index])
   @@index([user_address, event_name])
   @@index([block_number])
+}
+
+model token_holder {
+  address    String   @id
+  balance    String
+  updated_at DateTime @updatedAt
 }
 
 model stake_order {

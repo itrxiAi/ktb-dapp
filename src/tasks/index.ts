@@ -2,13 +2,14 @@ import cron from 'node-cron';
 import '@/utils/logger';
 import { getCronConfig } from '@/lib/config';
 import { runIndexer, reconcileStakeMirror } from '@/tasks/indexer';
+import { runHolderSync } from '@/tasks/holderSync';
 import { processTokenPrice } from '@/tasks/tokenPrice';
 import { processNodeRelease } from '@/tasks/nodeRelease';
 import { processPerformanceSnapshot } from '@/tasks/performance';
 import { processStakeAccrualSnapshot } from '@/tasks/stakeAccrual';
 import { processRewardSettlement } from '@/tasks/rewardSettlement';
 import { handleTxConfirmBatch, handleTxSendingBatch } from '@/tasks/transactions';
-import { executePoolDeflation, getKeeperStatus, rewardFundingWatch } from '@/tasks/keeper';
+import { autoTaxConversion, executePoolDeflation, getKeeperStatus, rewardFundingWatch } from '@/tasks/keeper';
 
 declare global {
   var cronJobsInitialized: boolean | undefined;
@@ -41,6 +42,8 @@ export async function initCronJobs() {
     poolDeflationCron,
     rewardFundingWatchCron,
     stakeAccrualCron,
+    taxConversionCron,
+    holderSyncCron,
   ] = await Promise.all([
     getCronConfig('INDEXER_CRON', '* * * * *'),
     getCronConfig('NODE_RELEASE_CRON', '0 9 * * *'),
@@ -50,6 +53,8 @@ export async function initCronJobs() {
     getCronConfig('POOL_DEFLATION_CRON', '0 2 * * *'),
     getCronConfig('REWARD_FUNDING_WATCH_CRON', '0 * * * *'),
     getCronConfig('STAKE_ACCRUAL_CRON', '7 * * * *'),
+    getCronConfig('TAX_CONVERSION_CRON', '*/10 * * * *'),
+    getCronConfig('HOLDER_SYNC_CRON', '* * * * *'),
   ]);
 
   cron.schedule(fastCron, async () => {
@@ -57,6 +62,12 @@ export async function initCronJobs() {
     await safeRun('tokenPrice', processTokenPrice);
     await safeRun('withdrawalSending', handleTxSendingBatch);
     await safeRun('withdrawalConfirmations', handleTxConfirmBatch);
+  });
+
+  // Holder bootstrap can take minutes, so it is deliberately independent of the
+  // fast pipeline; overlapping minute ticks are skipped inside runHolderSync.
+  cron.schedule(holderSyncCron, async () => {
+    await safeRun('holderSync', runHolderSync);
   });
 
   cron.schedule(nodeReleaseCron, async () => {
@@ -99,6 +110,10 @@ export async function initCronJobs() {
 
   cron.schedule(poolDeflationCron, async () => {
     await safeRun('poolDeflation', executePoolDeflation);
+  }, { timezone: 'UTC' });
+
+  cron.schedule(taxConversionCron, async () => {
+    await safeRun('taxConversion', autoTaxConversion);
   }, { timezone: 'UTC' });
 
   cron.schedule(rewardFundingWatchCron, async () => {

@@ -590,3 +590,60 @@ export const ktbTokenAbi = [
     outputs: [{ name: '', type: 'uint256' }],
   },
 ] as const;
+
+export const taxDistributorAbi = [
+  {
+    type: 'function',
+    name: 'execute',
+    stateMutability: 'nonpayable',
+    inputs: [],
+    outputs: [],
+  },
+  {
+    type: 'function',
+    name: 'quoteUsdtOut',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    name: 'minExecuteUsdt',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    name: 'ecosystemWallet',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'address' }],
+  },
+  {
+    type: 'function',
+    name: 'designatedWallet',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'address' }],
+  },
+  {
+    type: 'function',
+    name: 'hotWallet',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: '', type: 'address' }],
+  },
+  {
+    type: 'event',
+    name: 'Distributed',
+    anonymous: false,
+    inputs: [
+      { indexed: false, name: 'ktbSold', type: 'uint256' },
+      { indexed: false, name: 'usdtReceived', type: 'uint256' },
+      { indexed: false, name: 'ecosystemAmount', type: 'uint256' },
+      { indexed: false, name: 'designatedAmount', type: 'uint256' },
+      { indexed: false, name: 'hotWalletAmount', type: 'uint256' },
+    ],
+  },
+] as const;

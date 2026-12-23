@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { noticeTypeLabels, type NoticeItem } from "./notice-data";
+import { noticeTypeLabels } from "./notice-data";
+import type { ResolvedNoticeItem } from "@/lib/notice";
+import { getUiText } from "@/utils/ui-text-server";
 
 function ClockIcon() {
   return (
@@ -20,7 +22,9 @@ function ClockIcon() {
   );
 }
 
-export default function NoticeCard({ notice }: { notice: NoticeItem }) {
+export default async function NoticeCard({ notice }: { notice: ResolvedNoticeItem }) {
+  const tt = await getUiText();
+  const text = (value: string) => (notice.raw ? value : tt(value));
   return (
     <Link
       href={`/notice/detail?id=${notice.id}`}
@@ -29,7 +33,7 @@ export default function NoticeCard({ notice }: { notice: NoticeItem }) {
       <span className="block h-[120px] w-[94px] shrink-0 overflow-hidden rounded-lg shadow-[0_0_0_0.5px_rgba(230,90,220,0.6),0_0_7px_rgba(210,70,220,0.35)]">
         <Image
           src={notice.pic}
-          alt={notice.title}
+          alt={text(notice.title)}
           width={690}
           height={702}
           priority={notice.id === 1}
@@ -39,7 +43,7 @@ export default function NoticeCard({ notice }: { notice: NoticeItem }) {
       <span className="flex min-w-0 flex-1 flex-col gap-[10px] overflow-hidden pt-[3.5px]">
         <span className="flex items-center text-[#c2cbdc]">
           <span className="flex h-[25.5px] shrink-0 items-center rounded-[4.5px] bg-[#161a47] px-[8.5px] text-[11px] leading-none text-[#4c7cf7]">
-            {noticeTypeLabels[notice.type]}
+            {tt(noticeTypeLabels[notice.type])}
           </span>
           <ClockIcon />
           <span className="ml-1 whitespace-nowrap text-[10px] leading-none">
@@ -47,10 +51,10 @@ export default function NoticeCard({ notice }: { notice: NoticeItem }) {
           </span>
         </span>
         <span className="line-clamp-2 text-[14px] leading-normal text-white">
-          {notice.title}
+          {text(notice.title)}
         </span>
         <span className="mt-[4.5px] line-clamp-3 text-[11px] leading-normal text-[#c8cce2]">
-          {notice.summary}
+          {text(notice.summary)}
         </span>
       </span>
     </Link>

@@ -3,11 +3,12 @@ import { TokenType, TxFlowStatus, TxFlowType } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { creditOffchainBalance, debitOffchainBalance, getOffchainBalances } from '@/lib/offchain-balance';
 import { getKtbTokenAddress, getUsdtTokenAddress, getWithdrawFeeRatio } from '@/lib/config';
-import { CHAIN_CONFIRMATIONS, KTB_DECIMALS, POLYGON_USDT_DECIMALS } from '@/constants';
+import { CHAIN_CONFIRMATIONS, KTB_DECIMALS, POLYGON_USDT_DECIMALS, SWAP_ORDER_COMPLETED, SWAP_ORDER_FAILED } from '@/constants';
+import { isOtcSwapTransactionDescription } from '@/lib/otc-swap';
 import {
   broadcastSignedTransaction,
   getLatestBlockNumber,
-  polygonPublicClient,
+  chainPublicClient,
   prepareSignedErc20Transfer,
 } from '@/lib/chain';
 
@@ -85,12 +86,21 @@ async function refundUnbroadcastWithdrawal(txId: number, reason: string) {
     });
     if (!updated.count) return false;
 
-    await creditOffchainBalance({
-      address: row.from_address,
-      tokenType: row.token_type,
-      amount: withdrawalGrossAmount(row),
-      tx,
-    });
+    if (isOtcSwapTransactionDescription(row.description)) {
+      // OTC deliveries are not backed by an off-chain debit, so a failed delivery
+      // must only mark the order for operational follow-up; nothing is refunded internally.
+      await tx.swap_order.updateMany({
+        where: { transaction_id: txId },
+        data: { status: SWAP_ORDER_FAILED },
+      });
+    } else {
+      await creditOffchainBalance({
+        address: row.from_address,
+        tokenType: row.token_type,
+        amount: withdrawalGrossAmount(row),
+        tx,
+      });
+    }
     return true;
   });
 }
@@ -102,6 +112,7 @@ async function refundRevertedWithdrawal(row: {
   token_type: TokenType;
   amount: Decimal;
   amount_fee: Decimal | null;
+  description: string | null;
 }) {
   if (!row.tx_hash) return false;
   return await prisma.$transaction(async (tx) => {
@@ -120,12 +131,19 @@ async function refundRevertedWithdrawal(row: {
     });
     if (!updated.count) return false;
 
-    await creditOffchainBalance({
-      address: row.from_address,
-      tokenType: row.token_type,
-      amount: withdrawalGrossAmount(row),
-      tx,
-    });
+    if (isOtcSwapTransactionDescription(row.description)) {
+      await tx.swap_order.updateMany({
+        where: { transaction_id: row.id },
+        data: { status: SWAP_ORDER_FAILED },
+      });
+    } else {
+      await creditOffchainBalance({
+        address: row.from_address,
+        tokenType: row.token_type,
+        amount: withdrawalGrossAmount(row),
+        tx,
+      });
+    }
     return true;
   });
 }
@@ -306,7 +324,7 @@ export async function processWithdrawalConfirmations(limit = 50) {
   for (const row of rows) {
     if (!row.tx_hash) continue;
     try {
-      const receipt = await polygonPublicClient.getTransactionReceipt({ hash: row.tx_hash as `0x${string}` });
+      const receipt = await chainPublicClient.getTransactionReceipt({ hash: row.tx_hash as `0x${string}` });
       const latest = await getLatestBlockNumber();
       const confirmations = latest >= receipt.blockNumber ? latest - receipt.blockNumber + BigInt(1) : BigInt(0);
       if (confirmations < BigInt(CHAIN_CONFIRMATIONS)) {
@@ -315,19 +333,28 @@ export async function processWithdrawalConfirmations(limit = 50) {
       }
 
       if (receipt.status === 'success') {
-        const updated = await prisma.transaction.updateMany({
-          where: {
-            id: row.id,
-            status: { in: [TxFlowStatus.PENDING, TxFlowStatus.SUBMITTED] },
-            tx_hash: row.tx_hash,
-          },
-          data: {
-            status: TxFlowStatus.CONFIRMED,
-            confirmed_at: new Date(),
-            error: null,
-          },
+        const updatedCount = await prisma.$transaction(async (tx) => {
+          const updated = await tx.transaction.updateMany({
+            where: {
+              id: row.id,
+              status: { in: [TxFlowStatus.PENDING, TxFlowStatus.SUBMITTED] },
+              tx_hash: row.tx_hash,
+            },
+            data: {
+              status: TxFlowStatus.CONFIRMED,
+              confirmed_at: new Date(),
+              error: null,
+            },
+          });
+          if (updated.count && isOtcSwapTransactionDescription(row.description)) {
+            await tx.swap_order.updateMany({
+              where: { transaction_id: row.id },
+              data: { status: SWAP_ORDER_COMPLETED },
+            });
+          }
+          return updated.count;
         });
-        if (updated.count) confirmed++;
+        if (updatedCount) confirmed++;
       } else {
         if (await refundRevertedWithdrawal(row)) failed++;
       }

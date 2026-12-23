@@ -8,7 +8,7 @@ import {
   getLatestBlockNumber,
   isConfiguredAddress,
   normalizeChainData,
-  polygonPublicClient,
+  chainPublicClient,
 } from '@/lib/chain';
 import { getCollectionWalletAddress, getKtbTokenAddress, getNumberConfig, getStakingContractAddress, getUsdtTokenAddress } from '@/lib/config';
 import { CHAIN_CONFIRMATIONS, KTB_DECIMALS } from '@/constants';
@@ -134,7 +134,7 @@ async function scanStakingEvents(fromBlock: bigint, toBlock: bigint) {
   if (!isConfiguredAddress(stakingAddress) || fromBlock > toBlock) return { scanned: 0, derived: 0 };
 
   const events = stakingAbi.filter((item) => item.type === 'event');
-  const logs = await polygonPublicClient.getLogs({
+  const logs = await chainPublicClient.getLogs({
     address: stakingAddress as Address,
     events,
     fromBlock,
@@ -176,14 +176,14 @@ const INDEXED_KTB_CUSTOM_EVENTS = new Set([
 async function scanKtbTokenEvents(tokenAddress: string, collectionWallet: string, fromBlock: bigint, toBlock: bigint) {
   if (!isConfiguredAddress(tokenAddress) || fromBlock > toBlock) return { scanned: 0, derived: 0 };
   const customEvents = ktbTokenAbi.filter((item) => item.type === 'event' && INDEXED_KTB_CUSTOM_EVENTS.has(item.name));
-  const customLogs = customEvents.length ? await polygonPublicClient.getLogs({
+  const customLogs = customEvents.length ? await chainPublicClient.getLogs({
     address: tokenAddress as Address,
     events: customEvents,
     fromBlock,
     toBlock,
   }) : [];
 
-  const collectionLogs = isConfiguredAddress(collectionWallet) ? await polygonPublicClient.getLogs({
+  const collectionLogs = isConfiguredAddress(collectionWallet) ? await chainPublicClient.getLogs({
     address: tokenAddress as Address,
     event: erc20Abi[0],
     args: { to: collectionWallet as Address },
@@ -221,7 +221,7 @@ async function scanKtbTokenEvents(tokenAddress: string, collectionWallet: string
 async function scanTokenTransfers(contractKey: 'token' | 'usdt_collection', tokenAddress: string, fromBlock: bigint, toBlock: bigint, filterTo?: string) {
   if (!isConfiguredAddress(tokenAddress) || fromBlock > toBlock) return { scanned: 0, derived: 0 };
   const transferEvent = erc20Abi[0];
-  const logs = await polygonPublicClient.getLogs({
+  const logs = await chainPublicClient.getLogs({
     address: tokenAddress as Address,
     event: transferEvent,
     args: filterTo && isConfiguredAddress(filterTo) ? { to: filterTo as Address } : undefined,
@@ -306,7 +306,7 @@ export async function reconcileStakeMirror() {
   if (!isConfiguredAddress(stakingAddress)) return { status: 'skipped', reason: 'staking address not configured' };
 
   try {
-    const totalStaked = await polygonPublicClient.readContract({
+    const totalStaked = await chainPublicClient.readContract({
       address: stakingAddress as Address,
       abi: stakingAbi,
       functionName: 'totalStakedPrincipal',

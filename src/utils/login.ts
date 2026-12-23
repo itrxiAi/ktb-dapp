@@ -1,6 +1,8 @@
-export function normalizeReferralCodeInput(referralCode?: string | null) {
-  const normalized = (referralCode || '').trim();
+export const REFERRER_STORAGE_KEY = 'ktb_referrer';
+
+export function normalizeReferrerAddressInput(referrer?: string | null) {
+  const normalized = (referrer || '').trim().toLowerCase();
   if (!normalized) return '';
-  if (normalized.length > 64 || /\s/.test(normalized)) throw new Error('INVALID_REFERRAL_CODE');
+  if (!/^0x[a-f0-9]{40}$/.test(normalized)) throw new Error('INVALID_REFERRER_ADDRESS');
   return normalized;
 }

@@ -2,27 +2,32 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
+import { useLocale } from 'next-intl'
+import { usePathname, useRouter } from '@/i18n/navigation'
+import { routing } from '@/i18n/routing'
 
-const languages = [
-  { code: 'cht', name: '繁體中文', icon: '/static/common/lang/cht.webp' },
-  { code: 'tw', name: '台語', icon: '/static/common/lang/cht.webp' },
-  { code: 'en', name: 'English', icon: '/static/common/lang/en.webp' },
-  { code: 'jp', name: '日本語', icon: '/static/common/lang/jp.webp' },
-  { code: 'kor', name: '한국어', icon: '/static/common/lang/kor.webp' },
-  { code: 'vn', name: 'Vièt Na/m', icon: '/static/common/lang/vn.webp' },
-  { code: 'fr', name: 'Français', icon: '/static/common/lang/fr.webp' },
-  { code: 'de', name: 'Deutsch', icon: '/static/common/lang/de.webp' },
-  { code: 'hi', name: 'Hindi (हिंदी)', icon: '/static/common/lang/hi.webp' },
-  { code: 'ms', name: 'Bahasa Melayu', icon: '/static/common/lang/ms.webp' },
-] as const
+type Locale = (typeof routing.locales)[number]
 
-/**
- * Visual-only language selector copied from the reference header.
- * It intentionally does not change the active next-intl locale.
- */
+const languages: Array<{ locale: Locale; shortCode: string; name: string; icon: string }> = [
+  { locale: 'zh-HK', shortCode: 'cht', name: '繁體中文', icon: '/static/common/lang/cht.webp' },
+  { locale: 'zh-TW', shortCode: 'tw', name: '台語', icon: '/static/common/lang/cht.webp' },
+  { locale: 'en', shortCode: 'en', name: 'English', icon: '/static/common/lang/en.webp' },
+  { locale: 'ja', shortCode: 'jp', name: '日本語', icon: '/static/common/lang/jp.webp' },
+  { locale: 'ko', shortCode: 'kor', name: '한국어', icon: '/static/common/lang/kor.webp' },
+  { locale: 'vi', shortCode: 'vn', name: 'Vièt Na/m', icon: '/static/common/lang/vn.webp' },
+  { locale: 'fr', shortCode: 'fr', name: 'Français', icon: '/static/common/lang/fr.webp' },
+  { locale: 'de', shortCode: 'de', name: 'Deutsch', icon: '/static/common/lang/de.webp' },
+  { locale: 'hi', shortCode: 'hi', name: 'Hindi (हिंदी)', icon: '/static/common/lang/hi.webp' },
+  { locale: 'ms', shortCode: 'ms', name: 'Bahasa Melayu', icon: '/static/common/lang/ms.webp' },
+]
+
 export default function LanguageSwitcher() {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const currentLocale = useLocale() as Locale
+  const router = useRouter()
+  const pathname = usePathname()
+  const currentLanguage = languages.find((language) => language.locale === currentLocale) || languages[0]
 
   useEffect(() => {
     if (!open) return
@@ -37,17 +42,25 @@ export default function LanguageSwitcher() {
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [open])
 
+  const switchLanguage = (locale: Locale) => {
+    if (locale !== currentLocale) {
+      const query = typeof window !== 'undefined' ? window.location.search : ''
+      router.push(`${pathname}${query}`, { locale })
+    }
+    setOpen(false)
+  }
+
   return (
     <div ref={rootRef} className="relative z-[88] inline-block">
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label="選擇語言"
+        aria-label="Select language"
         onClick={() => setOpen((value) => !value)}
         className="box-border flex h-[29px] min-w-[50px] items-center justify-center gap-[7.5px] rounded-[13px] border-[0.5px] border-[#613ae3] px-[8px] py-[3px] text-white"
       >
-        <span className="text-[9px] leading-none">cht</span>
+        <span className="text-[9px] leading-none">{currentLanguage.shortCode}</span>
         <svg
           aria-hidden="true"
           viewBox="0 0 9 5"
@@ -60,20 +73,20 @@ export default function LanguageSwitcher() {
 
       <div
         role="listbox"
-        aria-label="語言列表"
+        aria-label="Language list"
         className={`absolute left-1/2 top-[calc(100%+7.5px)] z-[888] max-h-[200px] w-[124.5px] min-w-full -translate-x-1/2 overflow-y-auto rounded-[12.5px] bg-[rgba(38,26,7,0.8)] px-[13.5px] pt-[13.5px] shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-sm transition-all duration-200 ${
           open
             ? 'visible translate-y-0 opacity-100'
             : 'invisible -translate-y-[5px] opacity-0'
         }`}
       >
-        {languages.map((language, index) => (
+        {languages.map((language) => (
           <button
-            key={language.code}
+            key={language.locale}
             type="button"
             role="option"
-            aria-selected={language.code === 'cht'}
-            onClick={() => setOpen(false)}
+            aria-selected={language.locale === currentLocale}
+            onClick={() => switchLanguage(language.locale)}
             className="mb-[13px] flex w-full items-center gap-[16.5px] text-left"
           >
             <Image
@@ -85,7 +98,7 @@ export default function LanguageSwitcher() {
             />
             <span
               className={`text-[12px] leading-[1.25] ${
-                index === 0 ? 'font-medium text-white' : 'text-[#c8cce2]'
+                language.locale === currentLocale ? 'font-medium text-white' : 'text-[#c8cce2]'
               }`}
             >
               {language.name}

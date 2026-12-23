@@ -1,16 +1,18 @@
 'use client'
 
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import Theme from '../theme-provider'
 import AOS from 'aos'
 import 'aos/dist/aos.css'
 import '../globals.css'
 import SiteHeader from '@/components/layout/site-header'
 import { usePathname } from '@/i18n/navigation'
+import { useSearchParams } from 'next/navigation'
 import { WalletRefProvider } from '@/components/ui/wallet-ref'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { WagmiProvider } from 'wagmi'
 import { config } from '@/config/wagmi'
+import { normalizeReferrerAddressInput, REFERRER_STORAGE_KEY } from '@/utils/login'
 
 /* ============================================================================
  * 静态复刻阶段说明（重要）
@@ -35,6 +37,22 @@ import { config } from '@/config/wagmi'
  *
  * 原始 provider 链结构与此完全一致，恢复业务时无需改动本文件。
  * ========================================================================== */
+
+function ReferralCapture() {
+  const searchParams = useSearchParams()
+
+  useEffect(() => {
+    const ref = searchParams.get('ref')
+    if (!ref) return
+    try {
+      localStorage.setItem(REFERRER_STORAGE_KEY, normalizeReferrerAddressInput(ref))
+    } catch {
+      localStorage.removeItem(REFERRER_STORAGE_KEY)
+    }
+  }, [searchParams])
+
+  return null
+}
 
 export default function ClientLayout({
   children,
@@ -62,6 +80,7 @@ export default function ClientLayout({
       <WagmiProvider config={config}>
         <QueryClientProvider client={queryClient}>
           <WalletRefProvider>
+            <Suspense fallback={null}><ReferralCapture /></Suspense>
             <div className="ktb-app-shell relative flex min-h-screen flex-col overflow-x-hidden text-white">
               {!hideSiteHeader && <SiteHeader />}
               <main className="grow">

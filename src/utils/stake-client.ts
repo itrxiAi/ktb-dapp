@@ -75,6 +75,26 @@ export interface TurboClaimRecord {
   status: string;
 }
 
+export interface SwapOrderRecord {
+  id: number;
+  payment_tx_hash: string;
+  usdt_amount: string | number;
+  pool_price: string | number;
+  ktb_amount: string | number;
+  turbo_claimed: string | number;
+  status: string;
+  created_at: string;
+  delivery_status: string | null;
+  delivery_tx_hash: string | null;
+  delivery_error: string | null;
+}
+
+export interface TurboQuota {
+  totalBought: string | number;
+  totalTurboClaimed: string | number;
+  availableQuota: string | number;
+}
+
 export function toNum(value: unknown): number {
   const n = Number(value);
   return Number.isFinite(n) ? n : 0;
@@ -158,6 +178,24 @@ export async function fetchTurboClaims(address: string): Promise<TurboClaimRecor
     return Array.isArray(result?.data) ? (result.data as TurboClaimRecord[]) : [];
   } catch {
     return [];
+  }
+}
+
+export async function fetchSwapOrders(address: string): Promise<SwapOrderRecord[]> {
+  try {
+    const result = await fetchJson(`/api/swap/orders?address=${address}`);
+    return Array.isArray(result?.data) ? (result.data as SwapOrderRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchTurboQuota(address: string): Promise<TurboQuota | null> {
+  try {
+    const result = await fetchJson(`/api/turbo/claim?address=${address}`);
+    return (result?.data ?? null) as TurboQuota | null;
+  } catch {
+    return null;
   }
 }
 

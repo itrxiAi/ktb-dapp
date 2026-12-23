@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { useAppKit, useAppKitAccount } from "@reown/appkit/react";
 import { useSignMessage } from "wagmi";
 import { isAddress } from "viem";
 import { WITHDRAW_OPERATION } from "@/constants";
 import { generateOperationHash } from "@/utils/operation";
+import { useUiText } from "@/utils/use-ui-text";
 
 type AssetType = "KTB" | "USDT";
 
@@ -20,6 +21,7 @@ type UserInfo = {
 type WithdrawalRecord = {
   id: number | string;
   amount?: unknown;
+  amount_fee?: unknown;
   token_type?: string;
   status?: string;
   created_at?: string;
@@ -77,21 +79,24 @@ function formatTime(value?: string) {
   });
 }
 
-function formatFeeRatio(ratio: number) {
-  if (!Number.isFinite(ratio) || ratio <= 0) return "0%";
+function formatFeeRatio(ratio: number | null) {
+  if (ratio == null || !Number.isFinite(ratio) || ratio < 0) return "--";
+  if (ratio === 0) return "0%";
   return `${Number((ratio * 100).toFixed(4))}%`;
 }
 
-function statusLabel(status?: string) {
+type UiTextTranslator = (source: string, values?: Record<string, string | number>) => string;
+
+function statusLabel(status: string | undefined, tt: UiTextTranslator) {
   const labels: Record<string, string> = {
-    PENDING: "處理中",
-    SENDING: "發送中",
-    SUBMITTED: "已提交",
-    CONFIRMED: "已完成",
-    FAILED: "失敗",
-    ABORT: "已取消",
-    AUDITING: "審核中",
-    REFUSED: "已拒絕",
+    PENDING: tt("處理中"),
+    SENDING: tt("發送中"),
+    SUBMITTED: tt("已提交"),
+    CONFIRMED: tt("已完成"),
+    FAILED: tt("失敗"),
+    ABORT: tt("已取消"),
+    AUDITING: tt("審核中"),
+    REFUSED: tt("已拒絕"),
   };
   return labels[status || ""] || status || "--";
 }
@@ -106,6 +111,7 @@ function SectionHeading({ icon, title }: { icon: string; title: string }) {
 }
 
 export default function MyPage() {
+  const tt = useUiText();
   const { open } = useAppKit();
   const { address, isConnected } = useAppKitAccount();
   const { signMessageAsync } = useSignMessage();
@@ -113,24 +119,29 @@ export default function MyPage() {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [transactions, setTransactions] = useState<WithdrawalRecord[]>([]);
   const [dataLoading, setDataLoading] = useState(false);
-  const [loadError, setLoadError] = useState("");
-  const [withdrawFeeRatio, setWithdrawFeeRatio] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [withdrawFeeRatio, setWithdrawFeeRatio] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
   const [tokenType, setTokenType] = useState<AssetType>("KTB");
   const [toAddress, setToAddress] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const loadSequence = useRef(0);
 
   const load = useCallback(async () => {
+    const sequence = ++loadSequence.current;
     if (!address) {
       setUser(null);
       setTransactions([]);
-      setLoadError("");
+      setLoadFailed(false);
+      setDataLoading(false);
       return;
     }
 
     setDataLoading(true);
-    setLoadError("");
+    setLoadFailed(false);
+    setUser(null);
+    setTransactions([]);
     try {
       const [userRes, txRes] = await Promise.all([
         fetch(`/api/user/info?address=${address}`),
@@ -140,28 +151,23 @@ export default function MyPage() {
           body: JSON.stringify({ address, take: 50 }),
         }),
       ]);
+      const [userJson, txJson] = await Promise.all([
+        userRes.ok ? userRes.json() : Promise.resolve(null),
+        txRes.ok ? txRes.json() : Promise.resolve(null),
+      ]);
+      if (sequence !== loadSequence.current) return;
 
-      if (userRes.ok) {
-        setUser((await userRes.json()) as UserInfo);
-      } else {
-        setUser(null);
-      }
-
-      if (txRes.ok) {
-        const json = await txRes.json();
-        setTransactions((json.data || []) as WithdrawalRecord[]);
-      } else {
-        setTransactions([]);
-      }
+      setUser(userRes.ok ? (userJson as UserInfo) : null);
+      setTransactions(txRes.ok ? ((txJson?.data || []) as WithdrawalRecord[]) : []);
 
       if (!userRes.ok || !txRes.ok) {
-        setLoadError("帳戶資料載入失敗，請稍後重試");
+        setLoadFailed(true);
       }
     } catch (error) {
       console.error("Failed to load account data:", error);
-      setLoadError("帳戶資料載入失敗，請稍後重試");
+      if (sequence === loadSequence.current) setLoadFailed(true);
     } finally {
-      setDataLoading(false);
+      if (sequence === loadSequence.current) setDataLoading(false);
     }
   }, [address]);
 
@@ -180,12 +186,13 @@ export default function MyPage() {
       try {
         const response = await fetch("/api/info/env");
         const json = await response.json().catch(() => null);
-        const ratio = Number(json?.withdrawTokenFeeRatio || 0);
-        if (!cancelled && response.ok) {
-          setWithdrawFeeRatio(Number.isFinite(ratio) && ratio > 0 ? ratio : 0);
+        const ratio = Number(json?.withdrawTokenFeeRatio);
+        if (!cancelled) {
+          setWithdrawFeeRatio(response.ok && Number.isFinite(ratio) && ratio >= 0 ? ratio : null);
         }
       } catch (error) {
         console.error("Failed to load withdraw fee ratio:", error);
+        if (!cancelled) setWithdrawFeeRatio(null);
       }
     }
 
@@ -204,8 +211,8 @@ export default function MyPage() {
   const amountValid = amount.trim() !== "" && Number.isFinite(numericAmount) && numericAmount > 0;
   const amountExceeded = amountValid && numericAmount > available;
   const addressValid = isAddress(toAddress || "");
-  const estimatedFee = amountValid ? numericAmount * withdrawFeeRatio : 0;
-  const estimatedNet = amountValid ? Math.max(numericAmount - estimatedFee, 0) : 0;
+  const estimatedFee = amountValid && withdrawFeeRatio != null ? numericAmount * withdrawFeeRatio : null;
+  const estimatedNet = amountValid && estimatedFee != null ? Math.max(numericAmount - estimatedFee, 0) : null;
   const hasStakedPoints = toNumber(user?.token_staked_points) > 0;
   const hasLockedPoints = toNumber(user?.token_locked_points) > 0;
 
@@ -280,7 +287,7 @@ export default function MyPage() {
                 height={17}
                 className="h-[17px] w-[17px] object-contain"
               />
-              <span>帳戶餘額</span>
+              <span>{tt("帳戶餘額")}</span>
             </div>
             <div
               className={`box-border flex h-6 min-w-[50px] shrink-0 items-center justify-center rounded-[15px] px-2 text-[12px] ${
@@ -288,13 +295,13 @@ export default function MyPage() {
               }`}
               style={{ background: "rgba(99, 48, 166, 0.42)" }}
             >
-              {isConnected ? "已連接" : "未連接"}
+              {isConnected ? tt("已連接") : tt("未連接")}
             </div>
           </div>
 
           <div className="box-border rounded-lg px-[10px] py-[11px]" style={insetBoxStyle}>
             <div className="flex items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
-              <span>錢包地址</span>
+              <span>{tt("錢包地址")}</span>
               {!isConnected ? (
                 <button
                   type="button"
@@ -302,26 +309,26 @@ export default function MyPage() {
                   className="shrink-0 rounded-[15px] px-[12px] py-[5px] text-[12px] font-semibold text-white"
                   style={actionButtonStyle}
                 >
-                  連接錢包
+                  {tt("連接錢包")}
                 </button>
               ) : null}
             </div>
             <div className="mt-[8px] break-all font-mono text-[12px] leading-[1.55] text-white">
-              {isConnected && address ? address : "請連接錢包查看帳戶資料"}
+              {isConnected && address ? address : tt("請連接錢包查看帳戶資料")}
             </div>
           </div>
 
           <div className="mt-[10px] grid grid-cols-2 gap-[9px]">
             <div className="box-border min-h-[68px] rounded-lg px-3 py-[10px]" style={insetBoxStyle}>
-              <div className="text-[12px] text-[#b8bfd5]">KTB 可提餘額</div>
+              <div className="text-[12px] text-[#b8bfd5]">{tt("KTB 可提餘額")}</div>
               <div className="mt-[10px] whitespace-nowrap text-[17px] text-[#18e9ed]">
-                {fmt(user?.token_points)} <span className="text-[12px] text-[#aeb5cc]">KTB</span>
+                {user ? fmt(user.token_points) : dataLoading ? tt("載入中...") : "--"} <span className="text-[12px] text-[#aeb5cc]">KTB</span>
               </div>
             </div>
             <div className="box-border min-h-[68px] rounded-lg px-3 py-[10px]" style={insetBoxStyle}>
-              <div className="text-[12px] text-[#b8bfd5]">USDT 可提餘額</div>
+              <div className="text-[12px] text-[#b8bfd5]">{tt("USDT 可提餘額")}</div>
               <div className="mt-[10px] whitespace-nowrap text-[17px] text-[#ffe600]">
-                {fmt(user?.usdt_points)} <span className="text-[12px] text-[#aeb5cc]">USDT</span>
+                {user ? fmt(user.usdt_points) : dataLoading ? tt("載入中...") : "--"} <span className="text-[12px] text-[#aeb5cc]">USDT</span>
               </div>
             </div>
           </div>
@@ -330,24 +337,26 @@ export default function MyPage() {
             <div className="mt-[9px] grid grid-cols-2 gap-[9px]">
               {hasStakedPoints ? (
                 <div className="box-border rounded-lg px-3 py-[9px]" style={insetBoxStyle}>
-                  <div className="text-[11.5px] text-[#b8bfd5]">質押中 KTB</div>
+                  <div className="text-[11.5px] text-[#b8bfd5]">{tt("質押中 KTB")}</div>
                   <div className="mt-[6px] text-[15px] text-white">{fmt(user?.token_staked_points)}</div>
                 </div>
               ) : null}
               {hasLockedPoints ? (
                 <div className="box-border rounded-lg px-3 py-[9px]" style={insetBoxStyle}>
-                  <div className="text-[11.5px] text-[#b8bfd5]">鎖定中 KTB</div>
+                  <div className="text-[11.5px] text-[#b8bfd5]">{tt("鎖定中 KTB")}</div>
                   <div className="mt-[6px] text-[15px] text-white">{fmt(user?.token_locked_points)}</div>
                 </div>
               ) : null}
             </div>
           ) : null}
 
-          {loadError ? <div className="mt-[10px] text-center text-[12px] text-[#ff9d9d]">{loadError}</div> : null}
+          {loadFailed ? (
+            <div className="mt-[10px] text-center text-[12px] text-[#ff9d9d]">{tt("帳戶資料載入失敗，請稍後重試")}</div>
+          ) : null}
         </section>
 
         <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
-          <SectionHeading icon="/static/staking/1.webp" title="資產提現" />
+          <SectionHeading icon="/static/staking/1.webp" title={tt("資產提現")} />
 
           <div className="mb-[10px] grid grid-cols-2 gap-[9px]">
             {(["KTB", "USDT"] as AssetType[]).map((asset) => {
@@ -370,14 +379,14 @@ export default function MyPage() {
 
           <div className="box-border rounded-lg px-[10px] pb-[10px] pt-[11px]" style={insetBoxStyle}>
             <div className="mb-[9px] flex items-center justify-between gap-2 text-[13px] text-[#b8bfd5]">
-              <span>提現數量</span>
+              <span>{tt("提現數量")}</span>
               <span className="text-[#bd5cff]">
-                可提餘額：{fmt(available)} {tokenType}
+                {tt("可提餘額：{amount} {tokenType}", { amount: user ? fmt(available) : "--", tokenType })}
               </span>
             </div>
             <div className="flex h-9 items-center rounded-md border-[0.5px] border-[rgba(150,134,255,0.8)] pl-[9px] pr-[3px]">
               <input
-                aria-label="提現數量"
+                aria-label={tt("提現數量")}
                 type="number"
                 inputMode="decimal"
                 min="0"
@@ -389,42 +398,43 @@ export default function MyPage() {
               <button
                 type="button"
                 onClick={() => setAmount(available > 0 ? String(available) : "0")}
-                className="rounded-[5px] bg-[#b64dff] px-[13px] py-[7px] text-[13px] text-white"
+                disabled={!user || available <= 0}
+                className="rounded-[5px] bg-[#b64dff] px-[13px] py-[7px] text-[13px] text-white disabled:opacity-45"
               >
                 MAX
               </button>
             </div>
-            {amountExceeded ? <div className="mt-[7px] text-[11.5px] text-[#ff9d9d]">提現數量超出可提餘額</div> : null}
+            {amountExceeded ? <div className="mt-[7px] text-[11.5px] text-[#ff9d9d]">{tt("提現數量超出可提餘額")}</div> : null}
           </div>
 
           <div className="mt-[10px] box-border rounded-lg px-[10px] pb-[10px] pt-[11px]" style={insetBoxStyle}>
-            <div className="mb-[8px] text-[13px] text-[#b8bfd5]">收款地址</div>
+            <div className="mb-[8px] text-[13px] text-[#b8bfd5]">{tt("收款地址")}</div>
             <input
-              aria-label="收款地址"
+              aria-label={tt("收款地址")}
               value={toAddress}
               onChange={(event) => setToAddress(event.target.value)}
               spellCheck={false}
-              placeholder="請輸入收款錢包地址"
+              placeholder={tt("請輸入收款錢包地址")}
               className="h-9 w-full rounded-md border-[0.5px] border-[rgba(150,134,255,0.8)] bg-transparent px-[9px] font-mono text-[12px] text-white placeholder-[#7880aa] outline-none"
             />
-            {toAddress && !addressValid ? <div className="mt-[7px] text-[11.5px] text-[#ff9d9d]">收款地址格式不正確</div> : null}
+            {toAddress && !addressValid ? <div className="mt-[7px] text-[11.5px] text-[#ff9d9d]">{tt("收款地址格式不正確")}</div> : null}
           </div>
 
           <div className="mt-[10px] box-border rounded-lg px-[10px] py-2" style={insetBoxStyle}>
             <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
-              <span>手續費比例</span>
+              <span>{tt("手續費比例")}</span>
               <span className="text-right text-white">{formatFeeRatio(withdrawFeeRatio)}</span>
             </div>
             <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
-              <span>預計手續費</span>
+              <span>{tt("預計手續費")}</span>
               <span className="text-right text-white">
-                {fmt(estimatedFee, 6)} {tokenType}
+                {estimatedFee == null ? "--" : `${fmt(estimatedFee, 6)} ${tokenType}`}
               </span>
             </div>
             <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
-              <span>預計到賬</span>
+              <span>{tt("預計到賬")}</span>
               <span className="text-right text-[#18e9ed]">
-                {fmt(estimatedNet, 6)} {tokenType}
+                {estimatedNet == null ? "--" : `${fmt(estimatedNet, 6)} ${tokenType}`}
               </span>
             </div>
           </div>
@@ -436,17 +446,17 @@ export default function MyPage() {
             className="mt-[18px] flex h-[45px] w-full items-center justify-center rounded-[30px] text-[16px] font-semibold text-white disabled:opacity-45"
             style={{ background: "linear-gradient(90deg, #5756d5, #b02cff)" }}
           >
-            {loading ? "提交中..." : isConnected ? "確認提現" : "請先連接錢包"}
+            {loading ? tt("提交中...") : isConnected ? tt("確認提現") : tt("請先連接錢包")}
           </button>
           {message ? (
             <div className="mt-[10px] rounded-[8px] px-[10px] py-[9px] text-center text-[12px] leading-[1.5] text-[#ffe8a3]" style={insetBoxStyle}>
-              {message}
+              {tt(message)}
             </div>
           ) : null}
         </section>
 
         <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
-          <SectionHeading icon="/static/staking/2.webp" title="提現記錄" />
+          <SectionHeading icon="/static/staking/2.webp" title={tt("提現記錄")} />
 
           {transactions.length ? (
             <div className="space-y-[9px]">
@@ -465,20 +475,26 @@ export default function MyPage() {
                             : "text-[#ffe600]"
                       }`}
                     >
-                      {statusLabel(row.status)}
+                      {statusLabel(row.status, tt)}
                     </div>
                   </div>
                   <div className="mt-[8px] flex items-center justify-between gap-[10px] text-[11.5px] text-[#aeb5cc]">
                     <span>{formatTime(row.created_at)}</span>
                     <span className="font-mono">{formatHash(row.tx_hash)}</span>
                   </div>
+                  {toNumber(row.amount_fee) > 0 ? (
+                    <div className="mt-[7px] flex items-center justify-between gap-[10px] text-[11.5px] text-[#aeb5cc]">
+                      <span>{tt("手續費")}</span>
+                      <span>{fmt(row.amount_fee, 6)} {row.token_type || "KTB"}</span>
+                    </div>
+                  ) : null}
                   {row.error ? <div className="mt-[7px] break-all text-[11.5px] leading-[1.45] text-[#ff9d9d]">{row.error}</div> : null}
                 </div>
               ))}
             </div>
           ) : (
             <div className="py-[15px] text-center text-[12px] text-[#aeb5cc]">
-              {dataLoading ? "載入中..." : "暫無提現記錄"}
+              {dataLoading ? tt("載入中...") : tt("暫無提現記錄")}
             </div>
           )}
         </section>

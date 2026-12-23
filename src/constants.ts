@@ -7,6 +7,9 @@ export const POLYGON_USDT_DECIMALS = 6;
 export const KTB_DECIMALS = 18;
 export const QUICKSWAP_V2_ROUTER = '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff' as const;
 export const QUICKSWAP_V2_FACTORY = '0x5757371414417b8C6CAad45bAeF941aBc7d3Ab32' as const;
+// Vault holding real USDT that pays out 1:1 when FakeUSDT leaves the KTB/USDT pair
+// (i.e. when a user sells KTB). If its real-USDT balance is insufficient the swap reverts.
+export const KTB_VAULT_ADDRESS = '0x9Be697197D770c26BA3fE8c50C4F1d31B5c36D2E' as const;
 
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
 
@@ -17,12 +20,22 @@ export const CHAIN_CONFIRMATIONS = 128;
 export const NODE_PAYMENT_DEFAULT_CONFIRMATIONS = 2;
 
 export const USER_INIT = 'USER_INIT' as const;
-export const UPDATE_REFERRAL = 'UPDATE_REFERRAL' as const;
 export const NODE_SUBSCRIBE = 'NODE_SUBSCRIBE' as const;
 export const WITHDRAW_OPERATION = 'WITHDRAW' as const;
 export const STAKE_SUBMIT = 'STAKE_SUBMIT' as const;
 export const STAKE_REDEEM = 'STAKE_REDEEM' as const;
 export const TURBO_CLAIM = 'TURBO_CLAIM' as const;
+export const SWAP_BUY = 'SWAP_BUY' as const;
+
+export const OTC_SWAP_MIN_USDT = 1;
+export const OTC_SWAP_MAX_USDT = 100_000;
+export const OTC_SWAP_TRANSACTION_PREFIX = 'OTC_SWAP_DELIVERY:' as const;
+export const SWAP_ORDER_PENDING = 'PENDING' as const;
+export const SWAP_ORDER_COMPLETED = 'COMPLETED' as const;
+export const SWAP_ORDER_FAILED = 'FAILED' as const;
+
+// Virtual card application entry (CoinPay). TODO: replace with the final referral URL.
+export const COINPAY_APPLY_URL = 'https://www.coinepay.net/login' as const;
 
 // Centralized staking timing: interest accrues per full 6h period, 1460 periods per year.
 export const STAKE_PERIOD_MS = 6 * 60 * 60 * 1000;
@@ -92,8 +105,11 @@ export const TEAM_LINE_HOLDING_THRESHOLDS: Record<number, number> = {
 };
 
 export const NODE_PERIOD_DAYS = [180, 360] as const;
+// Node sale start time — fixed launch parameter; all phase-ladder day counting derives from this.
+export const NODE_SALE_START_AT = '2026-11-16T16:00:00+08:00' as const;
+
 export const DEFAULT_NODE_PHASES = [
   { phase: 1, startDay: 0, endDay: 30, discount180: 0.8, discount360: 0.5 },
-  { phase: 2, startDay: 30, endDay: 45, discount180: 0.8, discount360: 0.5 },
-  { phase: 3, startDay: 45, endDay: 60, discount180: 0.85, discount360: 0.6 },
+  { phase: 2, startDay: 30, endDay: 60, discount180: 0.85, discount360: 0.6 },
+  { phase: 3, startDay: 60, endDay: 90, discount180: 0.9, discount360: 0.7 },
 ] as const;

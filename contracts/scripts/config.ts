@@ -49,8 +49,8 @@ function envNumber(key: string, defaultValue: number): number {
 export function ktbConfig(deployer: string): KtbConfig {
   const owner = normalizeAddress(process.env.KTB_OWNER ?? deployer, 'KTB_OWNER');
   return {
-    name: process.env.KTB_NAME ?? 'KTB',
-    symbol: process.env.KTB_SYMBOL ?? 'KTB',
+    name: process.env.KTB_NAME ?? 'ktb-test',
+    symbol: process.env.KTB_SYMBOL ?? 'ktb-test',
     initialSupply: BigInt(process.env.KTB_INITIAL_SUPPLY ?? '210000000'),
     initialHolder: normalizeAddress(process.env.KTB_INITIAL_HOLDER ?? deployer, 'KTB_INITIAL_HOLDER'),
     taxWallet: normalizeAddress(required('KTB_TAX_WALLET'), 'KTB_TAX_WALLET'),

@@ -16,7 +16,7 @@ export const noticeTypeLabels: Record<NoticeType, string> = {
 };
 
 const genesisNoticeContent =
-  "<p>各位社區夥伴：</p><p>創世節點計劃正式上線，全球限量 300 個創世節點名額，名額判定規則：前 300 個累計達標 5 萬 U 的地址，達標地址即可成為創世節點，享有交易賣稅手續費 3% 分紅權益，分紅相關詳情可在節點主頁面查閱。</p>";
+  "各位社區夥伴：創世節點計劃正式上線，全球限量 300 個創世節點名額，名額判定規則：前 300 個累計達標 5 萬 U 的地址，達標地址即可成為創世節點，享有交易賣稅手續費 3% 分紅權益，分紅相關詳情可在節點主頁面查閱。";
 
 export const notices: NoticeItem[] = [
   {

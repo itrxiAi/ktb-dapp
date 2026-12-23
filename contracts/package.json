@@ -15,7 +15,11 @@
     "verify:amoy": "hardhat run --network amoy scripts/verify.ts",
     "verify:polygon": "hardhat run --network polygon scripts/verify.ts",
     "upgrade:amoy": "hardhat run --network amoy scripts/upgrade.ts",
-    "upgrade:polygon": "hardhat run --network polygon scripts/upgrade.ts"
+    "upgrade:polygon": "hardhat run --network polygon scripts/upgrade.ts",
+    "deploy-all:amoy": "http_proxy=http://127.0.0.1:7890 HTTPS_PROXY=http://127.0.0.1:7890 NODE_OPTIONS=\"--require ./scripts/proxy-agent.cjs\" hardhat run --network amoy scripts/deploy-all.ts",
+    "deploy-all:polygon": "http_proxy=http://127.0.0.1:7890 HTTPS_PROXY=http://127.0.0.1:7890 NODE_OPTIONS=\"--require ./scripts/proxy-agent.cjs\" hardhat run --network polygon scripts/deploy-all.ts",
+    "deploy-vending:polygon": "http_proxy=http://127.0.0.1:7890 HTTPS_PROXY=http://127.0.0.1:7890 NODE_OPTIONS=\"--require ./scripts/proxy-agent.cjs\" hardhat run --network polygon scripts/deploy-vending.ts",
+    "retry-verify": "http_proxy=http://127.0.0.1:7890 NODE_OPTIONS=\"--require ./scripts/proxy-agent.cjs\" hardhat run --network polygon scripts/retry-verify.ts"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-chai-matchers": "^2.0.8",

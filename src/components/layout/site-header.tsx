@@ -5,12 +5,14 @@ import { Suspense, useEffect, useState } from 'react'
 import ConnectWallet from '@/components/connect-wallet'
 import LanguageSwitcher from './language-switcher'
 import MenuDrawer from './menu-drawer'
+import { useUiText } from '@/utils/use-ui-text'
 
 /**
  * KTB reference-site shell header: brand, visual language selector,
  * wallet connection, and the right drawer trigger.
  */
 export default function SiteHeader() {
+  const tt = useUiText()
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export default function SiteHeader() {
 
           <button
             type="button"
-            aria-label="開啟選單"
+            aria-label={tt('開啟選單')}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
             className="flex h-[29px] w-[26px] items-center justify-center"

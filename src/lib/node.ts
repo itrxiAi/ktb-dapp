@@ -1,7 +1,8 @@
 import Decimal from 'decimal.js';
 import prisma from '@/lib/prisma';
-import { getCollectionWalletAddress, getNodePhaseConfigs, getNodeSaleStartAt, getUsdtTokenAddress } from '@/lib/config';
-import { GENESIS_NODE_CAPACITY, GENESIS_NODE_THRESHOLD_USDT, NODE_PERIOD_DAYS, POLYGON_USDT_DECIMALS } from '@/constants';
+import { getCollectionWalletAddress, getNodeDailyRate, getNodeDailyRateEnabled, getNodePhaseConfigs, getUsdtTokenAddress } from '@/lib/config';
+import { USDT_DECIMALS } from '@/lib/active-chain';
+import { GENESIS_NODE_CAPACITY, GENESIS_NODE_THRESHOLD_USDT, NODE_PERIOD_DAYS, NODE_SALE_START_AT } from '@/constants';
 import { isConfiguredAddress, verifyErc20Transfer } from '@/lib/chain';
 import { getUserByAddress } from '@/lib/user';
 
@@ -11,8 +12,7 @@ if (typeof window !== 'undefined') {
 
 export async function getCurrentNodePhase(at = new Date()) {
   const phases = await getNodePhaseConfigs();
-  const saleStart = await getNodeSaleStartAt();
-  if (!saleStart) throw new Error('NODE_SALE_NOT_STARTED');
+  const saleStart = new Date(NODE_SALE_START_AT);
   const day = Math.floor((at.getTime() - saleStart.getTime()) / 86_400_000);
   const phase = phases.find((item) => day >= item.startDay && day < item.endDay);
   if (!phase) throw new Error('NODE_SALE_ENDED');
@@ -46,13 +46,15 @@ export async function createNodeSubscription(params: {
     expectedFrom: address,
     expectedTo: collectionWallet,
     expectedAmount: amount,
-    decimals: POLYGON_USDT_DECIMALS,
+    decimals: USDT_DECIMALS,
   });
 
   const phase = await getCurrentNodePhase();
   const discount = new Decimal(params.periodDays === 180 ? phase.discount180 : phase.discount360);
   const totalValue = amount.div(discount);
-  const dailyRelease = totalValue.div(params.periodDays);
+  const dailyRelease = (await getNodeDailyRateEnabled())
+    ? amount.times(await getNodeDailyRate(params.periodDays))
+    : totalValue.div(params.periodDays);
 
   return await prisma.$transaction(async (tx) => {
     const subscription = await tx.node_subscription.create({
@@ -95,7 +97,7 @@ export async function getNodeOverview(address?: string) {
     getCollectionWalletAddress(),
     getUsdtTokenAddress(),
     getNodePhaseConfigs(),
-    getNodeSaleStartAt(),
+    Promise.resolve(new Date(NODE_SALE_START_AT)),
     prisma.genesis_node.count({ where: { qualified: true } }),
     normalized
       ? prisma.node_subscription.findMany({ where: { user_address: normalized }, orderBy: { created_at: 'desc' } })

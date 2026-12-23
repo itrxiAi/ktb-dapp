@@ -2,19 +2,14 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { useSignMessage, useWriteContract } from "wagmi";
-import { readContract, waitForTransactionReceipt } from "@wagmi/core";
-import { isAddress, parseUnits } from "viem";
-import { polygon } from "wagmi/chains";
-import { config } from "@/config/wagmi";
-import { erc20Abi, quickSwapRouterAbi } from "@/lib/abis";
-import { NODE_PAYMENT_DEFAULT_CONFIRMATIONS, POLYGON_USDT_DECIMALS, TURBO_CLAIM, ZERO_ADDRESS } from "@/constants";
+import { useSignMessage } from "wagmi";
+import { TURBO_CLAIM } from "@/constants";
 import { generateOperationHash } from "@/utils/operation";
+import { useUiText } from "@/utils/use-ui-text";
 import { useWalletGuard } from "@/utils/use-stake";
 import {
-  fetchEnvInfo,
-  fetchTokenPrice,
   fetchTurboClaims,
+  fetchTurboQuota,
   fetchUserStake,
   floorToDecimals,
   formatTime,
@@ -22,8 +17,8 @@ import {
   postWithRetry,
   readableError,
   toNum,
-  type EnvInfo,
   type TurboClaimRecord,
+  type TurboQuota,
   type UserStakeData,
 } from "@/utils/stake-client";
 
@@ -50,13 +45,6 @@ const actionButtonStyle: CSSProperties = {
   background: "linear-gradient(90deg, #6253d9, #a326ff)",
 };
 
-const rules = [
-  "渦輪收益需通過 QuickSwap 買入等量 KTB 才能領取",
-  "QuickSwap 買入後提交交易即可領取可領收益",
-  "實際領取數量以交易實際買入量與可領收益較小者為準",
-  "領取的收益計入賬戶 KTB 餘額，可提現或再次質押",
-];
-
 function HeadingIcon({ src, alt }: { src: string; alt: string }) {
   return (
     <span className="relative block h-[17px] w-[17px] shrink-0">
@@ -78,6 +66,8 @@ function SectionHeading({
   onHelp?: () => void;
   className?: string;
 }) {
+  const tt = useUiText();
+
   return (
     <div className={`mb-[11px] flex items-center justify-between gap-2 ${className}`}>
       <div className="flex min-w-0 items-center justify-start gap-[6px] text-[16px] font-semibold text-white">
@@ -86,7 +76,7 @@ function SectionHeading({
         {onHelp ? (
           <button
             type="button"
-            aria-label="渦輪規則說明"
+            aria-label={tt("渦輪規則說明")}
             onClick={onHelp}
             className="flex h-[13px] w-[13px] shrink-0 items-center justify-center rounded-full border border-[#c8c4e7] text-[10px] font-normal leading-none text-[#c8c4e7]"
           >
@@ -100,7 +90,16 @@ function SectionHeading({
 }
 
 function RulesModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const tt = useUiText();
+
   if (!open) return null;
+
+  const rules = [
+    tt("渦輪收益需通過 OTC 買入 KTB 才能領取"),
+    tt("OTC 買入後即可領取可領收益"),
+    tt("實際領取數量以 OTC 未使用買入額度與可領收益較小者為準"),
+    tt("領取的收益計入賬戶 KTB 餘額，可提現或再次質押"),
+  ];
 
   return (
     <div
@@ -115,13 +114,13 @@ function RulesModal({ open, onClose }: { open: boolean; onClose: () => void }) {
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="渦輪規則說明"
+        aria-label={tt("渦輪規則說明")}
       >
         <div className="relative flex min-h-[33px] items-center justify-center">
-          <h2 className="text-center text-[14px] font-semibold leading-[1.4] text-white">渦輪規則說明</h2>
+          <h2 className="text-center text-[14px] font-semibold leading-[1.4] text-white">{tt("渦輪規則說明")}</h2>
           <button
             type="button"
-            aria-label="關閉"
+            aria-label={tt("關閉")}
             onClick={onClose}
             className="absolute right-0 top-[-3px] h-7 w-7 rounded-full bg-[#787b9f]"
           >
@@ -145,35 +144,28 @@ function RulesModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
-function isConfiguredAddress(value: string | null | undefined): value is string {
-  return Boolean(value && isAddress(value) && value!.toLowerCase() !== ZERO_ADDRESS);
-}
-
 export default function TurbinePage() {
+  const tt = useUiText();
   const [amount, setAmount] = useState("");
   const [rulesOpen, setRulesOpen] = useState(false);
   const [userStake, setUserStake] = useState<UserStakeData | null>(null);
-  const [env, setEnv] = useState<EnvInfo | null>(null);
-  const [tokenPrice, setTokenPrice] = useState<number | null>(null);
+  const [turboQuota, setTurboQuota] = useState<TurboQuota | null>(null);
   const [claims, setClaims] = useState<TurboClaimRecord[]>([]);
   const [pending, setPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   const { ensureReady, address } = useWalletGuard();
-  const { mutateAsync: writeContractAsync } = useWriteContract();
   const { signMessageAsync } = useSignMessage();
 
   const refetch = useCallback(async () => {
-    const [envResult, priceResult, userResult, claimsResult] = await Promise.all([
-      fetchEnvInfo(),
-      fetchTokenPrice(),
+    const [userResult, quotaResult, claimsResult] = await Promise.all([
       address ? fetchUserStake(address) : Promise.resolve(null),
+      address ? fetchTurboQuota(address) : Promise.resolve(null),
       address ? fetchTurboClaims(address) : Promise.resolve([]),
     ]);
-    setEnv(envResult);
-    setTokenPrice(priceResult);
     setUserStake(userResult);
+    setTurboQuota(quotaResult);
     setClaims(claimsResult);
   }, [address]);
 
@@ -183,14 +175,11 @@ export default function TurbinePage() {
 
   const totalUnclaimed = toNum(userStake?.summary?.totalUnclaimed);
   const totalClaimed = toNum(userStake?.summary?.totalClaimed);
-
-  const parsedAmount = Number(amount);
-  const amountValid = amount.trim() !== "" && Number.isFinite(parsedAmount) && parsedAmount > 0;
-  // 估算所需 USDT（含 2% 緩衝，實際以鏈上成交為準）
-  const estimatedUsdt = amountValid && tokenPrice ? parsedAmount * tokenPrice * 1.02 : null;
+  const availableQuota = toNum(turboQuota?.availableQuota);
+  const claimableAmount = Math.min(totalUnclaimed, availableQuota);
 
   const handleMax = () => {
-    if (totalUnclaimed > 0) setAmount(String(floorToDecimals(totalUnclaimed, 6)));
+    if (claimableAmount > 0) setAmount(String(floorToDecimals(claimableAmount, 6)));
   };
 
   const handleClaim = async () => {
@@ -206,109 +195,30 @@ export default function TurbinePage() {
       setErrorMessage("當前無可領取收益");
       return;
     }
-    if (Number(trimmed) > totalUnclaimed + 1e-8) {
-      setErrorMessage("領取數量超出當前可領取收益");
+    if (!(availableQuota > 0)) {
+      setErrorMessage("當前無 OTC 可用額度");
       return;
     }
-    if (!tokenPrice) {
-      setErrorMessage("代幣價格未就緒，請稍後重試");
+    if (Number(trimmed) > claimableAmount + 1e-8) {
+      setErrorMessage("領取數量超出當前可領取額度");
       return;
     }
 
     setPending(true);
     try {
       const userAddress = await ensureReady();
-
-      const router = env?.quickSwapRouterAddress || env?.quickSwapRouter;
-      const usdt = env?.usdtAddress;
-      const ktb = env?.ktbAddress || env?.tokenAddress;
-      if (!isConfiguredAddress(router) || !isConfiguredAddress(usdt) || !isConfiguredAddress(ktb)) {
-        throw new Error("渦輪配置未就緒，請稍後重試");
-      }
-
-      const amountIn = parseUnits((Number(trimmed) * tokenPrice * 1.02).toFixed(POLYGON_USDT_DECIMALS), POLYGON_USDT_DECIMALS);
-      if (amountIn <= BigInt(0)) throw new Error("領取數量過小，請增大數量後重試");
-
-      const usdtBalance = (await readContract(config, {
-        address: usdt as `0x${string}`,
-        abi: erc20Abi,
-        functionName: "balanceOf",
-        args: [userAddress as `0x${string}`],
-        chainId: polygon.id,
-      })) as bigint;
-      if (usdtBalance < amountIn) throw new Error("USDT 餘額不足，無法完成 QuickSwap 買入");
-
-      // 1) USDT 授權不足則先 approve
-      const allowance = (await readContract(config, {
-        address: usdt as `0x${string}`,
-        abi: erc20Abi,
-        functionName: "allowance",
-        args: [userAddress as `0x${string}`, router as `0x${string}`],
-        chainId: polygon.id,
-      })) as bigint;
-
-      if (allowance < amountIn) {
-        const approveHash = await writeContractAsync({
-          address: usdt as `0x${string}`,
-          abi: erc20Abi,
-          functionName: "approve",
-          args: [router as `0x${string}`, amountIn],
-        });
-        const approveReceipt = await waitForTransactionReceipt(config, {
-          hash: approveHash,
-          confirmations: NODE_PAYMENT_DEFAULT_CONFIRMATIONS,
-        });
-        if (approveReceipt.status !== "success") throw new Error("USDT 授權失敗，請重試");
-      }
-
-      // 2) 預估輸出並設置 98% 最小輸出
-      let amountOutMin = BigInt(0);
-      try {
-        const amounts = (await readContract(config, {
-          address: router as `0x${string}`,
-          abi: quickSwapRouterAbi,
-          functionName: "getAmountsOut",
-          args: [amountIn, [usdt as `0x${string}`, ktb as `0x${string}`]],
-          chainId: polygon.id,
-        })) as bigint[];
-        const expectedOut = amounts?.[amounts.length - 1] ?? BigInt(0);
-        amountOutMin = (expectedOut * BigInt(98)) / BigInt(100);
-      } catch {
-        throw new Error("QuickSwap 報價失敗，請稍後重試");
-      }
-      if (amountOutMin <= BigInt(0)) throw new Error("QuickSwap 報價異常，請稍後重試");
-
-      // 3) QuickSwap 買入 KTB
-      const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
-      const swapHash = await writeContractAsync({
-        address: router as `0x${string}`,
-        abi: quickSwapRouterAbi,
-        functionName: "swapExactTokensForTokensSupportingFeeOnTransferTokens",
-        args: [amountIn, amountOutMin, [usdt as `0x${string}`, ktb as `0x${string}`], userAddress as `0x${string}`, deadline],
-      });
-
-      const swapReceipt = await waitForTransactionReceipt(config, {
-        hash: swapHash,
-        confirmations: NODE_PAYMENT_DEFAULT_CONFIRMATIONS,
-      });
-      if (swapReceipt.status !== "success") throw new Error("鏈上買入失敗，請重試");
-
-      // 4) 簽名並提交領取
       const timestamp = Date.now();
-      const normalizedTxHash = swapHash.toLowerCase();
       const message = await generateOperationHash({
         operationType: TURBO_CLAIM,
         amount: Number(trimmed),
         tokenType: "KTB",
         walletAddress: userAddress,
-        description: normalizedTxHash,
         timestamp,
       });
       const signature = await signMessageAsync({ message });
 
       const result = await postWithRetry("/api/turbo/claim", {
         address: userAddress,
-        txHash: normalizedTxHash,
         maxAmount: Number(trimmed),
         timestamp,
         signature,
@@ -316,11 +226,22 @@ export default function TurbinePage() {
       if (!result.ok) throw new Error(result.error || "領取提交失敗，請重試");
 
       const actual = toNum((result.data as { actualClaim?: unknown } | undefined)?.actualClaim);
-      setSuccessMessage(actual > 0 ? `領取成功！實際領取 ${formatToken(actual, 4)} KTB` : "領取成功！");
+      setSuccessMessage(
+        actual > 0
+          ? tt("領取成功！實際領取 {amount} KTB", { amount: formatToken(actual, 4) })
+          : tt("領取成功！"),
+      );
       setAmount("");
       void refetch();
     } catch (error) {
-      setErrorMessage(readableError(error));
+      const rawError = error instanceof Error ? error.message : String(error);
+      if (/reject|denied|cancel|user disapproved/i.test(rawError)) {
+        setErrorMessage("您已取消操作");
+      } else if (/insufficient funds/i.test(rawError)) {
+        setErrorMessage("錢包餘額不足以支付交易與手續費");
+      } else {
+        setErrorMessage(readableError(error));
+      }
     } finally {
       setPending(false);
     }
@@ -330,21 +251,21 @@ export default function TurbinePage() {
     <div className="min-h-screen pb-[15px] text-white" style={pageStyle}>
       <div className="mx-auto w-full max-w-[430px] px-[15px]">
         <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
-          <SectionHeading icon="/static/turbine/1.webp" title="渦輪收益概覽" onHelp={() => setRulesOpen(true)}>
+          <SectionHeading icon="/static/turbine/1.webp" title={tt("渦輪收益概覽")} onHelp={() => setRulesOpen(true)}>
             <div className="box-border flex h-6 min-w-[50px] shrink-0 items-center justify-center gap-1 rounded-[15px] px-2 text-[12px] text-[#bd6bff]" style={{ background: "rgba(99, 48, 166, 0.42)" }}>
-              實時
+              {tt("實時")}
             </div>
           </SectionHeading>
 
           <div className="grid grid-cols-2 gap-[9px]">
             <div className="box-border min-h-[68px] rounded-lg px-3 py-[10px]" style={insetBoxStyle}>
-              <div className="text-[12px] text-[#b8bfd5]">可領取渦輪收益</div>
+              <div className="text-[12px] text-[#b8bfd5]">{tt("可領取渦輪收益")}</div>
               <div className="mt-[10px] whitespace-nowrap text-[17px] text-[#18e9ed]">
                 {formatToken(totalUnclaimed, 4)} <span className="text-[12px] text-[#aeb5cc]">KTB</span>
               </div>
             </div>
             <div className="box-border min-h-[68px] rounded-lg px-3 py-[10px]" style={insetBoxStyle}>
-              <div className="text-[12px] text-[#b8bfd5]">已領取渦輪收益</div>
+              <div className="text-[12px] text-[#b8bfd5]">{tt("已領取渦輪收益")}</div>
               <div className="mt-[10px] whitespace-nowrap text-[17px] text-[#ffe600]">
                 {formatToken(totalClaimed, 4)} <span className="text-[12px] text-[#aeb5cc]">KTB</span>
               </div>
@@ -352,24 +273,26 @@ export default function TurbinePage() {
           </div>
 
           <div className="mt-[10px] box-border rounded-lg px-3 pb-[13px] pt-[11px]" style={insetBoxStyle}>
-            <div className="text-[12px] text-[#b8bfd5]">領取方式</div>
+            <div className="text-[12px] text-[#b8bfd5]">{tt("領取方式")}</div>
             <div className="mt-[9px] text-[11.5px] leading-[1.6] text-[#aeb5cc]">
-              QuickSwap 買入後提交交易即可領取可領收益，買入與領取一次完成。
+              {tt("OTC 買入後即可領取可領收益，無需再提交鏈上交易。")}
             </div>
           </div>
         </section>
 
         <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
-          <SectionHeading icon="/static/turbine/3.webp" title="渦輪領取" />
+          <SectionHeading icon="/static/turbine/3.webp" title={tt("渦輪領取")} />
 
           <div className="box-border rounded-lg px-[10px] pb-[10px] pt-[11px]" style={insetBoxStyle}>
             <div className="mb-[9px] flex items-center justify-between gap-2 text-[13px] text-[#b8bfd5]">
-              <span>領取數量</span>
-              <span className="text-[#bd5cff]">可提額度：{formatToken(totalUnclaimed, 4)} KTB</span>
+              <span>{tt("領取數量")}</span>
+              <span className="text-[#bd5cff]">
+                {tt("可提額度：{amount} KTB", { amount: formatToken(claimableAmount, 4) })}
+              </span>
             </div>
             <div className="flex h-9 items-center rounded-md border-[0.5px] border-[rgba(150,134,255,0.8)] pl-[9px] pr-[3px]">
               <input
-                aria-label="領取數量"
+                aria-label={tt("領取數量")}
                 type="number"
                 inputMode="decimal"
                 value={amount}
@@ -391,26 +314,24 @@ export default function TurbinePage() {
 
           <div className="mt-[10px] box-border rounded-lg px-[10px] py-2" style={insetBoxStyle}>
             <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
-              <span>領取條件</span>
-              <span className="max-w-[55%] text-right text-white">QuickSwap 買進等量 KTB</span>
+              <span>{tt("領取條件")}</span>
+              <span className="max-w-[55%] text-right text-white">{tt("後台 OTC 買入記錄")}</span>
             </div>
             <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
-              <span>預估所需 USDT（含 2% 緩衝）</span>
-              <span className="max-w-[55%] text-right text-white">
-                {estimatedUsdt != null ? `${estimatedUsdt.toFixed(4)} USDT` : "--"}
-              </span>
+              <span>{tt("OTC 可用額度")}</span>
+              <span className="max-w-[55%] text-right text-white">{formatToken(availableQuota, 4)} KTB</span>
             </div>
             <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
-              <span>實際領取數量</span>
-              <span className="max-w-[55%] text-right text-white">以交易實際買入量為準</span>
+              <span>{tt("實際領取數量")}</span>
+              <span className="max-w-[55%] text-right text-white">{tt("以 OTC 可用額度與可領收益較小者為準")}</span>
             </div>
           </div>
 
           {errorMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{errorMessage}</div>
+            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{tt(errorMessage)}</div>
           ) : null}
           {successMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{successMessage}</div>
+            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{tt(successMessage)}</div>
           ) : null}
 
           <div className="mt-[11px] flex items-center gap-3">
@@ -421,17 +342,17 @@ export default function TurbinePage() {
               className={`box-border flex min-h-8 flex-1 items-center justify-center rounded-[20px] px-[6px] py-[5px] text-center text-[14px] font-semibold text-white ${pending ? "opacity-[0.45]" : ""}`}
               style={actionButtonStyle}
             >
-              {pending ? "處理中…" : "買進並領取"}
+              {pending ? tt("處理中…") : tt("確認領取")}
             </button>
           </div>
         </section>
 
         <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
-          <SectionHeading icon="/static/turbine/4.webp" title="渦輪記錄" className="mb-[10px]">
-            <div className="text-[12px] text-white">最近 {claims.length} 條</div>
+          <SectionHeading icon="/static/turbine/4.webp" title={tt("渦輪記錄")} className="mb-[10px]">
+            <div className="text-[12px] text-white">{tt("最近 {count} 條", { count: Math.min(claims.length, 5) })}</div>
           </SectionHeading>
           {claims.length === 0 ? (
-            <div className="py-[15px] text-center text-[12px] text-[#aeb5cc]">暫無記錄</div>
+            <div className="py-[15px] text-center text-[12px] text-[#aeb5cc]">{tt("暫無記錄")}</div>
           ) : (
             <div className="flex flex-col gap-[8px]">
               {claims.slice(0, 5).map((claim) => (

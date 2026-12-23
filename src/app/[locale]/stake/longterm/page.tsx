@@ -11,6 +11,7 @@ import {
   type StakeRateBps,
 } from '@/utils/stake-client'
 import { StakeOrderList } from '@/components/pages/stake/stake-order-list'
+import { useUiText } from '@/utils/use-ui-text'
 
 /**
  * 長期質押 — 静态复刻视觉 + 中心化后端逻辑
@@ -23,11 +24,6 @@ type Period = 180 | 360
 const STAKE_TYPE_BY_PERIOD: Record<Period, 'FIXED_180' | 'FIXED_360'> = {
   180: 'FIXED_180',
   360: 'FIXED_360',
-}
-
-const PERIOD_NOTE: Record<Period, string> = {
-  180: '180 天週期，每 6 小時爆塊一次，收益直接計入訂單額度。另有浮動收益，本金按 180 天總基數每 6 小時釋放。',
-  360: '360 天週期，每 6 小時爆塊一次，收益直接計入訂單額度。另有浮動收益，本金按 360 天總基數每 6 小時釋放。',
 }
 
 const panelStyle: React.CSSProperties = {
@@ -85,6 +81,7 @@ function PanelHeading({
 
 export default function LongtermStakePage() {
   const router = useRouter()
+  const tt = useUiText()
   const [period, setPeriod] = useState<Period>(180)
   const [orderTab, setOrderTab] = useState<Period>(180)
   const [amount, setAmount] = useState('')
@@ -110,6 +107,10 @@ export default function LongtermStakePage() {
   const amountValid = amount.trim() !== '' && Number.isFinite(parsedAmount) && parsedAmount > 0
   const rate = info?.rates?.[STAKE_TYPE_BY_PERIOD[period]]
   const est = amountValid ? estimateReturns(parsedAmount, period, rate) : null
+  const periodNote =
+    period === 180
+      ? tt('180 天週期，每 6 小時爆塊一次，收益直接計入訂單額度。另有浮動收益，本金按 180 天總基數每 6 小時釋放。')
+      : tt('360 天週期，每 6 小時爆塊一次，收益直接計入訂單額度。另有浮動收益，本金按 360 天總基數每 6 小時釋放。')
 
   const tabOrders = useMemo(
     () => (userStake?.orders ?? []).filter((order) => order.stake_type === STAKE_TYPE_BY_PERIOD[orderTab]),
@@ -146,19 +147,19 @@ export default function LongtermStakePage() {
         {/* ===== 全網統計 panel ===== */}
         <section className="px-[15px] py-[11px]" style={panelStyle}>
           <div className="flex min-h-[31px] items-center justify-between gap-3">
-            <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">全網總質押 KTB</span>
+            <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">{tt('全網總質押 KTB')}</span>
             <span className="text-right text-lg font-semibold text-[#f4f2ff]">
               {loading && !info ? '--' : formatTotal(totalStaking, 2)}
             </span>
           </div>
           <div className="flex min-h-[31px] items-center justify-between gap-3">
-            <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">全網參與質押人數</span>
+            <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">{tt('全網參與質押人數')}</span>
             <span className="text-right text-lg font-semibold text-[#f4f2ff]">
               {info ? (info.activeUsers ?? 0) : '--'}
             </span>
           </div>
           <div className="flex min-h-[31px] items-center justify-between gap-3">
-            <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">總質押 KTB 價值</span>
+            <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">{tt('總質押 KTB 價值')}</span>
             <span className="text-right text-lg font-semibold text-[#f4f2ff]">
               {totalValue != null ? `$ ${formatTotal(totalValue, 2)}` : '--'}
             </span>
@@ -170,7 +171,7 @@ export default function LongtermStakePage() {
           className="mt-[15px] flex min-h-[53px] items-center justify-between gap-[10px] px-[15px] py-[11px]"
           style={panelStyle}
         >
-          <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">當前個人質押 KTB</span>
+          <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">{tt('當前個人質押 KTB')}</span>
           <span className="text-right text-[19px] font-semibold text-[#b64dff]">
             {userStake ? formatTotal(activeStaked, 2) : '0.00'}
           </span>
@@ -178,7 +179,7 @@ export default function LongtermStakePage() {
 
         {/* ===== 長期質押 週期選擇 panel ===== */}
         <section className="mt-[15px] p-[14px]" style={panelStyle}>
-          <PanelHeading icon="/static/staking/4.webp" title="長期質押" />
+          <PanelHeading icon="/static/staking/4.webp" title={tt('長期質押')} />
           <div className="grid grid-cols-2 gap-[13px]">
             {([180, 360] as Period[]).map((p) => (
               <button
@@ -197,7 +198,7 @@ export default function LongtermStakePage() {
                     : { border: '0.5px solid #9aa1b9', color: '#c1c7d8' }
                 }
               >
-                {p} 天
+                {tt('{period} 天', { period: p })}
               </button>
             ))}
           </div>
@@ -211,7 +212,7 @@ export default function LongtermStakePage() {
             <span className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full border border-[#b8bfd5] text-[10px] italic leading-none">
               i
             </span>
-            <span>{PERIOD_NOTE[period]}</span>
+            <span>{periodNote}</span>
           </div>
         </section>
 
@@ -219,7 +220,7 @@ export default function LongtermStakePage() {
         <section className="mt-[15px] p-[14px]" style={panelStyle}>
           <PanelHeading
             icon="/static/staking/1.webp"
-            title="質押金額"
+            title={tt('質押金額')}
             extra={
               <button
                 type="button"
@@ -229,7 +230,7 @@ export default function LongtermStakePage() {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/static/staking/3.webp" alt="" className="h-[13px] w-[13px]" />
-                收益計算器
+                {tt('收益計算器')}
               </button>
             }
           />
@@ -237,8 +238,8 @@ export default function LongtermStakePage() {
           {/* 輸入框 */}
           <div className="px-[10px] pb-[10px] pt-[13px]" style={innerBoxStyle}>
             <div className="mb-[9px] flex items-center justify-between gap-2 text-[12.5px] text-[#b8bfd5]">
-              <span>質押數量</span>
-              <span className="text-right text-[#bd5cff]">餘額：{balanceText} KTB</span>
+              <span>{tt('質押數量')}</span>
+              <span className="text-right text-[#bd5cff]">{tt('餘額：{balance} KTB', { balance: balanceText })}</span>
             </div>
             <div
               className="flex h-9 items-center pl-[9px] pr-[3px]"
@@ -262,7 +263,7 @@ export default function LongtermStakePage() {
                 className="rounded-[5px] px-[13px] py-[7px] text-sm text-white"
                 style={{ background: '#b45aff' }}
               >
-                MAX
+                {tt('MAX')}
               </button>
             </div>
           </div>
@@ -271,15 +272,15 @@ export default function LongtermStakePage() {
           <div className="mt-3 px-[10px] py-[11px]" style={innerBoxStyle}>
             {[
               {
-                label: '預計週期總收益（估算）',
+                label: tt('預計週期總收益（估算）'),
                 value: est ? `${formatToken(est.cycleTotal, 6)} KTB` : '--',
               },
               {
-                label: '每 6 小時爆塊收益',
+                label: tt('每 6 小時爆塊收益'),
                 value: est ? `${formatToken(est.per6h, 6)} KTB` : '--',
               },
               {
-                label: '額外浮動收益（估算）',
+                label: tt('額外浮動收益（估算）'),
                 value: est ? (est.floating != null ? `${formatToken(est.floating, 6)} KTB` : '--') : '--',
               },
             ].map((row) => (
@@ -294,10 +295,10 @@ export default function LongtermStakePage() {
           </div>
 
           {errorMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{errorMessage}</div>
+            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{tt(errorMessage)}</div>
           ) : null}
           {successMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{successMessage}</div>
+            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{tt(successMessage)}</div>
           ) : null}
 
           <button
@@ -307,7 +308,7 @@ export default function LongtermStakePage() {
             className={`mt-[17px] flex min-h-[45px] w-full items-center justify-center px-3 py-[6px] text-center text-base font-semibold text-white ${pending ? 'opacity-60' : ''}`}
             style={gradientButtonStyle}
           >
-            {pending ? '處理中…' : '確認質押'}
+            {pending ? tt('處理中…') : tt('確認質押')}
           </button>
         </section>
 
@@ -315,16 +316,16 @@ export default function LongtermStakePage() {
         <section className="mt-[15px] p-[14px] pb-4" style={panelStyle}>
           <PanelHeading
             icon="/static/staking/2.webp"
-            title="長期質押訂單"
+            title={tt('長期質押訂單')}
             extra={
               <button
                 type="button"
                 onClick={() => router.push('/turbine')}
-                title="前往渦輪頁領取收益"
+                title={tt('前往渦輪頁領取收益')}
                 className="flex min-h-[24px] min-w-[65px] shrink-0 items-center justify-center gap-[5px] rounded-[20px] px-2 text-xs text-white"
                 style={{ background: 'linear-gradient(90deg, #6253d9, #a326ff)' }}
               >
-                一鍵領取
+                {tt('一鍵領取')}
               </button>
             }
           />
@@ -344,14 +345,14 @@ export default function LongtermStakePage() {
                     : { color: '#b8bfd5' }
                 }
               >
-                {p} 天
+                {tt('{period} 天', { period: p })}
               </button>
             ))}
           </div>
           <div className="mt-[10px]">
             <StakeOrderList
               orders={tabOrders}
-              emptyText="暫無質押訂單"
+              emptyText={tt('暫無質押訂單')}
               pending={pending}
               redeemingId={redeemingId}
               onRedeem={(order) => void redeemOrder(order)}
@@ -382,6 +383,7 @@ function CalculatorModal({
   rates: Record<string, StakeRateBps | undefined>
   tokenPrice: number | null
 }) {
+  const tt = useUiText()
   const [calcAmount, setCalcAmount] = useState('100')
   const [calcPeriod, setCalcPeriod] = useState<Period>(180)
 
@@ -406,10 +408,10 @@ function CalculatorModal({
         <div className="flex items-center justify-center gap-2 text-[19px] font-semibold">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/static/staking/3.webp" alt="" className="h-[18px] w-[18px]" style={{ filter: 'brightness(0) invert(1)' }} />
-          收益計算器
+          {tt('收益計算器')}
         </div>
 
-        <div className="mt-[21px] text-sm leading-[1.35] text-[#c1c7d8]">質押數量</div>
+        <div className="mt-[21px] text-sm leading-[1.35] text-[#c1c7d8]">{tt('質押數量')}</div>
         <div
           className="mt-[11px] flex min-h-[38px] items-center px-[14px] text-[17px]"
           style={{
@@ -430,7 +432,7 @@ function CalculatorModal({
           <span className="shrink-0 font-semibold">KTB</span>
         </div>
 
-        <div className="mt-[19px] text-sm leading-[1.35] text-[#c1c7d8]">質押週期</div>
+        <div className="mt-[19px] text-sm leading-[1.35] text-[#c1c7d8]">{tt('質押週期')}</div>
         <div className="mt-[11px] grid grid-cols-2 gap-[14px]">
           {([180, 360] as Period[]).map((p) => (
             <button
@@ -449,7 +451,7 @@ function CalculatorModal({
                   : { border: '0.5px solid #9da4b9', color: '#c1c7d8' }
               }
             >
-              {p} 天
+              {tt('{period} 天', { period: p })}
             </button>
           ))}
         </div>
@@ -457,19 +459,19 @@ function CalculatorModal({
         <div className="mt-[17px]">
           {[
             {
-              label: '預計週期總收益（估算）',
+              label: tt('預計週期總收益（估算）'),
               value: est ? `${formatToken(est.cycleTotal, 6)} KTB` : '--',
             },
             {
-              label: '每 6 小時爆塊收益',
+              label: tt('每 6 小時爆塊收益'),
               value: est ? `${formatToken(est.per6h, 6)} KTB` : '--',
             },
             {
-              label: '額外浮動收益（估算）',
+              label: tt('額外浮動收益（估算）'),
               value: est && est.floating != null ? `${formatToken(est.floating, 6)} KTB` : '--',
             },
             {
-              label: '日化參考收益率',
+              label: tt('日化參考收益率'),
               value: rate && rate.total > 0 ? `${((rate.total / 10000 / 365) * 100).toFixed(4)}%` : '--',
             },
           ].map((row) => (
@@ -483,7 +485,7 @@ function CalculatorModal({
           ))}
         </div>
 
-        <div className="mt-[14px] text-sm leading-[1.35] text-[#c1c7d8]">當前代幣價格</div>
+        <div className="mt-[14px] text-sm leading-[1.35] text-[#c1c7d8]">{tt('當前代幣價格')}</div>
         <div
           className="mt-[11px] flex min-h-[38px] items-center break-all px-[14px] text-[17px]"
           style={{
@@ -496,7 +498,7 @@ function CalculatorModal({
         </div>
 
         <div className="mt-[17px] flex min-h-[29px] items-center justify-between gap-3 text-[13px] text-[#c1c7d8]">
-          <span className="max-w-[62%] leading-[1.35]">所有資產的未來價值（估算）</span>
+          <span className="max-w-[62%] leading-[1.35]">{tt('所有資產的未來價值（估算）')}</span>
           <span className="shrink-0 text-right text-white">
             {futureValue != null ? `$ ${futureValue.toFixed(6)}` : '--'}
           </span>
@@ -506,7 +508,7 @@ function CalculatorModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="關閉"
+            aria-label={tt('關閉')}
             className="flex h-[37px] w-[37px] shrink-0 items-center justify-center rounded-full text-lg text-white"
             style={{
               background: 'linear-gradient(90deg, #6253d9, #ad29ff)',

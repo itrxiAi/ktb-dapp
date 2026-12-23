@@ -1,4 +1,7 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useState, type CSSProperties } from "react";
+import { COINPAY_APPLY_URL } from "@/constants";
 import {
   ClockIcon,
   GemIcon,
@@ -23,6 +26,9 @@ function GlobalCardApply() {
         </div>
         <button
           type="button"
+          onClick={() => {
+            if (COINPAY_APPLY_URL) window.open(COINPAY_APPLY_URL, "_blank", "noopener,noreferrer");
+          }}
           className="ml-auto flex shrink-0 items-center gap-[4.5px] rounded-[10px] bg-[linear-gradient(90deg,#f34efa_0%,#3d24f8_100%)] px-[11px] py-[6px] text-[11px] leading-none text-white"
         >
           立即申請
@@ -126,15 +132,44 @@ function GenesisCountdownCard() {
   );
 }
 
-const holders = [
-  { rank: 1, address: "0x0000...8Aaa", amount: "8,997,001,701.88" },
-  { rank: 2, address: "0x868F...24F3", amount: "1,002,342,728.63" },
-  { rank: 3, address: "0x382D...3304", amount: "483,671.30" },
-  { rank: 4, address: "0x268E...8c94", amount: "106,666.00" },
-  { rank: 5, address: "0xb18b...B928", amount: "52,100.00" },
-  { rank: 6, address: "0xb86F...5D3B", amount: "10,031.62" },
-  { rank: 7, address: "0x3129...d625", amount: "3,101.08" },
-];
+interface TokenHolder {
+  rank: number;
+  address: string;
+  balance: string;
+}
+
+interface HolderDisplayRow {
+  rank: number;
+  address: string;
+  amount: string;
+}
+
+const placeholderHolders: HolderDisplayRow[] = Array.from({ length: 7 }, (_, index) => ({
+  rank: index + 1,
+  address: "--",
+  amount: "--",
+}));
+
+function truncateHolderAddress(address: string) {
+  return address.length > 10 ? `${address.slice(0, 6)}...${address.slice(-4)}` : address;
+}
+
+function formatKtbAmount(rawWei: string) {
+  try {
+    const value = BigInt(rawWei);
+    if (value < 0n) return "--";
+    // KTB has 18 decimals. Convert to integer cents with half-up rounding so
+    // uint256 amounts never pass through lossy JavaScript floating point.
+    const subCentUnit = 10n ** 16n;
+    const cents = (value + subCentUnit / 2n) / subCentUnit;
+    const integer = cents / 100n;
+    const decimals = (cents % 100n).toString().padStart(2, "0");
+    const integerWithCommas = integer.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return `${integerWithCommas}.${decimals}`;
+  } catch {
+    return "--";
+  }
+}
 
 const rankStyles = [
   "bg-[linear-gradient(135deg,#ffd84d_0%,#ffa12f_100%)] text-[#2a0b4e]",
@@ -142,7 +177,7 @@ const rankStyles = [
   "bg-[linear-gradient(135deg,#f0a76b_0%,#c96b2e_100%)] text-[#2a0b4e]",
 ];
 
-function HolderRow({ holder }: { holder: (typeof holders)[number] }) {
+function HolderRow({ holder }: { holder: HolderDisplayRow }) {
   const medalClass = holder.rank <= 3 ? rankStyles[holder.rank - 1] : "bg-[rgba(84,58,227,0.35)] text-[#c4caec]";
 
   return (
@@ -160,6 +195,46 @@ function HolderRow({ holder }: { holder: (typeof holders)[number] }) {
 }
 
 function TopHoldersCard() {
+  const [holders, setHolders] = useState<TokenHolder[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadHolders() {
+      try {
+        const response = await fetch("/api/token/holders", { cache: "no-store" });
+        if (!response.ok) throw new Error(`holder request failed: ${response.status}`);
+        const payload = await response.json() as unknown;
+        if (!Array.isArray(payload)) return;
+        const rows = (payload as TokenHolder[]).filter((row) => (
+          typeof row?.rank === "number" &&
+          typeof row?.address === "string" &&
+          typeof row?.balance === "string"
+        ));
+        if (!cancelled) setHolders(rows);
+      } catch {
+        // Keep the last successful snapshot; initial load/failure stays as placeholder rows.
+      }
+    }
+
+    void loadHolders();
+    const timer = window.setInterval(() => {
+      void loadHolders();
+    }, 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const rows: HolderDisplayRow[] = holders.length
+    ? holders.map((holder) => ({
+      rank: holder.rank,
+      address: truncateHolderAddress(holder.address),
+      amount: formatKtbAmount(holder.balance),
+    }))
+    : placeholderHolders;
+
   return (
     <section className="relative mt-5 rounded-[14px] pb-[18px] pl-[13px] pr-[10px] pt-[18.5px]" style={cardBg("/static/ktb/49.webp")}>
       <div className="flex items-center justify-between">
@@ -169,7 +244,7 @@ function TopHoldersCard() {
         </h2>
       </div>
       <div className="mt-[10px]">
-        {holders.map((holder) => (
+        {rows.map((holder) => (
           <HolderRow key={holder.rank} holder={holder} />
         ))}
       </div>

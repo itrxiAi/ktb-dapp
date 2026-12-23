@@ -1,5 +1,5 @@
 import { createConfig, http } from 'wagmi'
-import { polygon } from 'wagmi/chains'
+import { ACTIVE_CHAIN, getActiveChainRpcUrl } from '@/lib/active-chain'
 // 注意：以下两个 import 只是引入模块（无副作用），不会初始化 AppKit；
 // 真正触发 web3modal/walletconnect 行为的是下方 createWalletConfig() 里的
 // new WagmiAdapter() + createAppKit() 调用，它们在 ENABLE_WALLET = false 时不会执行。
@@ -26,7 +26,7 @@ import { WagmiAdapter } from '@reown/appkit-adapter-wagmi'
 export const ENABLE_WALLET = true
 
 const projectId = process.env.NEXT_PUBLIC_REOWN_PROJECT_ID || '46503a41ae74872361114a0403da7f10'
-const polygonRpcUrl = process.env.NEXT_PUBLIC_POLYGON_RPC_URL
+const chainRpcUrl = getActiveChainRpcUrl()
 
 /**
  * 静态复刻阶段的 inert wagmi 配置：
@@ -37,12 +37,12 @@ const polygonRpcUrl = process.env.NEXT_PUBLIC_POLYGON_RPC_URL
  */
 function createStaticConfig() {
   return createConfig({
-    chains: [polygon],
+    chains: [ACTIVE_CHAIN],
     connectors: [],
     multiInjectedProviderDiscovery: false,
     ssr: true,
     transports: {
-      [polygon.id]: http(polygonRpcUrl)
+      [ACTIVE_CHAIN.id]: http(chainRpcUrl)
     }
   })
 }
@@ -63,17 +63,17 @@ function createWalletConfig() {
     icons: ['/favicon.ico']
   }
 
-  const networks = [polygon]
+  const networks = [ACTIVE_CHAIN]
 
   const wagmiAdapter = new WagmiAdapter({
     networks,
     projectId,
-    transports: polygonRpcUrl ? { [polygon.id]: http(polygonRpcUrl) } : undefined
+    transports: chainRpcUrl ? { [ACTIVE_CHAIN.id]: http(chainRpcUrl) } : undefined
   })
 
   createAppKit({
     adapters: [wagmiAdapter],
-    networks: [polygon],
+    networks: [ACTIVE_CHAIN],
     projectId,
     metadata,
     features: {
@@ -91,7 +91,7 @@ function createWalletConfig() {
  * import { WagmiAdapter } from '@reown/appkit-adapter-wagmi'
  * ...
  * const wagmiAdapter = new WagmiAdapter({ networks, projectId, transports })
- * createAppKit({ adapters: [wagmiAdapter], networks: [polygon], projectId, metadata, ... })
+ * createAppKit({ adapters: [wagmiAdapter], networks: [ACTIVE_CHAIN], projectId, metadata, ... })
  * export const config = wagmiAdapter.wagmiConfig
  * ------------------------------------------------------------------------- */
 

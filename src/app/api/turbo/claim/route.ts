@@ -2,22 +2,46 @@ import { NextRequest, NextResponse } from 'next/server';
 import Decimal from 'decimal.js';
 import { RewardType, StakeStatus, TokenType, TxFlowStatus } from '@prisma/client';
 import prisma from '@/lib/prisma';
-import { apiError } from '@/lib/api';
+import { apiError, normalizeAddressParam } from '@/lib/api';
 import { TURBO_CLAIM } from '@/constants';
 import { assertTimestampFresh, verifySignature } from '@/utils/auth';
 import { generateOperationHash } from '@/utils/operation';
 import { getUserByAddress, isEvmAddress } from '@/lib/user';
-import { verifyQuickSwapKtbBuy } from '@/lib/chain';
 import { creditOffchainBalance } from '@/lib/offchain-balance';
 import { settleUserOrders } from '@/lib/stake';
 import { getTokenPrice } from '@/lib/tokenPriceCandle';
+import { swapOrderTurboQuota } from '@/lib/otc-swap';
 
-// Contract-less turbo: the user buys KTB with USDT directly on QuickSwap and submits
-// the txHash. The actual bought amount (capped by maxAmount and by the user's unclaimed
-// stake rewards) is released from the accrued rewards into off-chain KTB token_points.
+async function getTurboQuota(address: string) {
+  const aggregate = await prisma.swap_order.aggregate({
+    where: { user_address: address },
+    _sum: { ktb_amount: true, turbo_claimed: true },
+  });
+  const totalBought = new Decimal(aggregate._sum.ktb_amount?.toString() || 0);
+  const totalTurboClaimed = new Decimal(aggregate._sum.turbo_claimed?.toString() || 0);
+  return {
+    totalBought,
+    totalTurboClaimed,
+    availableQuota: Decimal.max(totalBought.minus(totalTurboClaimed), new Decimal(0)),
+  };
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const address = normalizeAddressParam(req.nextUrl.searchParams.get('address'));
+    if (!isEvmAddress(address)) throw new Error('INVALID_ADDRESS');
+    return NextResponse.json({ data: await getTurboQuota(address) });
+  } catch (error) {
+    return apiError(error, 400);
+  }
+}
+
+// Contract-less turbo: backend OTC swap orders are the buy-side entitlement.
+// Each order's turbo_claimed is consumed FIFO, so every purchased KTB can only
+// unlock stake rewards once. No chain swap transaction or txHash is involved.
 export async function POST(req: NextRequest) {
   try {
-    const { address, txHash, maxAmount, timestamp, signature } = await req.json();
+    const { address, maxAmount, timestamp, signature } = await req.json();
     const walletAddress = String(address || '').toLowerCase();
     if (!isEvmAddress(walletAddress)) throw new Error('INVALID_ADDRESS');
 
@@ -28,28 +52,23 @@ export async function POST(req: NextRequest) {
     if (!maxAmountDecimal.isFinite() || maxAmountDecimal.lte(0)) throw new Error('INVALID_AMOUNT');
     assertTimestampFresh(numericTimestamp);
 
-    const normalizedTxHash = String(txHash || '').toLowerCase();
-    if (!/^0x[a-f0-9]{64}$/.test(normalizedTxHash)) throw new Error('INVALID_TRANSACTION');
-
+    const signatureText = String(signature || '').toLowerCase();
     const message = await generateOperationHash({
       operationType: TURBO_CLAIM,
       amount: numericMaxAmount,
       tokenType: 'KTB',
       walletAddress,
-      description: normalizedTxHash,
       timestamp: numericTimestamp,
     });
-    const valid = await verifySignature(walletAddress, String(signature || ''), message);
+    const valid = await verifySignature(walletAddress, signatureText, message);
     if (!valid) return NextResponse.json({ error: 'INVALID_SIGNATURE' }, { status: 401 });
 
     const user = await getUserByAddress(walletAddress);
     if (!user) throw new Error('USER_NOT_FOUND');
 
-    const dedupeKey = `TURBO_CLAIM:${normalizedTxHash}`;
+    const dedupeKey = `TURBO_CLAIM:${signatureText}`;
     const existing = await prisma.reward_flow.findUnique({ where: { dedupe_key: dedupeKey } });
-    if (existing) throw new Error('TRANSACTION_ALREADY_USED');
-
-    const swap = await verifyQuickSwapKtbBuy({ txHash: normalizedTxHash, userAddress: walletAddress });
+    if (existing) throw new Error('DUPLICATED_OPERATION');
 
     let price = new Decimal(0);
     try {
@@ -67,19 +86,24 @@ export async function POST(req: NextRequest) {
         where: { user_address: walletAddress, status: StakeStatus.ACTIVE },
         orderBy: { id: 'asc' },
       });
+      const swapOrders = await tx.swap_order.findMany({
+        where: { user_address: walletAddress },
+        orderBy: { id: 'asc' },
+      });
       const totalUnclaimed = orders.reduce(
         (sum, order) => sum.plus(new Decimal(order.total_reward.toString()).minus(order.claimed_reward.toString())),
         new Decimal(0)
       );
-      const actualClaim = Decimal.min(maxAmountDecimal, swap.ktbBought, totalUnclaimed);
+      const availableQuota = swapOrderTurboQuota(swapOrders);
+      const actualClaim = Decimal.min(maxAmountDecimal, availableQuota, totalUnclaimed);
       if (actualClaim.lte(0)) throw new Error('NO_CLAIMABLE_REWARD');
 
-      let remaining = actualClaim;
+      let remainingReward = actualClaim;
       const claimedByOrder = new Map<number, Decimal>();
       for (const order of orders) {
-        if (remaining.lte(0)) break;
+        if (remainingReward.lte(0)) break;
         const unclaimed = new Decimal(order.total_reward.toString()).minus(order.claimed_reward.toString());
-        const take = Decimal.min(unclaimed, remaining);
+        const take = Decimal.min(unclaimed, remainingReward);
         if (take.lte(0)) continue;
         const updated = await tx.stake_order.updateMany({
           where: { id: order.id, claimed_reward: order.claimed_reward },
@@ -87,8 +111,27 @@ export async function POST(req: NextRequest) {
         });
         if (!updated.count) throw new Error('CLAIM_CONFLICT');
         claimedByOrder.set(order.id, take);
-        remaining = remaining.minus(take);
+        remainingReward = remainingReward.minus(take);
       }
+
+      // Consume OTC purchase quota in order age FIFO. The optimistic-current-value
+      // predicate makes a concurrent claim fail and roll back instead of double-consuming.
+      let remainingQuota = actualClaim;
+      const consumedBySwapOrder = new Map<number, Decimal>();
+      for (const order of swapOrders) {
+        if (remainingQuota.lte(0)) break;
+        const orderAvailable = new Decimal(order.ktb_amount.toString()).minus(order.turbo_claimed.toString());
+        const take = Decimal.min(orderAvailable, remainingQuota);
+        if (take.lte(0)) continue;
+        const updated = await tx.swap_order.updateMany({
+          where: { id: order.id, turbo_claimed: order.turbo_claimed },
+          data: { turbo_claimed: { increment: take } },
+        });
+        if (!updated.count) throw new Error('CLAIM_CONFLICT');
+        consumedBySwapOrder.set(order.id, take);
+        remainingQuota = remainingQuota.minus(take);
+      }
+      if (remainingQuota.gt(0) || remainingReward.gt(0)) throw new Error('CLAIM_CONFLICT');
 
       for (const order of orders) {
         const increment = claimedByOrder.get(order.id) || new Decimal(0);
@@ -111,20 +154,24 @@ export async function POST(req: NextRequest) {
           amount: actualClaim,
           amount_usdt: actualClaim.mul(price),
           asset: TokenType.KTB,
-          tx_hash: normalizedTxHash,
+          tx_hash: null,
           dedupe_key: dedupeKey,
           status: TxFlowStatus.CONFIRMED,
         },
       });
       await creditOffchainBalance({ address: walletAddress, tokenType: TokenType.KTB, amount: actualClaim, tx });
 
+      const totalBought = swapOrders.reduce((sum, order) => sum.plus(order.ktb_amount.toString()), new Decimal(0));
+      const totalTurboClaimedBefore = swapOrders.reduce((sum, order) => sum.plus(order.turbo_claimed.toString()), new Decimal(0));
       return {
         actualClaim,
-        ktbBought: swap.ktbBought,
-        usdtSpent: swap.usdtSpent,
+        availableQuota,
+        totalBought,
+        totalTurboClaimed: totalTurboClaimedBefore.plus(actualClaim),
+        consumedOrders: consumedBySwapOrder.size,
       };
     }).catch((error) => {
-      if ((error as { code?: string }).code === 'P2002') throw new Error('TRANSACTION_ALREADY_USED');
+      if ((error as { code?: string }).code === 'P2002') throw new Error('DUPLICATED_OPERATION');
       throw error;
     });
 

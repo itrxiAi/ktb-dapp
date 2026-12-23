@@ -141,15 +141,9 @@
     "directCount": "Direct referrals",
     "validDirects": "Valid directs",
     "invite": "Invite",
-    "inviteCode": "Invite code",
     "connectToGenerate": "Connect wallet to generate your invite link",
     "copyInvite": "Copy invite link",
     "copied": "Copied",
-    "bindReferrer": "Bind referrer",
-    "currentReferrer": "Current referrer",
-    "referralCodePlaceholder": "Enter referral code",
-    "bind": "Bind",
-    "bindSuccess": "Referrer bound successfully",
     "directList": "Direct referral list",
     "address": "Address",
     "level": "Level",
@@ -180,28 +174,11 @@
     "my": "Của tôi"
   },
   "login": {
-    "referralTitle": "Enter inviter code",
-    "referralDescription": "A referral code is required to create your account. It cannot be changed after binding.",
-    "referralPlaceholder": "Enter referral code",
-    "referralRequired": "Referral code is required",
-    "signIn": "Sign in",
-    "signing": "Signing...",
-    "cancel": "Cancel",
-    "retry": "Retry"
-  },
-  "qr_code": {
-    "grid_icon_alt": "Mã QR mời",
-    "invite_friends": "Mời bạn bè",
-    "invite_code": "Mã mời",
-    "copy_link": "Sao chép liên kết",
-    "got_it": "Đã hiểu"
-  },
-  "recommender_confirm": {
-    "title": "Xác nhận người mời của bạn",
-    "tip": "Không thể sửa đổi sau khi liên kết, vui lòng xác nhận là chính xác",
-    "cancel": "Hủy",
-    "ok": "Xác nhận",
-    "updating": "Đang cập nhật..."
+    "referralRequired": "Đăng ký cần có liên kết mời",
+    "invalidReferrer": "Địa chỉ người mời không hợp lệ",
+    "cannotReferSelf": "Bạn không thể tự mời chính mình",
+    "referralLimit": "Người mời này đã đạt giới hạn giới thiệu trực tiếp",
+    "retry": "Thử lại"
   },
   "wallet": {
     "connect_wallet": "Kết nối ví"
@@ -217,5 +194,1175 @@
     "TRANSACTION_FAILED": "Giao dịch thất bại",
     "INVALID_AMOUNT": "Số lượng không hợp lệ",
     "NOT_FOUND": "Không tìm thấy"
-  }
+  },
+  "ui": [
+    {
+      "source": "180 天週期，每 6 小時爆塊一次，收益直接計入訂單額度。另有浮動收益，本金按 180 天總基數每 6 小時釋放。",
+      "text": "Kỳ hạn 180 ngày. Phần thưởng tích lũy mỗi 6 giờ và được cộng trực tiếp vào lệnh. Cũng có phần thưởng biến động; tiền gốc được giải phóng mỗi 6 giờ trong suốt kỳ cơ sở 180 ngày."
+    },
+    {
+      "source": "360 天週期，每 6 小時爆塊一次，收益直接計入訂單額度。另有浮動收益，本金按 360 天總基數每 6 小時釋放。",
+      "text": "Kỳ hạn 360 ngày. Phần thưởng tích lũy mỗi 6 giờ và được cộng trực tiếp vào lệnh. Cũng có phần thưởng biến động; tiền gốc được giải phóng mỗi 6 giờ trong suốt kỳ cơ sở 360 ngày."
+    },
+    {
+      "source": "6大基金會聯合發行，已有36億美元的實體資產作爲運營儲備，42億美金作爲托底儲備,托底價格是0.5美金",
+      "text": "Được phát hành bởi sáu quỹ lớn, hiện có tài sản vật chất trị giá 3,6 tỷ USD dưới dạng dự trữ hoạt động và 4,2 tỷ USD dưới dạng dự trữ cơ bản. Giá cơ bản là 0,5 USD"
+    },
+    {
+      "source": "KTB · 馬蹄鏈創世節點招募",
+      "text": "KTB · Tuyển node Genesis trên Polygon"
+    },
+    {
+      "source": "KTB 可提餘額",
+      "text": "Số dư có thể rút KTB"
+    },
+    {
+      "source": "KTB 餘額不足",
+      "text": "Số dư KTB không đủ"
+    },
+    {
+      "source": "K盟",
+      "text": "K League"
+    },
+    {
+      "source": "QuickSwap 報價失敗，請稍後重試",
+      "text": "Trích dẫn QuickSwap không thành công, vui lòng thử lại sau"
+    },
+    {
+      "source": "USDT 可提餘額",
+      "text": "Số dư rút USDT"
+    },
+    {
+      "source": "Web3 生態，鎖定永久分潤權",
+      "text": "Hệ sinh thái Web3, khóa quyền chia sẻ lợi nhuận vĩnh viễn"
+    },
+    {
+      "source": "{days}天 ({discount})",
+      "text": "{days} ngày ({discount})"
+    },
+    {
+      "source": "{days}天 {time}",
+      "text": "{days} ngày {time}"
+    },
+    {
+      "source": "{days}天週期",
+      "text": "Chu kỳ {days} ngày"
+    },
+    {
+      "source": "{label}數量",
+      "text": "Số lượng {label}"
+    },
+    {
+      "source": "{period} 天",
+      "text": "{period} ngày"
+    },
+    {
+      "source": "{value}折",
+      "text": "{percent}%"
+    },
+    {
+      "source": "ⓘ 冷卻期 24 小時，每 6 小時爆塊一次，24 小時後可贖回",
+      "text": "ⓘ Thời gian chờ 24 giờ. Phần thưởng tích lũy mỗi 6 giờ; có thể chuộc lại sau 24 giờ"
+    },
+    {
+      "source": "一鍵領取",
+      "text": "Nhận một chạm"
+    },
+    {
+      "source": "下一輪倒計時： {time}",
+      "text": "Đếm ngược vòng tiếp theo: {time}"
+    },
+    {
+      "source": "主選單",
+      "text": "Thực đơn chính"
+    },
+    {
+      "source": "主選單項目",
+      "text": "Mục menu chính"
+    },
+    {
+      "source": "交易",
+      "text": "giao dịch"
+    },
+    {
+      "source": "交易賣稅手續費 3% 分紅權益",
+      "text": "Phí xử lý thuế bán hàng giao dịch Được hưởng cổ tức 3%"
+    },
+    {
+      "source": "享受賣稅3%分紅",
+      "text": "Hưởng cổ tức 3% thuế phần thưởng"
+    },
+    {
+      "source": "代幣閃兌",
+      "text": "Hoán đổi token"
+    },
+    {
+      "source": "個人持倉(KTB)",
+      "text": "Vị trí cá nhân (KTB)"
+    },
+    {
+      "source": "個創世節點名額",
+      "text": "suất nút genesis"
+    },
+    {
+      "source": "借貸",
+      "text": "tiền vay"
+    },
+    {
+      "source": "價格走勢",
+      "text": "xu hướng giá"
+    },
+    {
+      "source": "儀表盤",
+      "text": "Trang tổng quan"
+    },
+    {
+      "source": "全球300創世節點",
+      "text": "300 nút genesis toàn cầu"
+    },
+    {
+      "source": "全球僅",
+      "text": "Chỉ trên toàn cầu"
+    },
+    {
+      "source": "全球創世節點 已經開放",
+      "text": "Nút Genesis toàn cầu đã được mở"
+    },
+    {
+      "source": "全球節點",
+      "text": "nút toàn cầu"
+    },
+    {
+      "source": "全球通",
+      "text": "Truyền thông toàn cầu"
+    },
+    {
+      "source": "全球通用虛擬卡·秒級開通",
+      "text": "Thẻ ảo toàn cầu, được kích hoạt sau vài giây"
+    },
+    {
+      "source": "全球通申請",
+      "text": "Ứng dụng liên kết toàn cầu"
+    },
+    {
+      "source": "全網公告",
+      "text": "Thông báo trên toàn mạng"
+    },
+    {
+      "source": "全網參與質押人數",
+      "text": "Người tham gia staking"
+    },
+    {
+      "source": "全網總質押 KTB",
+      "text": "Tổng KTB staking trên mạng"
+    },
+    {
+      "source": "公告",
+      "text": "Thông báo"
+    },
+    {
+      "source": "公告詳情",
+      "text": "Chi tiết thông báo"
+    },
+    {
+      "source": "共建",
+      "text": "Cùng nhau xây dựng"
+    },
+    {
+      "source": "分",
+      "text": "điểm"
+    },
+    {
+      "source": "切換到第 {index} 張活動圖",
+      "text": "Chuyển đến ảnh hoạt động {index}"
+    },
+    {
+      "source": "前 300 個累計達標 5 萬 U 的地址，達標地址即可成為創世節點，享有交易賣稅手續費 3% 分紅權益，分紅相關詳情可在節點主頁面查閱。",
+      "text": "300 địa chỉ đầu tiên đã tích lũy được tổng cộng 50.000 U có thể trở thành nút genesis và được hưởng cổ tức 3% phí thuế bán hàng giao dịch. Thông tin chi tiết về cổ tức có thể được tìm thấy trên trang nút chính."
+    },
+    {
+      "source": "前300個累計投入滿5萬U的地址",
+      "text": "300 địa chỉ đầu tiên có mức đầu tư tích lũy là 50.000 U"
+    },
+    {
+      "source": "前300名享3%賣稅分紅",
+      "text": "300 người đầu tiên sẽ được hưởng cổ tức thuế phần thưởng 3%"
+    },
+    {
+      "source": "前往參與",
+      "text": "Đi tham gia"
+    },
+    {
+      "source": "前往渦輪頁領取收益",
+      "text": "Truy cập trang Turbo để nhận phần thưởng của bạn"
+    },
+    {
+      "source": "剩餘本金",
+      "text": "tiền gốc còn lại"
+    },
+    {
+      "source": "創世節點倒計時",
+      "text": "Đếm ngược nút genesis"
+    },
+    {
+      "source": "創世節點火熱認購",
+      "text": "Đang mở mua node Genesis"
+    },
+    {
+      "source": "創世節點火熱認購中",
+      "text": "Đang mở mua node Genesis"
+    },
+    {
+      "source": "創世節點計劃正式上線",
+      "text": "Kế hoạch Genesis Node được chính thức ra mắt"
+    },
+    {
+      "source": "創世節點計劃正式上線，全球限量 300 個創世節點名額，名額判定規則：前 300 個累計達標 5 萬 U 的地址，達標地址即可成為創世節點。",
+      "text": "Kế hoạch nút genesis được chính thức ra mắt. Chỉ có 300 hạn ngạch Node Genesis trên thế giới. Quy tắc xác định hạn ngạch là: 300 địa chỉ đầu tiên đạt tiêu chuẩn tích lũy 50.000 U có thể trở thành Node Genesis."
+    },
+    {
+      "source": "創世節點進度",
+      "text": "Tiến độ nút genesis"
+    },
+    {
+      "source": "功能更新",
+      "text": "Cập nhật tính năng"
+    },
+    {
+      "source": "動態推廣收益35%-130%",
+      "text": "Thu nhập khuyến mãi năng động 35%-130%"
+    },
+    {
+      "source": "匯率",
+      "text": "tỷ giá hối đoái"
+    },
+    {
+      "source": "即將開放",
+      "text": "Sắp khai trương"
+    },
+    {
+      "source": "可提額度：{amount} KTB",
+      "text": "Số tiền có thể rút: {amount} KTB"
+    },
+    {
+      "source": "可提餘額：{amount} {tokenType}",
+      "text": "Số dư có thể rút: {amount} {tokenType}"
+    },
+    {
+      "source": "可贖回本金",
+      "text": "Tiền gốc có thể hoàn lại"
+    },
+    {
+      "source": "可領取渦輪收益",
+      "text": "Có thể nhận phần thưởng Turbo"
+    },
+    {
+      "source": "各位社區夥伴：創世節點計劃正式上線，全球限量 300 個創世節點名額，名額判定規則：前 300 個累計達標 5 萬 U 的地址，達標地址即可成為創世節點，享有交易賣稅手續費 3% 分紅權益，分紅相關詳情可在節點主頁面查閱。",
+      "text": "Kính gửi các đối tác cộng đồng: Chương trình node Genesis đã chính thức được triển khai. Chỉ có 300 hạn ngạch Node Genesis trên thế giới. Quy tắc xác định hạn ngạch là: 300 địa chỉ đầu tiên đã đạt tổng tiêu chuẩn 50.000 U. Các địa chỉ đáp ứng tiêu chuẩn có thể trở thành Node Genesis và được hưởng quyền cổ tức 3% phí xử lý thuế bán hàng giao dịch. Thông tin chi tiết về cổ tức có thể được tìm thấy trên trang chính của nút."
+    },
+    {
+      "source": "合作機構",
+      "text": "Cơ quan hợp tác"
+    },
+    {
+      "source": "團隊地址數",
+      "text": "Số địa chỉ của đội"
+    },
+    {
+      "source": "團隊持倉幣量(KTB)",
+      "text": "Tỷ lệ nắm giữ tiền tệ của nhóm (KTB)"
+    },
+    {
+      "source": "團隊激勵",
+      "text": "Động lực nhóm"
+    },
+    {
+      "source": "團隊級別越高收益越高",
+      "text": "Cấp độ đội càng cao thì phần thưởng càng cao."
+    },
+    {
+      "source": "團隊質押(KTB)",
+      "text": "Đặt cược nhóm (KTB)"
+    },
+    {
+      "source": "地址",
+      "text": "địa chỉ"
+    },
+    {
+      "source": "天",
+      "text": "ngày"
+    },
+    {
+      "source": "失敗",
+      "text": "thất bại"
+    },
+    {
+      "source": "實時",
+      "text": "thời gian thực"
+    },
+    {
+      "source": "實際領取數量",
+      "text": "Số lượng thực tế nhận được"
+    },
+    {
+      "source": "審核中",
+      "text": "Đang xem xét"
+    },
+    {
+      "source": "已取消",
+      "text": "Đã hủy"
+    },
+    {
+      "source": "已完成",
+      "text": "Đã hoàn thành"
+    },
+    {
+      "source": "已拒絕",
+      "text": "Bị từ chối"
+    },
+    {
+      "source": "已提交",
+      "text": "Đã gửi"
+    },
+    {
+      "source": "已結束",
+      "text": "đã kết thúc"
+    },
+    {
+      "source": "已連接",
+      "text": "Đã kết nối"
+    },
+    {
+      "source": "已達標",
+      "text": "Đã đạt được"
+    },
+    {
+      "source": "已達標・第{rank}名",
+      "text": "Đạt chuẩn · Hạng {rank}"
+    },
+    {
+      "source": "已領取收益",
+      "text": "kiếm được"
+    },
+    {
+      "source": "已領取渦輪收益",
+      "text": "Thu nhập Turbo nhận được"
+    },
+    {
+      "source": "帳戶",
+      "text": "Tài khoản"
+    },
+    {
+      "source": "帳戶資料載入失敗，請稍後重試",
+      "text": "Không tải được thông tin tài khoản, vui lòng thử lại sau"
+    },
+    {
+      "source": "帳戶餘額",
+      "text": "Số dư tài khoản"
+    },
+    {
+      "source": "幣值估算",
+      "text": "ước tính giá trị tiền tệ"
+    },
+    {
+      "source": "平台公告",
+      "text": "Thông báo nền tảng"
+    },
+    {
+      "source": "底池總量",
+      "text": "tổng kích thước nồi"
+    },
+    {
+      "source": "您已取消操作",
+      "text": "Bạn đã hủy thao tác"
+    },
+    {
+      "source": "您已取消簽名",
+      "text": "Bạn đã hủy chữ ký của mình"
+    },
+    {
+      "source": "我的邀請鏈接",
+      "text": "Liên kết lời mời của tôi"
+    },
+    {
+      "source": "我的餘額",
+      "text": "số dư của tôi"
+    },
+    {
+      "source": "所有資產的未來價值（估算）",
+      "text": "Giá trị tương lai của tất cả tài sản (ước tính)"
+    },
+    {
+      "source": "手續費",
+      "text": "phí xử lý"
+    },
+    {
+      "source": "手續費比例",
+      "text": "Tỷ lệ phí xử lý"
+    },
+    {
+      "source": "持幣前十",
+      "text": "Mười loại tiền tệ nắm giữ hàng đầu"
+    },
+    {
+      "source": "推薦人",
+      "text": "người giới thiệu"
+    },
+    {
+      "source": "提交中...",
+      "text": "Đang gửi..."
+    },
+    {
+      "source": "提交失敗，請重試",
+      "text": "Gửi không thành công, vui lòng thử lại"
+    },
+    {
+      "source": "提現失敗，請重試",
+      "text": "Rút tiền không thành công, vui lòng thử lại"
+    },
+    {
+      "source": "提現數量",
+      "text": "Số lượng rút"
+    },
+    {
+      "source": "提現數量超出可提餘額",
+      "text": "Số tiền rút vượt quá số dư rút"
+    },
+    {
+      "source": "提現申請已提交",
+      "text": "Đơn xin rút tiền đã được gửi"
+    },
+    {
+      "source": "提現記錄",
+      "text": "Hồ sơ rút tiền"
+    },
+    {
+      "source": "支付",
+      "text": "trả tiền"
+    },
+    {
+      "source": "收款地址",
+      "text": "Địa chỉ thanh toán"
+    },
+    {
+      "source": "收款地址格式不正確",
+      "text": "Định dạng địa chỉ thanh toán không chính xác"
+    },
+    {
+      "source": "收益計算器",
+      "text": "Máy tính phần thưởng"
+    },
+    {
+      "source": "新加坡9:00，韓國10:00，美國紐約前一天20:00，按代幣池實時價格線性釋放代幣額度",
+      "text": "Vào lúc 9:00 tại Singapore, 10:00 tại Hàn Quốc và 20:00 ngày hôm trước tại New York, Hoa Kỳ, hạn ngạch mã thông báo sẽ được phát hành tuyến tính theo giá thời gian thực của nhóm mã thông báo."
+    },
+    {
+      "source": "日化參考收益率",
+      "text": "Lợi suất tham khảo hàng ngày"
+    },
+    {
+      "source": "時",
+      "text": "thời gian"
+    },
+    {
+      "source": "暫不可贖回",
+      "text": "Chưa thể đổi được"
+    },
+    {
+      "source": "暫無提現記錄",
+      "text": "Chưa có hồ sơ rút tiền"
+    },
+    {
+      "source": "暫無數據",
+      "text": "Chưa có dữ liệu"
+    },
+    {
+      "source": "暫無更多公告",
+      "text": "Chưa có thông báo nào thêm"
+    },
+    {
+      "source": "暫無記錄",
+      "text": "Chưa có bản ghi nào"
+    },
+    {
+      "source": "暫無資金流水",
+      "text": "Chưa có dòng vốn nào"
+    },
+    {
+      "source": "暫無質押訂單",
+      "text": "Chưa có lệnh staking"
+    },
+    {
+      "source": "最新平台動態與行業資訊",
+      "text": "Động lực nền tảng mới nhất và thông tin ngành"
+    },
+    {
+      "source": "最近 {count} 條",
+      "text": "{count} mục gần nhất"
+    },
+    {
+      "source": "未連接",
+      "text": "Không được kết nối"
+    },
+    {
+      "source": "未達標",
+      "text": "Không đạt tiêu chuẩn"
+    },
+    {
+      "source": "未開始",
+      "text": "Chưa bắt đầu"
+    },
+    {
+      "source": "未領取收益",
+      "text": "Thu nhập chưa được xác nhận"
+    },
+    {
+      "source": "查看詳情",
+      "text": "Xem chi tiết"
+    },
+    {
+      "source": "每 6 小時爆塊收益",
+      "text": "Phần thưởng mỗi 6 giờ"
+    },
+    {
+      "source": "每日9點準時釋放",
+      "text": "Phát hành đúng giờ vào lúc 9h hàng ngày"
+    },
+    {
+      "source": "每日釋放額度",
+      "text": "Hạn ngạch phát hành hàng ngày"
+    },
+    {
+      "source": "永久享有KTB賣稅{percent}手續費池分紅，生態持續發展，分紅持續釋放。",
+      "text": "Được hưởng vĩnh viễn thuế bán hàng KTB{percent}quỹ cổ tức phí xử lý, phát triển sinh thái bền vững và liên tục phát hành cổ tức."
+    },
+    {
+      "source": "永久性分取銷售稅6%中的3%作為分紅",
+      "text": "Lấy vĩnh viễn 3% thuế phần thưởng 6% làm cổ tức"
+    },
+    {
+      "source": "活期質押",
+      "text": "Staking linh hoạt"
+    },
+    {
+      "source": "活期質押訂單",
+      "text": "Lệnh staking linh hoạt"
+    },
+    {
+      "source": "渦輪收益概覽",
+      "text": "Tổng quan về phần thưởng của Turbo"
+    },
+    {
+      "source": "渦輪規則說明",
+      "text": "Giải thích về quy tắc Turbo"
+    },
+    {
+      "source": "渦輪記錄",
+      "text": "hồ sơ Turbo"
+    },
+    {
+      "source": "渦輪配置未就緒，請稍後重試",
+      "text": "Cấu hình Turbo chưa sẵn sàng, vui lòng thử lại sau"
+    },
+    {
+      "source": "渦輪領取",
+      "text": "Yêu cầu Turbo"
+    },
+    {
+      "source": "準入條件:前 300 累計達標 5 萬 U 地址，先到先得",
+      "text": "Điều kiện truy cập: 300 địa chỉ U tích lũy đầu tiên đạt tiêu chuẩn 50.000, đến trước được phục vụ trước"
+    },
+    {
+      "source": "獎勵池",
+      "text": "Nhóm phần thưởng"
+    },
+    {
+      "source": "獲取創世節點，享受手續費，永久分紅，先到先得",
+      "text": "Nhận nút genesis, hưởng phí xử lý và cổ tức vĩnh viễn, ai đến trước được phục vụ trước"
+    },
+    {
+      "source": "獲得",
+      "text": "nhận được"
+    },
+    {
+      "source": "當前KTB價格",
+      "text": "Giá KTB hiện tại"
+    },
+    {
+      "source": "當前代幣價格",
+      "text": "Giá mã thông báo hiện tại"
+    },
+    {
+      "source": "當前個人質押 KTB",
+      "text": "KTB staking của bạn"
+    },
+    {
+      "source": "當前無可贖回本金",
+      "text": "Hiện tại không có tiền gốc có thể hoàn lại"
+    },
+    {
+      "source": "當前無可領取收益",
+      "text": "Hiện tại không có phần thưởng để thu"
+    },
+    {
+      "source": "發送中",
+      "text": "Đang gửi"
+    },
+    {
+      "source": "直推地址數",
+      "text": "Số địa chỉ giới thiệu trực tiếp"
+    },
+    {
+      "source": "直推持倉幣量(KTB)",
+      "text": "Giới thiệu trực tiếp việc nắm giữ tiền tệ (KTB)"
+    },
+    {
+      "source": "直推清單",
+      "text": "Danh sách giới thiệu trực tiếp"
+    },
+    {
+      "source": "確認提現",
+      "text": "Xác nhận rút tiền"
+    },
+    {
+      "source": "確認質押",
+      "text": "Xác nhận staking"
+    },
+    {
+      "source": "確認閃兌",
+      "text": "Xác nhận hoán đổi"
+    },
+    {
+      "source": "立即申請",
+      "text": "Đăng ký ngay bây giờ"
+    },
+    {
+      "source": "立即認購",
+      "text": "Đăng ký ngay bây giờ"
+    },
+    {
+      "source": "第 {index} 張",
+      "text": "Ảnh {index}"
+    },
+    {
+      "source": "第{phase}階段",
+      "text": "Giai đoạn {phase}"
+    },
+    {
+      "source": "等級",
+      "text": "cấp độ"
+    },
+    {
+      "source": "等級: T{level}",
+      "text": "Cấp: T{level}"
+    },
+    {
+      "source": "等級: T{level} · 有效賬號",
+      "text": "Cấp: T{level} · tài khoản hợp lệ"
+    },
+    {
+      "source": "節點專屬權益：",
+      "text": "Quyền và lợi ích độc quyền của nút:"
+    },
+    {
+      "source": "節點核心權益",
+      "text": "Quyền và lợi ích cốt lõi của nút"
+    },
+    {
+      "source": "節點綜合收益模型測算，最高可具備一年75倍增長潛力。",
+      "text": "Mô hình phần thưởng toàn diện của nút ước tính rằng nó có thể có tiềm năng tăng trưởng lên tới 75 lần một năm."
+    },
+    {
+      "source": "節點認購配置未就緒，請稍後重試",
+      "text": "Cấu hình đăng ký nút chưa sẵn sàng, vui lòng thử lại sau."
+    },
+    {
+      "source": "節點資格：",
+      "text": "Trình độ của nút:"
+    },
+    {
+      "source": "總質押 KTB 價值",
+      "text": "Tổng giá trị KTB staking"
+    },
+    {
+      "source": "處理中",
+      "text": "Đang xử lý"
+    },
+    {
+      "source": "處理中…",
+      "text": "Đang xử lý…"
+    },
+    {
+      "source": "複製鏈接",
+      "text": "Sao chép liên kết"
+    },
+    {
+      "source": "訂單 #{id}",
+      "text": "Đơn hàng #{id}"
+    },
+    {
+      "source": "認購失敗，請重試",
+      "text": "Đăng ký không thành công, vui lòng thử lại"
+    },
+    {
+      "source": "認購尚未開始",
+      "text": "Đăng ký chưa bắt đầu"
+    },
+    {
+      "source": "認購已結束",
+      "text": "Đăng ký đã kết thúc"
+    },
+    {
+      "source": "認購成功！",
+      "text": "Đăng ký thành công!"
+    },
+    {
+      "source": "認購未開始",
+      "text": "Đăng ký chưa bắt đầu"
+    },
+    {
+      "source": "認購節點代幣",
+      "text": "Đăng ký mã thông báo nút"
+    },
+    {
+      "source": "認購金額（USDT）",
+      "text": "Số tiền đăng ký (USDT)"
+    },
+    {
+      "source": "請先完成錢包登錄後再操作",
+      "text": "Vui lòng hoàn tất đăng nhập ví trước khi tiếp tục."
+    },
+    {
+      "source": "請先完成錢包登錄後再認購",
+      "text": "Vui lòng hoàn tất đăng nhập ví trước khi đăng ký"
+    },
+    {
+      "source": "請先連接錢包",
+      "text": "Vui lòng kết nối ví trước"
+    },
+    {
+      "source": "請先連接錢包，連接後請重試",
+      "text": "Vui lòng kết nối ví trước và thử lại sau khi kết nối."
+    },
+    {
+      "source": "請切換到 Polygon 網絡後重試",
+      "text": "Vui lòng chuyển sang mạng Polygon và thử lại"
+    },
+    {
+      "source": "請輸入收款錢包地址",
+      "text": "Vui lòng nhập địa chỉ ví thanh toán"
+    },
+    {
+      "source": "請輸入有效的提現數量",
+      "text": "Vui lòng nhập số tiền rút hợp lệ"
+    },
+    {
+      "source": "請輸入有效的認購金額（最多6位小數）",
+      "text": "Vui lòng nhập số tiền đăng ký hợp lệ (tối đa 6 chữ số thập phân)"
+    },
+    {
+      "source": "請輸入有效的質押數量（最多6位小數）",
+      "text": "Vui lòng nhập số tiền staking hợp lệ (tối đa 6 chữ số thập phân)"
+    },
+    {
+      "source": "請輸入有效的領取數量（最多6位小數）",
+      "text": "Vui lòng nhập số lượng thu gom hợp lệ (tối đa 6 chữ số thập phân)"
+    },
+    {
+      "source": "請輸入認購金額",
+      "text": "Vui lòng nhập số tiền đăng ký"
+    },
+    {
+      "source": "請連接錢包查看帳戶資料",
+      "text": "Vui lòng kết nối ví để xem thông tin tài khoản"
+    },
+    {
+      "source": "買稅",
+      "text": "Mua thuế"
+    },
+    {
+      "source": "資產提現",
+      "text": "Rút tài sản"
+    },
+    {
+      "source": "資金流水",
+      "text": "Dòng vốn"
+    },
+    {
+      "source": "賣稅",
+      "text": "thuế bán hàng"
+    },
+    {
+      "source": "質押",
+      "text": "Staking"
+    },
+    {
+      "source": "質押180天享浮動收益",
+      "text": "Stake 180 ngày để nhận phần thưởng biến động"
+    },
+    {
+      "source": "質押中 KTB",
+      "text": "KTB đang staking"
+    },
+    {
+      "source": "質押成功！",
+      "text": "Staking thành công!"
+    },
+    {
+      "source": "質押提交失敗，請重試",
+      "text": "Gửi staking không thành công, vui lòng thử lại"
+    },
+    {
+      "source": "質押數量",
+      "text": "Số lượng staking"
+    },
+    {
+      "source": "質押週期",
+      "text": "Kỳ hạn staking"
+    },
+    {
+      "source": "質押配置未就緒，請稍後重試",
+      "text": "Cấu hình đặt cược chưa sẵn sàng, vui lòng thử lại sau."
+    },
+    {
+      "source": "質押金額",
+      "text": "Số tiền staking"
+    },
+    {
+      "source": "贖回中",
+      "text": "Đổi thưởng"
+    },
+    {
+      "source": "贖回中…",
+      "text": "Đang đổi…"
+    },
+    {
+      "source": "贖回全部可贖回本金",
+      "text": "Đổi tất cả tiền gốc có thể hoàn lại"
+    },
+    {
+      "source": "贖回失敗，請重試",
+      "text": "Đổi thưởng không thành công, vui lòng thử lại"
+    },
+    {
+      "source": "贖回成功，本金已計入賬戶餘額",
+      "text": "Việc quy đổi thành công và tiền gốc đã được cộng vào số dư tài khoản."
+    },
+    {
+      "source": "載入中...",
+      "text": "Đang tải..."
+    },
+    {
+      "source": "返回",
+      "text": "Trở lại"
+    },
+    {
+      "source": "連接錢包",
+      "text": "Kết nối ví"
+    },
+    {
+      "source": "進行中",
+      "text": "Đang tiến hành"
+    },
+    {
+      "source": "選擇週期",
+      "text": "Chọn chu kỳ"
+    },
+    {
+      "source": "邀請",
+      "text": "Mời"
+    },
+    {
+      "source": "邀請鏈接已複製",
+      "text": "Đã sao chép liên kết lời mời"
+    },
+    {
+      "source": "釋放規則",
+      "text": "quy tắc phát hành"
+    },
+    {
+      "source": "錢包地址",
+      "text": "địa chỉ ví"
+    },
+    {
+      "source": "錢包餘額不足以支付交易與手續費",
+      "text": "Số dư trên ví không đủ để trả phí giao dịch và xử lý"
+    },
+    {
+      "source": "鎖定中 KTB",
+      "text": "KTB bị khóa"
+    },
+    {
+      "source": "鏈上轉賬失敗，請重試",
+      "text": "Chuyển khoản trên chuỗi không thành công, vui lòng thử lại"
+    },
+    {
+      "source": "長期質押",
+      "text": "Staking dài hạn"
+    },
+    {
+      "source": "長期質押訂單",
+      "text": "Lệnh staking dài hạn"
+    },
+    {
+      "source": "關閉",
+      "text": "Đóng"
+    },
+    {
+      "source": "關閉選單",
+      "text": "Đóng trình đơn"
+    },
+    {
+      "source": "限時活動",
+      "text": "sự kiện giới hạn thời gian"
+    },
+    {
+      "source": "階段折扣",
+      "text": "giảm giá sân khấu"
+    },
+    {
+      "source": "預計到賬",
+      "text": "Dự kiến đến"
+    },
+    {
+      "source": "預計手續費",
+      "text": "Phí xử lý ước tính"
+    },
+    {
+      "source": "預計每 6 小時收益",
+      "text": "Phần thưởng ước tính mỗi 6 giờ"
+    },
+    {
+      "source": "預計獲得代幣額度",
+      "text": "Số lượng token ước tính có thể thu được"
+    },
+    {
+      "source": "預計週期總收益（估算）",
+      "text": "Tổng phần thưởng chu kỳ ước tính (ước tính)"
+    },
+    {
+      "source": "領取成功！",
+      "text": "Đã nhận thành công!"
+    },
+    {
+      "source": "領取成功！實際領取 {amount} KTB",
+      "text": "Nhận thành công! Đã nhận thực tế {amount} KTB"
+    },
+    {
+      "source": "領取提交失敗，請重試",
+      "text": "Không thể nhận và gửi, vui lòng thử lại"
+    },
+    {
+      "source": "領取數量",
+      "text": "Nhận số lượng"
+    },
+    {
+      "source": "領取數量超出當前可領取收益",
+      "text": "Số tiền nhận được vượt quá phần thưởng hiện tại có thể nhận được"
+    },
+    {
+      "source": "領取方式",
+      "text": "Làm thế nào để thu thập"
+    },
+    {
+      "source": "領取條件",
+      "text": "Điều kiện nhận"
+    },
+    {
+      "source": "領取的收益計入賬戶 KTB 餘額，可提現或再次質押",
+      "text": "Thu nhập nhận được sẽ được tính vào số dư KTB của tài khoản và có thể được rút hoặc staking lại"
+    },
+    {
+      "source": "額外浮動收益（估算）",
+      "text": "Thu nhập thả nổi bổ sung (ước tính)"
+    },
+    {
+      "source": "額度以 U 計價，折扣放大代幣總價值，長線逐步解鎖",
+      "text": "Hạn ngạch được định giá bằng U và khoản chiết khấu sẽ khuếch đại tổng giá trị của mã thông báo, mã thông báo này sẽ được mở khóa dần dần trong thời gian dài."
+    },
+    {
+      "source": "類型",
+      "text": "Loại"
+    },
+    {
+      "source": "餘額：0.00",
+      "text": "Số dư: 0,00"
+    },
+    {
+      "source": "餘額：{balance} KTB",
+      "text": "Số dư: {balance} KTB"
+    },
+    {
+      "source": "首頁",
+      "text": "Trang chủ"
+    },
+    {
+      "source": "首頁活動輪播",
+      "text": "Băng chuyền sự kiện trang chủ"
+    },
+    {
+      "source": "高收益",
+      "text": "năng suất cao"
+    },
+    {
+      "source": "開啟選單",
+      "text": "Mở menu"
+    },
+    {
+      "source": "我的認購",
+      "text": "Đăng ký của tôi"
+    },
+    {
+      "source": "釋放中",
+      "text": "Đang mở khóa"
+    },
+    {
+      "source": "本金",
+      "text": "Vốn gốc"
+    },
+    {
+      "source": "總額度",
+      "text": "Tổng hạn mức"
+    },
+    {
+      "source": "已釋放進度",
+      "text": "Tiến trình mở khóa"
+    },
+    {
+      "source": "釋放記錄",
+      "text": "Lịch sử mở khóa"
+    },
+    {
+      "source": "釋放價值",
+      "text": "Giá trị mở khóa"
+    },
+    {
+      "source": "幣價",
+      "text": "Giá token"
+    },
+    {
+      "source": "到賬數量",
+      "text": "Số lượng đã nhận"
+    },
+    {
+      "source": "餘額：{balance}",
+      "text": "Số dư: {balance}"
+    },
+    {
+      "source": "切換兌換方向",
+      "text": "Đổi chiều hoán đổi"
+    },
+    {
+      "source": "請輸入有效的兌換數量",
+      "text": "Vui lòng nhập số lượng hoán đổi hợp lệ"
+    },
+    {
+      "source": "輸入數量超出錢包餘額",
+      "text": "Số lượng vượt quá số dư ví"
+    },
+    {
+      "source": "金庫可兌付 USDT 不足，當前無法完成賣出，請減少數量或稍後再試",
+      "text": "Kho không đủ USDT để chi trả. Hiện không thể bán; hãy giảm số lượng hoặc thử lại sau"
+    },
+    {
+      "source": "兌換成功！",
+      "text": "Hoán đổi thành công!"
+    },
+    {
+      "source": "兌換成功，您已同時收到等額真 USDT 兌付",
+      "text": "Hoán đổi thành công — bạn cũng đã nhận được một lượng USDT thật tương đương"
+    },
+    {
+      "source": "授權失敗，請重試",
+      "text": "Ủy quyền thất bại, vui lòng thử lại"
+    },
+    {
+      "source": "兌換失敗，請重試",
+      "text": "Hoán đổi thất bại, vui lòng thử lại"
+    },
+    {
+      "source": "最少獲得",
+      "text": "Nhận tối thiểu"
+    },
+    {
+      "source": "1 USDT ≈ {rate} KTB",
+      "text": "1 USDT ≈ {rate} KTB"
+    },
+    {
+      "source": "賣出後您將同時收到等額真 USDT 兌付",
+      "text": "Sau khi bán, bạn sẽ nhận được một lượng USDT thật tương đương trong cùng một giao dịch"
+    },
+    {
+      "source": "付款已確認，KTB 發貨中…",
+      "text": "Đã xác nhận thanh toán, đang gửi KTB…"
+    },
+    {
+      "source": "KTB 已發送到您的錢包",
+      "text": "KTB đã được gửi đến ví của bạn"
+    },
+    {
+      "source": "發貨失敗，請聯繫客服處理",
+      "text": "Giao thất bại. Vui lòng liên hệ hỗ trợ"
+    },
+    {
+      "source": "買入採用後台 OTC 成交，按池子實時匯率全額交割，無滑點",
+      "text": "Lệnh mua được khớp qua OTC backend theo tỷ giá pool thời gian thực, giao đủ và không trượt giá"
+    },
+    {
+      "source": "預計獲得",
+      "text": "Dự kiến nhận"
+    },
+    {
+      "source": "單筆買入金額需在 1 到 100000 USDT 之間",
+      "text": "Số tiền mỗi lần mua phải từ 1 đến 100000 USDT"
+    },
+    {
+      "source": "OTC 收款地址未就緒，請稍後重試",
+      "text": "Địa chỉ nhận OTC chưa sẵn sàng. Vui lòng thử lại sau"
+    },
+    {
+      "source": "買入提交失敗，請重試",
+      "text": "Gửi lệnh mua thất bại. Vui lòng thử lại"
+    },
+    {
+      "source": "渦輪收益需通過 OTC 買入 KTB 才能領取",
+      "text": "Phần thưởng turbo chỉ có thể nhận sau khi mua KTB qua OTC"
+    },
+    {
+      "source": "OTC 買入後即可領取可領收益",
+      "text": "Có thể nhận phần thưởng khả dụng sau khi mua OTC"
+    },
+    {
+      "source": "實際領取數量以 OTC 未使用買入額度與可領收益較小者為準",
+      "text": "Số lượng nhận thực tế là giá trị nhỏ hơn giữa hạn mức mua OTC chưa dùng và phần thưởng có thể nhận"
+    },
+    {
+      "source": "OTC 可用額度",
+      "text": "Hạn mức OTC khả dụng"
+    },
+    {
+      "source": "後台 OTC 買入記錄",
+      "text": "Bản ghi mua OTC backend"
+    },
+    {
+      "source": "以 OTC 可用額度與可領收益較小者為準",
+      "text": "Theo giá trị nhỏ hơn giữa hạn mức OTC khả dụng và phần thưởng có thể nhận"
+    },
+    {
+      "source": "確認領取",
+      "text": "Xác nhận nhận"
+    },
+    {
+      "source": "OTC 買入後即可領取可領收益，無需再提交鏈上交易。",
+      "text": "Sau khi mua OTC, bạn có thể nhận phần thưởng khả dụng mà không cần gửi thêm giao dịch on-chain."
+    },
+    {
+      "source": "當前無 OTC 可用額度",
+      "text": "Hiện không có hạn mức OTC khả dụng"
+    },
+    {
+      "source": "領取數量超出當前可領取額度",
+      "text": "Số lượng nhận vượt quá hạn mức hiện có thể nhận"
+    }
+  ]
 }

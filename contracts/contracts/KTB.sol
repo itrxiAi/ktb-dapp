@@ -4,7 +4,6 @@ pragma solidity 0.8.24;
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
-import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
 interface IUniswapV2Pair {
     function sync() external;
@@ -19,12 +18,14 @@ interface IUniswapV2Pair {
  * - The contract never swaps tax tokens; realization and distribution are off-chain keeper jobs.
  * - `burner` can burn 1% of a registered pair's KTB balance, capped by `POOL_FLOOR`, then syncs the pair.
  */
-contract KTB is ERC20, Ownable2Step, Pausable {
+contract KTB is ERC20, Ownable2Step {
     uint16 public constant BPS_DENOMINATOR = 10_000;
     uint16 public constant POOL_DECAY_BPS = 100;
 
     /// @notice Sell tax in basis points. Default deployment value is 600 (6%).
     uint16 public sellTaxBps;
+    /// @notice Hard cap for sell tax: 25%. Even owner cannot exceed it.
+    uint16 public constant MAX_SELL_TAX_BPS = 2_500;
 
     /// @notice Minimum KTB balance that must remain in a pair after pool deflation.
     uint256 public immutable POOL_FLOOR;
@@ -40,13 +41,11 @@ contract KTB is ERC20, Ownable2Step, Pausable {
     /// @notice Addresses exempt from sell tax on either side of a transfer.
     mapping(address => bool) public isFeeExempt;
     /// @notice Addresses authorized to update the sell tax.
-    mapping(address => bool) public isTaxAdmin;
 
     event PairUpdated(address indexed pair, bool isPair);
     event FeeExemptUpdated(address indexed account, bool exempt);
     event TaxUpdated(uint16 oldTaxBps, uint16 newTaxBps);
     event TaxWalletUpdated(address indexed previousWallet, address indexed newWallet);
-    event TaxAdminUpdated(address indexed account, bool allowed);
     event BurnerUpdated(address indexed previousBurner, address indexed newBurner);
     event PoolBurned(address indexed pair, uint256 amount);
 
@@ -54,7 +53,6 @@ contract KTB is ERC20, Ownable2Step, Pausable {
     error SameAddress();
     error NotAPair();
     error NotBurner();
-    error NotTaxAdmin();
     error InvalidTaxBps();
     error PoolFloorReached();
     error NothingToBurn();
@@ -150,19 +148,6 @@ contract KTB is ERC20, Ownable2Step, Pausable {
         emit TaxWalletUpdated(previous, newWallet);
     }
 
-    function setSellTaxBps(uint16 newTaxBps) external {
-        if (msg.sender != owner() && !isTaxAdmin[msg.sender]) revert NotTaxAdmin();
-        if (newTaxBps > BPS_DENOMINATOR) revert InvalidTaxBps();
-        emit TaxUpdated(sellTaxBps, newTaxBps);
-        sellTaxBps = newTaxBps;
-    }
-
-    function setTaxAdmin(address account, bool allowed) external onlyOwner {
-        if (account == address(0)) revert ZeroAddress();
-        isTaxAdmin[account] = allowed;
-        emit TaxAdminUpdated(account, allowed);
-    }
-
     function setBurner(address newBurner) external onlyOwner {
         if (newBurner == address(0)) revert ZeroAddress();
         address previous = burner;
@@ -171,12 +156,18 @@ contract KTB is ERC20, Ownable2Step, Pausable {
         emit BurnerUpdated(previous, newBurner);
     }
 
-    function pause() external onlyOwner {
-        _pause();
+    /// @notice Owner can adjust sell tax within [0, MAX_SELL_TAX_BPS].
+    function setSellTaxBps(uint16 newTaxBps) external onlyOwner {
+        if (newTaxBps > MAX_SELL_TAX_BPS) revert InvalidTaxBps();
+        uint16 old = sellTaxBps;
+        sellTaxBps = newTaxBps;
+        emit TaxUpdated(old, newTaxBps);
     }
 
-    function unpause() external onlyOwner {
-        _unpause();
+    /// @notice Owner can mint additional supply at any time; no hard cap.
+    function mint(address to, uint256 amount) external onlyOwner {
+        if (to == address(0)) revert ZeroAddress();
+        _mint(to, amount);
     }
 
     // ---------------------------------------------------------------------
@@ -210,7 +201,7 @@ contract KTB is ERC20, Ownable2Step, Pausable {
     // Transfer hook
     // ---------------------------------------------------------------------
 
-    function _update(address from, address to, uint256 value) internal override whenNotPaused {
+    function _update(address from, address to, uint256 value) internal override {
         if (from == address(0) || to == address(0)) {
             super._update(from, to, value);
             return;

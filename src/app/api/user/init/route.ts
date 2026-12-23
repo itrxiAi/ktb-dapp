@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createUserWithReferrer, createUserIfMissing, getUserByAddress, isEvmAddress, normalizeAddress } from '@/lib/user';
+import { createRootUser, createUserWithReferrer, getUserByAddress, isEvmAddress, normalizeAddress } from '@/lib/user';
 import { ensureUserBalance } from '@/lib/offchain-balance';
 import { apiError } from '@/lib/api';
 import { assertTimestampFresh, verifySignature } from '@/utils/auth';
-import { normalizeReferralCodeInput } from '@/utils/login';
+import { normalizeReferrerAddressInput } from '@/utils/login';
 import { generateOperationHash } from '@/utils/operation';
 import { USER_INIT } from '@/constants';
 
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 
     const timestamp = Number(body.timestamp);
     const signature = String(body.signature || '');
-    const referralCode = normalizeReferralCodeInput(body.referralCode);
+    const referrer = normalizeReferrerAddressInput(body.referrer || body.referrerAddress);
     if (!timestamp || !signature) {
       return NextResponse.json({ error: 'INVALID_SIGNATURE' }, { status: 401 });
     }
@@ -25,18 +25,22 @@ export async function POST(request: NextRequest) {
       operationType: USER_INIT,
       amount: 0,
       walletAddress: address,
-      description: referralCode,
+      description: referrer,
       timestamp,
     });
     const valid = await verifySignature(address, signature, message);
     if (!valid) return NextResponse.json({ error: 'INVALID_SIGNATURE' }, { status: 401 });
 
     const existingUser = await getUserByAddress(address);
-    if (!existingUser && !referralCode) throw new Error('REFERRAL_REQUIRED');
+    const rootAddress = normalizeAddress(process.env.ROOT_USER_ADDRESS || '');
+    const isConfiguredRoot = Boolean(rootAddress && rootAddress === address);
+    if (!existingUser && !referrer && !isConfiguredRoot) throw new Error('REFERRAL_REQUIRED');
 
-    const { user, created } = referralCode
-      ? await createUserWithReferrer(address, referralCode)
-      : await createUserIfMissing(address);
+    const { user, created } = existingUser
+      ? { user: existingUser, created: false }
+      : referrer
+        ? await createUserWithReferrer(address, referrer)
+        : await createRootUser(address);
     await ensureUserBalance(user.address);
     return NextResponse.json({ exist: !created, data: user });
   } catch (error) {

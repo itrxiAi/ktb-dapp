@@ -80,17 +80,11 @@ export async function getDesignatedWalletAddress() {
 }
 
 export async function getUsdtTokenAddress() {
-  return (await getConfigValue('POLYGON_USDT_ADDRESS', POLYGON_USDT_ADDRESS)).toLowerCase();
+  return (await getConfigValue('POLYGON_USDT_ADDRESS', process.env.NEXT_PUBLIC_USDT_ADDRESS || POLYGON_USDT_ADDRESS)).toLowerCase();
 }
 
 export async function getUcardUrl() {
   return await getConfigValue('UCARD_URL', process.env.NEXT_PUBLIC_UCARD_URL || '');
-}
-
-export async function getNodeSaleStartAt() {
-  const value = await getConfigValue('NODE_SALE_START_AT', process.env.NEXT_PUBLIC_NODE_SALE_START_AT || '');
-  const date = value ? new Date(value) : null;
-  return date && !Number.isNaN(date.getTime()) ? date : null;
 }
 
 export interface NodePhaseConfig {
@@ -103,6 +97,21 @@ export interface NodePhaseConfig {
 
 export async function getNodePhaseConfigs(): Promise<NodePhaseConfig[]> {
   return await getJsonConfig<NodePhaseConfig[]>('NODE_PHASES', [...DEFAULT_NODE_PHASES]);
+}
+
+export async function getNodeDailyRateEnabled() {
+  return (await getNumberConfig('NODE_DAILY_RATE_ENABLED', 0)) === 1;
+}
+
+export async function getNodeDailyRate(periodDays: number) {
+  return await getNumberConfig(
+    periodDays === 180 ? 'NODE_DAILY_RATE_180' : 'NODE_DAILY_RATE_360',
+    periodDays === 180 ? 0.01 : 0.015,
+  );
+}
+
+export async function getTaxDistributorAddress() {
+  return (await getConfigValue('TAX_DISTRIBUTOR_ADDRESS', process.env.TAX_DISTRIBUTOR_ADDRESS || ZERO_ADDRESS)).toLowerCase();
 }
 
 export async function getTaxConversionThresholdUsdt() {

@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppKitAccount } from '@reown/appkit/react'
+import { useUiText } from '@/utils/use-ui-text'
 
 type MenuChild = {
   label: string
@@ -76,6 +77,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
   const [stakeOpen, setStakeOpen] = useState(stakeRouteActive)
   const [toastKey, setToastKey] = useState<number | null>(null)
   const { address } = useAppKitAccount()
+  const tt = useUiText()
 
   useEffect(() => {
     if (stakeRouteActive) setStakeOpen(true)
@@ -102,7 +104,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
     <>
       <button
         type="button"
-        aria-label="關閉選單"
+        aria-label={tt('關閉選單')}
         tabIndex={open ? 0 : -1}
         onClick={onClose}
         className={`fixed inset-0 z-20 bg-black/55 ${
@@ -114,7 +116,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="主選單"
+        aria-label={tt('主選單')}
         aria-hidden={!open}
         className={`fixed right-0 top-0 z-50 h-screen w-[207.5px] transform overflow-y-auto bg-[#1b2121] shadow-[-18px_0_42px_rgba(0,0,0,0.45)] transition-transform duration-300 ${
           open ? 'visible translate-x-0' : 'invisible translate-x-full'
@@ -141,7 +143,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
         <div className="flex items-center justify-between px-[15px] pt-[13px]">
           <button
             type="button"
-            aria-label="返回"
+            aria-label={tt('返回')}
             onClick={onClose}
             className="flex h-[21px] w-[21px] items-center justify-center"
           >
@@ -160,18 +162,18 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
               backgroundSize: '100% 100%',
             }}
           >
-            {address ? `${address.slice(0, 4)}...${address.slice(-4)}` : '未連接'}
+            {address ? `${address.slice(0, 4)}...${address.slice(-4)}` : tt('未連接')}
           </div>
         </div>
 
-        <nav className="pt-[20px]" aria-label="主選單項目">
+        <nav className="pt-[20px]" aria-label={tt('主選單項目')}>
           {menuItems.map((item) => {
             const hasChildren = Boolean(item.children?.length)
             const childActive = item.children?.some((child) => isRouteActive(currentPath, child.href)) ?? false
             const active = item.href ? isRouteActive(currentPath, item.href) : childActive
 
             return (
-              <div key={item.label}>
+              <div key={tt(item.label)}>
                 <button
                   type="button"
                   onClick={() => {
@@ -203,7 +205,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                       active ? 'font-bold text-white' : 'text-[#cbcbcb]'
                     }`}
                   >
-                    {item.label}
+                    {tt(item.label)}
                   </span>
                   {hasChildren ? (
                     <Image
@@ -240,7 +242,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                               submenuActive ? 'font-bold text-white' : 'text-[#cbcbcb]'
                             }`}
                           >
-                            {child.label}
+                            {tt(child.label)}
                           </button>
                         )
                       })}
@@ -258,7 +260,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
           role="status"
           className="pointer-events-none fixed left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 rounded-[8px] bg-black/75 px-[18px] py-[10px] text-[14px] leading-none text-white shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
         >
-          即將開放
+          {tt('即將開放')}
         </div>
       ) : null}
     </>

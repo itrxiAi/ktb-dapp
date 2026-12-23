@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { apiError } from '@/lib/api';
+import { getCachedRealtimePerformance, realtimeSnapshotForAddress } from '@/lib/performance-calc';
 
 export async function POST(req: NextRequest) {
   try {
@@ -11,29 +12,24 @@ export async function POST(req: NextRequest) {
     const user = await prisma.user_info.findUnique({ where: { address }, select: { path: true } });
     if (!user?.path) return NextResponse.json({ data: [], total: 0 });
 
-    const rows = await prisma.user_info.findMany({
-      where: isDirect
-        ? { superior: address }
-        : { path: { startsWith: `${user.path}.` } },
-      include: { balance: true },
-      orderBy: { created_at: 'asc' },
-      take: 500,
-    });
-
-    const addresses = rows.map((row) => row.address);
-    const snapshots = await prisma.performance_snapshot.findMany({
-      where: { address: { in: addresses } },
-      orderBy: { created_at: 'desc' },
-      distinct: ['address'],
-    });
-    const snapshotMap = new Map(snapshots.map((row) => [row.address, row]));
+    const [rows, realtime] = await Promise.all([
+      prisma.user_info.findMany({
+        where: isDirect
+          ? { superior: address }
+          : { path: { startsWith: `${user.path}.` } },
+        include: { balance: true },
+        orderBy: { created_at: 'asc' },
+        take: 500,
+      }),
+      getCachedRealtimePerformance(),
+    ]);
 
     return NextResponse.json({
       data: rows.map((row) => ({
         ...row,
         type: 'NORMAL',
         level: row.team_level,
-        snapshot: snapshotMap.get(row.address) || null,
+        snapshot: realtimeSnapshotForAddress(realtime, row.address),
       })),
       total: rows.length,
     });

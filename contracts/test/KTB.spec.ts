@@ -97,25 +97,6 @@ describe('KTB token', () => {
       expect(await ktb.balanceOf(taxWallet.address)).to.equal(0n);
     });
 
-    it('owner and taxAdmin can update tax; new rate applies to sells', async () => {
-      await expect(ktb.connect(owner).setSellTaxBps(500))
-        .to.emit(ktb, 'TaxUpdated')
-        .withArgs(600, 500);
-      await ktb.connect(alice).transfer(pairAddr, 1000n * ONE);
-      expect(await ktb.balanceOf(taxWallet.address)).to.equal(50n * ONE);
-
-      await ktb.connect(owner).setTaxAdmin(bob.address, true);
-      await expect(ktb.connect(bob).setSellTaxBps(600))
-        .to.emit(ktb, 'TaxUpdated')
-        .withArgs(500, 600);
-    });
-
-    it('non tax admin cannot update tax', async () => {
-      await expect(ktb.connect(alice).setSellTaxBps(100)).to.be.revertedWithCustomError(
-        ktb,
-        'NotTaxAdmin',
-      );
-    });
   });
 
   describe('pool burn', () => {
@@ -159,7 +140,7 @@ describe('KTB token', () => {
     });
   });
 
-  describe('admin and pause', () => {
+  describe('admin', () => {
     it('owner can rotate tax wallet and burner with events', async () => {
       await expect(ktb.connect(owner).setTaxWallet(bob.address))
         .to.emit(ktb, 'TaxWalletUpdated')
@@ -171,22 +152,8 @@ describe('KTB token', () => {
         .withArgs(burner.address, alice.address);
     });
 
-    it('pauses transfers and unpauses', async () => {
-      await ktb.connect(owner).pause();
-      await expect(
-        ktb.connect(treasury).transfer(alice.address, 1n * ONE),
-      ).to.be.revertedWithCustomError(ktb, 'EnforcedPause');
-      await ktb.connect(owner).unpause();
-      await ktb.connect(treasury).transfer(alice.address, 1n * ONE);
-      expect(await ktb.balanceOf(alice.address)).to.equal(1n * ONE);
-    });
-
     it('non-owner cannot administer', async () => {
       await expect(ktb.connect(alice).setPair(pairAddr, true)).to.be.revertedWithCustomError(
-        ktb,
-        'OwnableUnauthorizedAccount',
-      );
-      await expect(ktb.connect(alice).pause()).to.be.revertedWithCustomError(
         ktb,
         'OwnableUnauthorizedAccount',
       );

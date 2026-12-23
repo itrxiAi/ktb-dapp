@@ -8,7 +8,7 @@
 html,
 body {
   min-height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--ktb-background);
 }
 

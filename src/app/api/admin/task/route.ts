@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { validateBearerToken } from '@/utils/auth';
 import { initCronJobs, settlement } from '@/tasks';
 import { runIndexer, reconcileStakeMirror, rollbackChainEventsFromBlock } from '@/tasks/indexer';
+import { runHolderSync } from '@/tasks/holderSync';
 import { processTokenPrice } from '@/tasks/tokenPrice';
 import { processNodeRelease } from '@/tasks/nodeRelease';
 import { processPerformanceSnapshot } from '@/tasks/performance';
@@ -34,7 +35,11 @@ export async function POST(req: NextRequest) {
         result = await processTokenPrice();
         break;
       case 'nodeRelease':
-        result = await processNodeRelease();
+        // 指定日期时补跑当天的释放：取该日 UTC 中午作为执行时间，
+        // 对应释放点为当日 UTC+8 09:00。不传日期则按当前时间正常执行。
+        result = await processNodeRelease(
+          year || month || day ? new Date(Date.UTC(y, m - 1, d, 12)) : undefined,
+        );
         break;
       case 'performanceSnapshot':
         result = await processPerformanceSnapshot(new Date(Date.UTC(y, m - 1, d)));
@@ -68,6 +73,9 @@ export async function POST(req: NextRequest) {
         break;
       case 'rewardFundingWatch':
         result = await rewardFundingWatch();
+        break;
+      case 'holderSync':
+        result = await runHolderSync();
         break;
       default:
         return NextResponse.json({ error: 'Invalid function' }, { status: 400 });

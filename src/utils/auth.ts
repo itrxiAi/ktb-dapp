@@ -1,4 +1,3 @@
-import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyMessage } from 'viem';
 import prisma from '@/lib/prisma';
@@ -66,7 +65,3 @@ export function validateBearerToken(req: NextRequest): NextResponse | null {
   return null;
 }
 
-export function randomReferralCode(address: string): string {
-  const hash = crypto.createHash('sha256').update(address.toLowerCase()).digest();
-  return hash.subarray(0, 6).toString('base64url').toUpperCase();
-}

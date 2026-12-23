@@ -41,10 +41,9 @@ const config: HardhatUserConfig = {
     },
   },
   etherscan: {
-    apiKey: {
-      polygon: POLYGONSCAN_API_KEY,
-      polygonAmoy: POLYGONSCAN_API_KEY,
-    },
+    // 单个字符串 key → hardhat-verify 自动走 Etherscan V2 统一 API
+    // （按网络配置对象会走已停用的 V1 各链端点）
+    apiKey: POLYGONSCAN_API_KEY,
   },
   gasReporter: {
     enabled: process.env.REPORT_GAS === 'true',
