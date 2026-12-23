@@ -6,7 +6,7 @@ import { Panel, apiFetch, btnCls, inputCls, yesterdayUtc } from "./common";
 const TASKS = [
   "tokenPrice", "nodeRelease", "stakeAccrual", "performanceSnapshot",
   "rewardSettlement", "settlement", "withdrawalSending", "withdrawalConfirmations",
-  "poolDeflation", "taxConversion", "rewardFundingWatch",
+  "poolDeflation", "taxConversion", "rewardFundingWatch", "holderSync",
 ];
 
 export default function TasksTab({ token, onDone }: { token: string; onDone: () => Promise<void> | void }) {

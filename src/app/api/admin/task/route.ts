@@ -8,6 +8,7 @@ import { processRewardSettlement } from '@/tasks/rewardSettlement';
 import { processStakeAccrualSnapshot } from '@/tasks/stakeAccrual';
 import { handleTxConfirmBatch, handleTxSendingBatch } from '@/tasks/transactions';
 import { executePoolDeflation, executeTaxConversion, rewardFundingWatch } from '@/tasks/keeper';
+import { runHolderSync } from '@/tasks/holderSync';
 import { apiError } from '@/lib/api';
 
 export async function POST(req: NextRequest) {
@@ -62,6 +63,9 @@ export async function POST(req: NextRequest) {
         break;
       case 'rewardFundingWatch':
         result = await rewardFundingWatch();
+        break;
+      case 'holderSync':
+        result = await runHolderSync();
         break;
       default:
         return NextResponse.json({ error: 'Invalid function' }, { status: 400 });

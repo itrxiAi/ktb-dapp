@@ -7,6 +7,7 @@ import UsersTab from "@/components/pages/admin/users-tab";
 import NodesTab from "@/components/pages/admin/nodes-tab";
 import WithdrawalsTab from "@/components/pages/admin/withdrawals-tab";
 import WalletsTab from "@/components/pages/admin/wallets-tab";
+import HoldersTab from "@/components/pages/admin/holders-tab";
 import RewardsTab from "@/components/pages/admin/rewards-tab";
 import NoticesTab from "@/components/pages/admin/notices-tab";
 import BannersTab from "@/components/pages/admin/banners-tab";
@@ -21,6 +22,7 @@ const TABS = [
   { key: "nodes", label: "节点" },
   { key: "withdrawals", label: "提现" },
   { key: "wallets", label: "钱包监控" },
+  { key: "holders", label: "持币监控" },
   { key: "rewards", label: "奖励管理" },
   { key: "notices", label: "公告管理" },
   { key: "banners", label: "轮播管理" },
@@ -143,6 +145,7 @@ export default function AdminPage() {
         {tab === "nodes" && <NodesTab token={token} initialSearch={userNodesSearch} onSummary={setNodeSummary} />}
         {tab === "withdrawals" && <WithdrawalsTab withdrawals={withdrawals} />}
         {tab === "wallets" && <WalletsTab token={token} />}
+        {tab === "holders" && <HoldersTab token={token} />}
         {tab === "rewards" && <RewardsTab token={token} />}
         {tab === "notices" && <NoticesTab token={token} />}
         {tab === "banners" && <BannersTab token={token} />}

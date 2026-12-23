@@ -1,6 +1,7 @@
 import cron from 'node-cron';
 import '@/utils/logger';
 import { getCronConfig } from '@/lib/config';
+import { runHolderSync } from '@/tasks/holderSync';
 import { processTokenPrice } from '@/tasks/tokenPrice';
 import { processNodeRelease } from '@/tasks/nodeRelease';
 import { processPerformanceSnapshot } from '@/tasks/performance';
@@ -40,6 +41,7 @@ export async function initCronJobs() {
     rewardFundingWatchCron,
     stakeAccrualCron,
     taxConversionCron,
+    holderSyncCron,
   ] = await Promise.all([
     getCronConfig('FAST_CRON', '* * * * *'),
     getCronConfig('NODE_RELEASE_CRON', '0 9 * * *'),
@@ -49,12 +51,19 @@ export async function initCronJobs() {
     getCronConfig('REWARD_FUNDING_WATCH_CRON', '0 * * * *'),
     getCronConfig('STAKE_ACCRUAL_CRON', '7 * * * *'),
     getCronConfig('TAX_CONVERSION_CRON', '*/10 * * * *'),
+    getCronConfig('HOLDER_SYNC_CRON', '* * * * *'),
   ]);
 
   cron.schedule(fastCron, async () => {
     await safeRun('tokenPrice', processTokenPrice);
     await safeRun('withdrawalSending', handleTxSendingBatch);
     await safeRun('withdrawalConfirmations', handleTxConfirmBatch);
+  });
+
+  // Holder bootstrap can take minutes, so it is deliberately independent of the
+  // fast pipeline; overlapping minute ticks are skipped inside runHolderSync.
+  cron.schedule(holderSyncCron, async () => {
+    await safeRun('holderSync', runHolderSync);
   });
 
   cron.schedule(nodeReleaseCron, async () => {

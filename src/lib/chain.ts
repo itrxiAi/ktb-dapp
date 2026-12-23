@@ -12,7 +12,7 @@ import {
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { ACTIVE_CHAIN, getActiveChainRpcUrl } from '@/lib/active-chain';
-import { KTB_DECIMALS, NODE_PAYMENT_DEFAULT_CONFIRMATIONS, POLYGON_USDT_DECIMALS, ZERO_ADDRESS } from '@/constants';
+import { CHAIN_CONFIRMATIONS, KTB_DECIMALS, NODE_PAYMENT_DEFAULT_CONFIRMATIONS, POLYGON_USDT_DECIMALS, ZERO_ADDRESS } from '@/constants';
 import { erc20Abi, pairAbi } from '@/lib/abis';
 import { getKtbTokenAddress, getKtbUsdtPairAddress, getUsdtTokenAddress } from '@/lib/config';
 
@@ -35,6 +35,10 @@ export function isConfiguredAddress(address?: string | null): address is string 
 
 export async function getLatestBlockNumber() {
   return await chainPublicClient.getBlockNumber();
+}
+
+export function getConfirmedBlockNumber(latest: bigint, confirmations = CHAIN_CONFIRMATIONS) {
+  return latest > BigInt(confirmations) ? latest - BigInt(confirmations) : BigInt(0);
 }
 
 export interface VerifiedTransfer {
