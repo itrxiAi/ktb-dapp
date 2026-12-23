@@ -106,6 +106,8 @@ export const TEAM_LINE_HOLDING_THRESHOLDS: Record<number, number> = {
 export const NODE_PERIOD_DAYS = [180, 360] as const;
 // Node sale start time — fixed launch parameter; all phase-ladder day counting derives from this.
 export const NODE_SALE_START_AT = '2026-11-16T16:00:00+08:00' as const;
+// Genesis node recruitment lasts 60 days from the sale start; the homepage countdown derives its deadline from this.
+export const GENESIS_SALE_DURATION_DAYS = 60;
 
 export const DEFAULT_NODE_PHASES = [
   { phase: 1, startDay: 0, endDay: 30, discount180: 0.8, discount360: 0.5 },

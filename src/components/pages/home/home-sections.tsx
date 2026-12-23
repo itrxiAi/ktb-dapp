@@ -1,7 +1,7 @@
 "use client";
 
-import { type CSSProperties } from "react";
-import { COINPAY_APPLY_URL } from "@/constants";
+import { useEffect, useState, type CSSProperties } from "react";
+import { COINPAY_APPLY_URL, GENESIS_SALE_DURATION_DAYS, NODE_SALE_START_AT } from "@/constants";
 import {
   ClockIcon,
   GemIcon,
@@ -38,13 +38,37 @@ function GlobalCardApply() {
   );
 }
 
-const countdownItems = [
-  { value: "00", unit: "天" },
-  { value: "20", unit: "時" },
-  { value: "32", unit: "分" },
-];
+// Genesis recruitment deadline = sale start + 60 days. The start string carries its own
+// +08:00 offset, so `new Date(...)` parses it correctly without manual timezone math.
+const GENESIS_SALE_END_MS =
+  new Date(NODE_SALE_START_AT).getTime() + GENESIS_SALE_DURATION_DAYS * 86_400_000;
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
 
 function GenesisCountdownCard() {
+  // now 初始为 0，挂载后才启动计时，避免 SSR/水合时间不一致导致 hydration mismatch
+  const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const remainingMs = now > 0 ? Math.max(0, GENESIS_SALE_END_MS - now) : 0;
+  const ended = now > 0 && remainingMs <= 0;
+  const days = Math.floor(remainingMs / 86_400_000);
+  const hours = Math.floor(remainingMs / 3_600_000) % 24;
+  const minutes = Math.floor(remainingMs / 60_000) % 60;
+
+  const countdownItems = [
+    { value: now > 0 ? pad2(days) : "--", unit: "天" },
+    { value: now > 0 ? pad2(hours) : "--", unit: "時" },
+    { value: now > 0 ? pad2(minutes) : "--", unit: "分" },
+  ];
+
   return (
     <section className="relative mt-5 rounded-[14px] px-[10px] py-6 pl-[15px]" style={cardBg("/static/ktb/7.webp")}>
       <div className="flex items-center justify-between">
@@ -53,7 +77,7 @@ function GenesisCountdownCard() {
           創世節點倒計時
         </h2>
         <div className="rounded-[11px] border border-[#6f1e41] px-2 py-[3.5px] text-[11px] leading-none text-white">
-          進行中
+          {ended ? "已結束" : "進行中"}
         </div>
       </div>
 
