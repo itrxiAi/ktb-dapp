@@ -94,6 +94,12 @@ function formatUsdt(value: number) {
   return String(parseFloat(value.toFixed(6)));
 }
 
+// 阶段卡片数值：截断保留两位小数（不四舍五入）
+function formatTrunc2(value: number) {
+  if (!Number.isFinite(value)) return '--';
+  return (Math.floor(value * 100) / 100).toFixed(2);
+}
+
 function subscriptionCap(subscription: NodeSubscription) {
   const totalValue = Number(subscription.total_value_usdt) || 0;
   const daily = Number(subscription.daily_release) || 0;
@@ -695,25 +701,25 @@ export default function NodePage() {
                 <div className="px-[0.75rem] py-[0.5rem]" style={cardBg('/static/ktb/21.webp')}>
                   <div className="text-[0.6875rem] leading-normal text-white/80">{tt('當前已認購')}</div>
                   <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
-                    {formatUsdt(Number(summary.investUsdt) || 0)}
+                    {formatTrunc2(Number(summary.investUsdt) || 0)}
                   </div>
                 </div>
                 <div className="px-[0.75rem] py-[0.5rem]" style={cardBg('/static/ktb/21.webp')}>
                   <div className="text-[0.6875rem] leading-normal text-white/80">{tt('預計總釋放')}</div>
                   <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
-                    {formatUsdt(Number(summary.totalValueUsdt) || 0)}
+                    {formatTrunc2(Number(summary.totalValueUsdt) || 0)}
                   </div>
                 </div>
                 <div className="px-[0.75rem] py-[0.5rem]" style={cardBg('/static/ktb/21.webp')}>
                   <div className="text-[0.6875rem] leading-normal text-white/80">{tt('今日釋放代幣')}</div>
                   <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
-                    {formatUsdt(Number(summary.todayReleasedToken) || 0)}
+                    {formatTrunc2(Number(summary.todayReleasedToken) || 0)}
                   </div>
                 </div>
                 <div className="px-[0.75rem] py-[0.5rem]" style={cardBg('/static/ktb/21.webp')}>
                   <div className="text-[0.6875rem] leading-normal text-white/80">{tt('可領取釋放代幣')}</div>
                   <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
-                    {formatUsdt(claimable)}
+                    {formatTrunc2(claimable)}
                   </div>
                 </div>
               </div>
