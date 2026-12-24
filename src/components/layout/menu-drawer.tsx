@@ -260,7 +260,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
           role="status"
           className="pointer-events-none fixed left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 rounded-[0.5rem] bg-black/75 px-[1.125rem] py-[0.625rem] text-[0.875rem] leading-none text-white shadow-[0_0.5rem_1.75rem_rgba(0,0,0,0.45)]"
         >
-          {tt('即將開放')}
+          {tt('敬請期待')}
         </div>
       ) : null}
     </>
