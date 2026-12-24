@@ -1,6 +1,6 @@
 import Decimal from 'decimal.js';
 import prisma from '@/lib/prisma';
-import { getCollectionWalletAddress, getNodeDailyRate, getNodeDailyRateEnabled, getNodePhaseConfigs, getPairUsdtAddress } from '@/lib/config';
+import { getCollectionWalletAddress, getKtbTokenAddress, getNodeDailyRate, getNodeDailyRateEnabled, getNodePhaseConfigs, getPairUsdtAddress } from '@/lib/config';
 import { USDT_DECIMALS } from '@/lib/active-chain';
 import { GENESIS_NODE_CAPACITY, GENESIS_NODE_THRESHOLD_USDT, NODE_PERIOD_DAYS, NODE_SALE_START_AT } from '@/constants';
 import { isConfiguredAddress, verifyErc20Transfer } from '@/lib/chain';
@@ -102,9 +102,10 @@ export async function createNodeSubscription(params: {
 
 export async function getNodeOverview(address?: string) {
   const normalized = address?.toLowerCase();
-  const [collectionWallet, usdtTokenAddress, phases, saleStart, qualifiedCount, subscriptions, genesis] = await Promise.all([
+  const [collectionWallet, usdtTokenAddress, ktbTokenAddress, phases, saleStart, qualifiedCount, subscriptions, genesis] = await Promise.all([
     getCollectionWalletAddress(),
     getPairUsdtAddress(),
+    getKtbTokenAddress(),
     getNodePhaseConfigs(),
     Promise.resolve(new Date(NODE_SALE_START_AT)),
     prisma.genesis_node.aggregate({ _sum: { shares: true } }).then((r) => r._sum.shares ?? 0),
@@ -149,6 +150,14 @@ export async function getNodeOverview(address?: string) {
       }
     }
     phaseSummaries = [...byPhase.values()].sort((a, b) => a.phase - b.phase);
+    // KTB 未配置时币价不存在，今日/可领取代币无从计算，归零展示；
+    // 释放任务本身在价格不可用时也会跳过，配置恢复后累计行重新可见
+    if (!isConfiguredAddress(ktbTokenAddress)) {
+      for (const bucket of phaseSummaries as { todayReleasedToken: Decimal; claimableToken: Decimal }[]) {
+        bucket.todayReleasedToken = new Decimal(0);
+        bucket.claimableToken = new Decimal(0);
+      }
+    }
   }
 
   return {
