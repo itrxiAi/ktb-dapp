@@ -151,19 +151,6 @@ model swap_order {
   @@index([status])
 }
 
-model schedule_process {
-  key        String   @id @unique
-  value      String
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-}
-
-model token_holder {
-  address    String   @id
-  balance    String
-  updated_at DateTime @updatedAt
-}
-
 model config {
   key        String   @id @unique
   value      String

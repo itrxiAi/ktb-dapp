@@ -1,37 +1,64 @@
 import { NextResponse } from 'next/server';
 import { getAddress } from 'viem';
-import prisma from '@/lib/prisma';
+import { erc20Abi } from '@/lib/abis';
+import { chainPublicClient, isConfiguredAddress } from '@/lib/chain';
+import { getJsonConfig, getKtbTokenAddress } from '@/lib/config';
 import { apiError } from '@/lib/api';
-
-interface TokenHolderRow {
-  address: string;
-  balance: string;
-}
 
 /**
  * GET /api/token/holders
- * Response: [{ rank, address, balance }] sorted by balance descending.
- * `balance` is the exact raw on-chain wei value (KTB has 18 decimals), serialized
- * as a decimal string so uint256 precision is never lost. `address` is EIP-55 checksum cased.
+ * Top holders among the project-controlled address list (config key
+ * HOLDER_RANK_ADDRESSES, JSON array). Balances are read live on-chain via
+ * balanceOf — no block scanning, no storage table. Returns [] when KTB is not
+ * configured or the list is empty, so the frontend shows its empty state.
+ * `balance` is the exact raw wei value serialized as a decimal string.
  */
+
+const CACHE_MS = 60_000;
+let cache: { rows: unknown[]; expiresAt: number } | null = null;
+
 export async function GET() {
   try {
-    const rows = await prisma.$queryRaw<TokenHolderRow[]>`
-      SELECT "address", "balance"
-      FROM "token_holder"
-      WHERE "balance" <> '0'
-      ORDER BY LENGTH("balance") DESC, "balance" DESC, "address" ASC
-      LIMIT 10
-    `;
+    if (cache && cache.expiresAt > Date.now()) {
+      return NextResponse.json(cache.rows, { headers: { 'Cache-Control': 'no-store' } });
+    }
 
-    return NextResponse.json(
-      rows.map((row, index) => ({
+    const ktbToken = await getKtbTokenAddress();
+    const watchList = await getJsonConfig<string[]>('HOLDER_RANK_ADDRESSES', []);
+    const addresses = Array.isArray(watchList)
+      ? [...new Set(watchList.filter((a) => typeof a === 'string' && isConfiguredAddress(a)).map((a) => a.toLowerCase()))]
+      : [];
+
+    if (!isConfiguredAddress(ktbToken) || !addresses.length) {
+      return NextResponse.json([], { headers: { 'Cache-Control': 'no-store' } });
+    }
+
+    const results = await chainPublicClient.multicall({
+      contracts: addresses.map((owner) => ({
+        address: ktbToken as `0x${string}`,
+        abi: erc20Abi,
+        functionName: 'balanceOf' as const,
+        args: [owner as `0x${string}`],
+      })),
+      allowFailure: true,
+    });
+
+    const rows = results
+      .map((res, index) => ({
+        address: addresses[index],
+        balance: res.status === 'success' ? (res.result as bigint) : 0n,
+      }))
+      .filter((row) => row.balance > 0n)
+      .sort((a, b) => (a.balance > b.balance ? -1 : a.balance < b.balance ? 1 : a.address.localeCompare(b.address)))
+      .slice(0, 10)
+      .map((row, index) => ({
         rank: index + 1,
         address: getAddress(row.address),
-        balance: row.balance,
-      })),
-      { headers: { 'Cache-Control': 'no-store' } },
-    );
+        balance: row.balance.toString(),
+      }));
+
+    cache = { rows, expiresAt: Date.now() + CACHE_MS };
+    return NextResponse.json(rows, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     return apiError(error, 500);
   }
