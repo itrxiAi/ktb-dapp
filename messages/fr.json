@@ -269,6 +269,26 @@
       "text": "Réclamer tout"
     },
     {
+      "source": "領取中…",
+      "text": "Réclamation…"
+    },
+    {
+      "source": "當前已認購",
+      "text": "Souscrit actuel"
+    },
+    {
+      "source": "預計總釋放",
+      "text": "Libération totale est."
+    },
+    {
+      "source": "今日釋放代幣",
+      "text": "Tokens libérés aujourd’hui"
+    },
+    {
+      "source": "可領取釋放代幣",
+      "text": "Tokens réclamables"
+    },
+    {
       "source": "下一輪倒計時： {time}",
       "text": "Prochaine série dans : {time}"
     },

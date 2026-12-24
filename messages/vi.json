@@ -269,6 +269,26 @@
       "text": "Nhận một chạm"
     },
     {
+      "source": "領取中…",
+      "text": "Đang nhận…"
+    },
+    {
+      "source": "當前已認購",
+      "text": "Đã đăng ký"
+    },
+    {
+      "source": "預計總釋放",
+      "text": "Tổng mở khóa dự kiến"
+    },
+    {
+      "source": "今日釋放代幣",
+      "text": "Token mở hôm nay"
+    },
+    {
+      "source": "可領取釋放代幣",
+      "text": "Token có thể nhận"
+    },
+    {
       "source": "下一輪倒計時： {time}",
       "text": "Đếm ngược vòng tiếp theo: {time}"
     },

@@ -269,6 +269,26 @@
       "text": "Alles claimen"
     },
     {
+      "source": "領取中…",
+      "text": "Wird abgeholt…"
+    },
+    {
+      "source": "當前已認購",
+      "text": "Aktuell gezeichnet"
+    },
+    {
+      "source": "預計總釋放",
+      "text": "Gesch. Gesamtfreigabe"
+    },
+    {
+      "source": "今日釋放代幣",
+      "text": "Heute freigegeben"
+    },
+    {
+      "source": "可領取釋放代幣",
+      "text": "Abholbare Tokens"
+    },
+    {
       "source": "下一輪倒計時： {time}",
       "text": "Nächste Runde in: {time}"
     },

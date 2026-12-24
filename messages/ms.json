@@ -269,6 +269,26 @@
       "text": "Tuntut semua"
     },
     {
+      "source": "領取中…",
+      "text": "Sedang menuntut…"
+    },
+    {
+      "source": "當前已認購",
+      "text": "Langganan semasa"
+    },
+    {
+      "source": "預計總釋放",
+      "text": "Anggaran pelepasan"
+    },
+    {
+      "source": "今日釋放代幣",
+      "text": "Token lepas hari ini"
+    },
+    {
+      "source": "可領取釋放代幣",
+      "text": "Token boleh tuntut"
+    },
+    {
       "source": "下一輪倒計時： {time}",
       "text": "Undur pusingan seterusnya: {time}"
     },

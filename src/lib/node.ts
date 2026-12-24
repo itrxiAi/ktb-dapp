@@ -115,12 +115,40 @@ export async function getNodeOverview(address?: string) {
   ]);
 
   let releaseLogs: unknown[] = [];
+  let phaseSummaries: unknown[] = [];
   if (normalized && subscriptions.length) {
-    releaseLogs = await prisma.node_release_log.findMany({
+    const logs = await prisma.node_release_log.findMany({
       where: { subscription_id: { in: subscriptions.map((item) => item.id) } },
       orderBy: { executed_at: 'desc' },
-      take: 100,
     });
+    releaseLogs = logs.slice(0, 100);
+
+    // 今日边界按北京时间日历日（释放每天北京 09:00 执行，executed_at 落在当天）
+    const shifted = new Date(Date.now() + 8 * 3_600_000);
+    const beijingDayStart = new Date(Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate()) - 8 * 3_600_000);
+
+    const byPhase = new Map<number, { phase: number; investUsdt: Decimal; totalValueUsdt: Decimal; todayReleasedToken: Decimal; claimableToken: Decimal }>();
+    for (const sub of subscriptions) {
+      if (!byPhase.has(sub.phase)) {
+        byPhase.set(sub.phase, {
+          phase: sub.phase,
+          investUsdt: new Decimal(0),
+          totalValueUsdt: new Decimal(0),
+          todayReleasedToken: new Decimal(0),
+          claimableToken: new Decimal(0),
+        });
+      }
+      const bucket = byPhase.get(sub.phase)!;
+      bucket.investUsdt = bucket.investUsdt.plus(sub.invest_usdt.toString());
+      bucket.totalValueUsdt = bucket.totalValueUsdt.plus(sub.total_value_usdt.toString());
+      for (const log of logs.filter((item) => item.subscription_id === sub.id)) {
+        if (!log.claimed) bucket.claimableToken = bucket.claimableToken.plus(log.release_token.toString());
+        if (new Date(log.executed_at).getTime() >= beijingDayStart.getTime()) {
+          bucket.todayReleasedToken = bucket.todayReleasedToken.plus(log.release_token.toString());
+        }
+      }
+    }
+    phaseSummaries = [...byPhase.values()].sort((a, b) => a.phase - b.phase);
   }
 
   return {
@@ -134,5 +162,6 @@ export async function getNodeOverview(address?: string) {
     subscriptions,
     genesis,
     releaseLogs,
+    phaseSummaries,
   };
 }

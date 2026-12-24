@@ -1,7 +1,5 @@
 import Decimal from 'decimal.js';
-import { TokenType } from '@prisma/client';
 import prisma from '@/lib/prisma';
-import { creditOffchainBalance } from '@/lib/offchain-balance';
 import { getTokenPrice } from '@/lib/tokenPriceCandle';
 import { getNodeDailyRate, getNodeDailyRateEnabled } from '@/lib/config';
 
@@ -76,15 +74,8 @@ export async function processNodeRelease(executeAt = new Date()) {
           data: {
             released_usdt: nextReleased,
             daily_release: dailyRelease,
-            claimed_token: { increment: releaseToken },
             status: nextReleased.gte(total) ? 'DONE' : 'RELEASING',
           },
-        });
-        await creditOffchainBalance({
-          address: subscription.user_address,
-          tokenType: TokenType.KTB,
-          amount: releaseToken,
-          tx,
         });
       });
       releasedCount++;

@@ -9,9 +9,10 @@ import { isAddress, parseUnits } from 'viem';
 import { ACTIVE_CHAIN_ID, USDT_DECIMALS } from '@/lib/active-chain';
 import { config } from '@/config/wagmi';
 import { erc20Abi } from '@/lib/abis';
-import { NODE_PAYMENT_DEFAULT_CONFIRMATIONS, NODE_SUBSCRIBE, POLYGON_USDT_DECIMALS, ZERO_ADDRESS } from '@/constants';
+import { NODE_CLAIM, NODE_PAYMENT_DEFAULT_CONFIRMATIONS, NODE_SUBSCRIBE, POLYGON_USDT_DECIMALS, ZERO_ADDRESS } from '@/constants';
 import { generateOperationHash } from '@/utils/operation';
 import { useUiText } from '@/utils/use-ui-text';
+import { postWithRetry } from '@/utils/stake-client';
 
 interface NodePhaseConfig {
   phase: number;
@@ -42,6 +43,14 @@ interface NodeReleaseLog {
   executed_at: string;
 }
 
+interface NodePhaseSummary {
+  phase: number;
+  investUsdt: number | string;
+  totalValueUsdt: number | string;
+  todayReleasedToken: number | string;
+  claimableToken: number | string;
+}
+
 interface NodeOverview {
   collectionWallet: string;
   usdtTokenAddress?: string;
@@ -52,6 +61,7 @@ interface NodeOverview {
   thresholdUsdt: number | string;
   subscriptions?: NodeSubscription[];
   releaseLogs?: NodeReleaseLog[];
+  phaseSummaries?: NodePhaseSummary[];
   genesis: {
     qualified: boolean;
     rank: number | null;
@@ -383,6 +393,51 @@ export default function NodePage() {
   const [coreBenefitBefore, ...coreBenefitRest] = coreBenefitCopy.split(CORE_BENEFIT_PERCENT_TOKEN);
   const coreBenefitAfter = coreBenefitRest.join(CORE_BENEFIT_PERCENT_TOKEN);
 
+  const [claimPendingPhase, setClaimPendingPhase] = useState<number | null>(null);
+  const phaseSummaries = useMemo(() => overview?.phaseSummaries ?? [], [overview]);
+
+  const handleClaim = async (phase: number) => {
+    setErrorMessage('');
+    setSuccessMessage('');
+    if (!isConnected || !address) {
+      setErrorMessage(tt('請先連接錢包，連接後請重試'));
+      void open();
+      return;
+    }
+    setClaimPendingPhase(phase);
+    try {
+      const timestamp = Date.now();
+      const message = await generateOperationHash({
+        operationType: NODE_CLAIM,
+        amount: 0,
+        tokenType: 'KTB',
+        walletAddress: address,
+        description: `phase${phase}`,
+        timestamp,
+      });
+      const signature = await signMessageAsync({ message });
+      const result = await postWithRetry('/api/node/claim', {
+        address,
+        phase,
+        timestamp,
+        signature,
+      });
+      if (!result.ok) throw new Error(result.error || tt('領取提交失敗，請重試'));
+      const claimed = Number((result.data as { claimedToken?: unknown } | undefined)?.claimedToken) || 0;
+      setSuccessMessage(tt('領取成功！實際領取 {amount} KTB', { amount: formatUsdt(claimed) }));
+      void fetchOverview();
+    } catch (error) {
+      const rawError = error instanceof Error ? error.message : String(error);
+      if (/reject|denied|cancel|user disapproved/i.test(rawError)) {
+        setErrorMessage(tt('您已取消操作'));
+      } else {
+        setErrorMessage(rawError);
+      }
+    } finally {
+      setClaimPendingPhase(null);
+    }
+  };
+
   const handleSubscribe = async () => {
     setErrorMessage('');
     setSuccessMessage('');
@@ -614,6 +669,57 @@ export default function NodePage() {
             </div>
           </div>
         </section>
+
+        {phaseSummaries.map((summary) => {
+          const claimable = Number(summary.claimableToken) || 0;
+          const claiming = claimPendingPhase === summary.phase;
+          return (
+            <section key={summary.phase} className="mt-[1.125rem] px-[0.75rem] pb-[1rem] pt-[1.1875rem]" style={cardBg('/static/ktb/19.webp')}>
+              <div className="flex items-center justify-between gap-2 px-[0.125rem]">
+                <div className="flex items-center gap-[0.375rem]">
+                  <ProgressIcon />
+                  <h2 className="text-[1rem] font-medium leading-normal text-white">
+                    {phaseLabel(summary.phase, tt, useChineseNumerals)}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  disabled={claiming || claimable <= 0}
+                  onClick={() => void handleClaim(summary.phase)}
+                  className="rounded-[0.75rem] border border-[#b536f2] bg-[#5213a3] px-[0.75rem] py-[0.3125rem] text-[0.6875rem] font-bold leading-normal text-white transition-opacity disabled:opacity-40"
+                >
+                  {claiming ? tt('領取中…') : tt('一鍵領取')}
+                </button>
+              </div>
+              <div className="mt-[0.5625rem] grid grid-cols-2 gap-[0.5rem]">
+                <div className="px-[0.75rem] py-[0.5rem]" style={cardBg('/static/ktb/21.webp')}>
+                  <div className="text-[0.6875rem] leading-normal text-white/80">{tt('當前已認購')}</div>
+                  <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
+                    {formatUsdt(Number(summary.investUsdt) || 0)}
+                  </div>
+                </div>
+                <div className="px-[0.75rem] py-[0.5rem]" style={cardBg('/static/ktb/21.webp')}>
+                  <div className="text-[0.6875rem] leading-normal text-white/80">{tt('預計總釋放')}</div>
+                  <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
+                    {formatUsdt(Number(summary.totalValueUsdt) || 0)}
+                  </div>
+                </div>
+                <div className="px-[0.75rem] py-[0.5rem]" style={cardBg('/static/ktb/21.webp')}>
+                  <div className="text-[0.6875rem] leading-normal text-white/80">{tt('今日釋放代幣')}</div>
+                  <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
+                    {formatUsdt(Number(summary.todayReleasedToken) || 0)}
+                  </div>
+                </div>
+                <div className="px-[0.75rem] py-[0.5rem]" style={cardBg('/static/ktb/21.webp')}>
+                  <div className="text-[0.6875rem] leading-normal text-white/80">{tt('可領取釋放代幣')}</div>
+                  <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
+                    {formatUsdt(claimable)}
+                  </div>
+                </div>
+              </div>
+            </section>
+          );
+        })}
 
         <section className="mt-[1.125rem] px-[0.75rem] pb-[1rem] pt-[1.1875rem]" style={cardBg('/static/ktb/19.webp')}>
           <div className="flex items-center justify-between gap-2 px-[0.125rem]">

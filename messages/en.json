@@ -269,6 +269,26 @@
       "text": "One-tap claim"
     },
     {
+      "source": "領取中…",
+      "text": "Claiming…"
+    },
+    {
+      "source": "當前已認購",
+      "text": "Subscribed"
+    },
+    {
+      "source": "預計總釋放",
+      "text": "Est. total release"
+    },
+    {
+      "source": "今日釋放代幣",
+      "text": "Released today"
+    },
+    {
+      "source": "可領取釋放代幣",
+      "text": "Claimable tokens"
+    },
+    {
       "source": "下一輪倒計時： {time}",
       "text": "Next phase in: {time}"
     },

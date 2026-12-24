@@ -29,6 +29,7 @@ export const NODE_PAYMENT_DEFAULT_CONFIRMATIONS = 2;
 
 export const USER_INIT = 'USER_INIT' as const;
 export const NODE_SUBSCRIBE = 'NODE_SUBSCRIBE' as const;
+export const NODE_CLAIM = 'NODE_CLAIM' as const;
 export const WITHDRAW_OPERATION = 'WITHDRAW' as const;
 export const STAKE_SUBMIT = 'STAKE_SUBMIT' as const;
 export const STAKE_REDEEM = 'STAKE_REDEEM' as const;
