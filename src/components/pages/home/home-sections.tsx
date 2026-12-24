@@ -225,6 +225,7 @@ function HolderRow({ holder }: { holder: HolderDisplayRow }) {
 function TopHoldersCard() {
   const tt = useUiText();
   const [holders, setHolders] = useState<TokenHolder[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -240,7 +241,10 @@ function TopHoldersCard() {
           typeof row?.address === "string" &&
           typeof row?.balance === "string"
         ));
-        if (!cancelled) setHolders(rows);
+        if (!cancelled) {
+          setHolders(rows);
+          setLoaded(true);
+        }
       } catch {
         // Keep the last successful snapshot; initial load/failure stays as placeholder rows.
       }
@@ -256,6 +260,7 @@ function TopHoldersCard() {
     };
   }, []);
 
+  const empty = loaded && holders.length === 0;
   const rows: HolderDisplayRow[] = holders.length
     ? holders.map((holder) => ({
       rank: holder.rank,
@@ -273,9 +278,13 @@ function TopHoldersCard() {
         </h2>
       </div>
       <div className="mt-[0.625rem]">
-        {rows.map((holder) => (
-          <HolderRow key={holder.rank} holder={holder} />
-        ))}
+        {empty ? (
+          <div className="py-[1.5rem] text-center text-xs text-[#c4caec]">{tt("暫無數據")}</div>
+        ) : (
+          rows.map((holder) => (
+            <HolderRow key={holder.rank} holder={holder} />
+          ))
+        )}
       </div>
       <div className="mt-2 h-[0.0313rem] w-full max-w-[19.9375rem] rounded bg-[#3d2477]" />
     </section>
