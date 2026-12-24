@@ -54,7 +54,7 @@
 }
 
 .dark .form-switch input[type="checkbox"].light-switch + label > span:first-child {
-    left: 22px;
+    left: 1.375rem;
 }
 
 /* Custom Swiper styles */
@@ -96,7 +96,7 @@
 }
 
 .tags-1 {
-    animation-delay: calc(30000ms * -0.1); /* -0.1 will make the tag move 76px right (i.e. 768px container size * -0.1) */
+    animation-delay: calc(30000ms * -0.1); /* -0.1 will make the tag move 4.75rem right (i.e. 48rem container size * -0.1) */
 }
 
 .tags-2 {
@@ -141,89 +141,89 @@
   }
 
   to {
-    transform: translateX(768px);
+    transform: translateX(48rem);
   }
 }
 
 /* Custom AOS distance */
 @media screen {
     html:not(.no-js) body [data-aos=fade-up] {
-        -webkit-transform: translate3d(0, 16px, 0);
-        transform: translate3d(0, 16px, 0);
+        -webkit-transform: translate3d(0, 1rem, 0);
+        transform: translate3d(0, 1rem, 0);
     }
 
     html:not(.no-js) body [data-aos=fade-down] {
-        -webkit-transform: translate3d(0, -16px, 0);
-        transform: translate3d(0, -16px, 0);
+        -webkit-transform: translate3d(0, -1rem, 0);
+        transform: translate3d(0, -1rem, 0);
     }
 
     html:not(.no-js) body [data-aos=fade-right] {
-        -webkit-transform: translate3d(-16px, 0, 0);
-        transform: translate3d(-16px, 0, 0);
+        -webkit-transform: translate3d(-1rem, 0, 0);
+        transform: translate3d(-1rem, 0, 0);
     }
 
     html:not(.no-js) body [data-aos=fade-left] {
-        -webkit-transform: translate3d(16px, 0, 0);
-        transform: translate3d(16px, 0, 0);
+        -webkit-transform: translate3d(1rem, 0, 0);
+        transform: translate3d(1rem, 0, 0);
     }
 
     html:not(.no-js) body [data-aos=fade-up-right] {
-        -webkit-transform: translate3d(-16px, 16px, 0);
-        transform: translate3d(-16px, 16px, 0);
+        -webkit-transform: translate3d(-1rem, 1rem, 0);
+        transform: translate3d(-1rem, 1rem, 0);
     }
 
     html:not(.no-js) body [data-aos=fade-up-left] {
-        -webkit-transform: translate3d(16px, 16px, 0);
-        transform: translate3d(16px, 16px, 0);
+        -webkit-transform: translate3d(1rem, 1rem, 0);
+        transform: translate3d(1rem, 1rem, 0);
     }
 
     html:not(.no-js) body [data-aos=fade-down-right] {
-        -webkit-transform: translate3d(-16px, -16px, 0);
-        transform: translate3d(-16px, -16px, 0);
+        -webkit-transform: translate3d(-1rem, -1rem, 0);
+        transform: translate3d(-1rem, -1rem, 0);
     }
 
     html:not(.no-js) body [data-aos=fade-down-left] {
-        -webkit-transform: translate3d(16px, -16px, 0);
-        transform: translate3d(16px, -16px, 0);
+        -webkit-transform: translate3d(1rem, -1rem, 0);
+        transform: translate3d(1rem, -1rem, 0);
     }
 
     html:not(.no-js) body [data-aos=zoom-in-up] {
-        -webkit-transform: translate3d(0, 16px, 0) scale(.6);
-        transform: translate3d(0, 16px, 0) scale(.6);
+        -webkit-transform: translate3d(0, 1rem, 0) scale(.6);
+        transform: translate3d(0, 1rem, 0) scale(.6);
     }
 
     html:not(.no-js) body [data-aos=zoom-in-down] {
-        -webkit-transform: translate3d(0, -16px, 0) scale(.6);
-        transform: translate3d(0, -16px, 0) scale(.6);
+        -webkit-transform: translate3d(0, -1rem, 0) scale(.6);
+        transform: translate3d(0, -1rem, 0) scale(.6);
     }
 
     html:not(.no-js) body [data-aos=zoom-in-right] {
-        -webkit-transform: translate3d(-16px, 0, 0) scale(.6);
-        transform: translate3d(-16px, 0, 0) scale(.6);
+        -webkit-transform: translate3d(-1rem, 0, 0) scale(.6);
+        transform: translate3d(-1rem, 0, 0) scale(.6);
     }
 
     html:not(.no-js) body [data-aos=zoom-in-left] {
-        -webkit-transform: translate3d(16px, 0, 0) scale(.6);
-        transform: translate3d(16px, 0, 0) scale(.6);
+        -webkit-transform: translate3d(1rem, 0, 0) scale(.6);
+        transform: translate3d(1rem, 0, 0) scale(.6);
     }
 
     html:not(.no-js) body [data-aos=zoom-out-up] {
-        -webkit-transform: translate3d(0, 16px, 0) scale(1.2);
-        transform: translate3d(0, 16px, 0) scale(1.2);
+        -webkit-transform: translate3d(0, 1rem, 0) scale(1.2);
+        transform: translate3d(0, 1rem, 0) scale(1.2);
     }
 
     html:not(.no-js) body [data-aos=zoom-out-down] {
-        -webkit-transform: translate3d(0, -16px, 0) scale(1.2);
-        transform: translate3d(0, -16px, 0) scale(1.2);
+        -webkit-transform: translate3d(0, -1rem, 0) scale(1.2);
+        transform: translate3d(0, -1rem, 0) scale(1.2);
     }
 
     html:not(.no-js) body [data-aos=zoom-out-right] {
-        -webkit-transform: translate3d(-16px, 0, 0) scale(1.2);
-        transform: translate3d(-16px, 0, 0) scale(1.2);
+        -webkit-transform: translate3d(-1rem, 0, 0) scale(1.2);
+        transform: translate3d(-1rem, 0, 0) scale(1.2);
     }
 
     html:not(.no-js) body [data-aos=zoom-out-left] {
-        -webkit-transform: translate3d(16px, 0, 0) scale(1.2);
-        transform: translate3d(16px, 0, 0) scale(1.2);
+        -webkit-transform: translate3d(1rem, 0, 0) scale(1.2);
+        transform: translate3d(1rem, 0, 0) scale(1.2);
     }
 }

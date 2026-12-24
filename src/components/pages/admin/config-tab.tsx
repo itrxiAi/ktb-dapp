@@ -35,7 +35,7 @@ export default function ConfigTab({ token, configs, onSaved }: { token: string; 
         </form>
       </Panel>
       <Panel title="当前配置">
-        <div className="max-h-[560px] overflow-auto">
+        <div className="max-h-[35rem] overflow-auto">
           {configs.map((row) => (
             <div key={row.key} onClick={() => editRow(row)} className="cursor-pointer border-b border-white/10 py-2 text-sm hover:bg-white/5">
               <div className="font-mono text-blue-300">{row.key}</div>

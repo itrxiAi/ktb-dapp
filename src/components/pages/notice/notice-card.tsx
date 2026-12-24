@@ -9,7 +9,7 @@ function ClockIcon() {
     <svg
       aria-hidden="true"
       viewBox="0 0 20 20"
-      className="ml-[5.5px] h-[10px] w-[10px] shrink-0"
+      className="ml-[0.3438rem] h-[0.625rem] w-[0.625rem] shrink-0"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -28,9 +28,9 @@ export default async function NoticeCard({ notice }: { notice: ResolvedNoticeIte
   return (
     <Link
       href={`/notice/detail?id=${notice.id}`}
-      className="mb-[15px] flex w-full gap-[10px] rounded-[7px] bg-[#21234a] px-[12.5px] py-[7px] transition-opacity active:opacity-75"
+      className="mb-[0.9375rem] flex w-full gap-[0.625rem] rounded-[0.4375rem] bg-[#21234a] px-[0.7813rem] py-[0.4375rem] transition-opacity active:opacity-75"
     >
-      <span className="block h-[120px] w-[94px] shrink-0 overflow-hidden rounded-lg shadow-[0_0_0_0.5px_rgba(230,90,220,0.6),0_0_7px_rgba(210,70,220,0.35)]">
+      <span className="block h-[7.5rem] w-[5.875rem] shrink-0 overflow-hidden rounded-lg shadow-[0_0_0_0.0313rem_rgba(230,90,220,0.6),0_0_0.4375rem_rgba(210,70,220,0.35)]">
         <Image
           src={notice.pic}
           alt={text(notice.title)}
@@ -40,20 +40,20 @@ export default async function NoticeCard({ notice }: { notice: ResolvedNoticeIte
           className="h-full w-full object-fill"
         />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-[10px] overflow-hidden pt-[3.5px]">
+      <span className="flex min-w-0 flex-1 flex-col gap-[0.625rem] overflow-hidden pt-[0.2188rem]">
         <span className="flex items-center text-[#c2cbdc]">
-          <span className="flex h-[25.5px] shrink-0 items-center rounded-[4.5px] bg-[#161a47] px-[8.5px] text-[11px] leading-none text-[#4c7cf7]">
+          <span className="flex h-[1.5938rem] shrink-0 items-center rounded-[0.2813rem] bg-[#161a47] px-[0.5313rem] text-[0.6875rem] leading-none text-[#4c7cf7]">
             {tt(noticeTypeLabels[notice.type])}
           </span>
           <ClockIcon />
-          <span className="ml-1 whitespace-nowrap text-[10px] leading-none">
+          <span className="ml-1 whitespace-nowrap text-[0.625rem] leading-none">
             {notice.createdAt}
           </span>
         </span>
-        <span className="line-clamp-2 text-[14px] leading-normal text-white">
+        <span className="line-clamp-2 text-[0.875rem] leading-normal text-white">
           {text(notice.title)}
         </span>
-        <span className="mt-[4.5px] line-clamp-3 text-[11px] leading-normal text-[#c8cce2]">
+        <span className="mt-[0.2813rem] line-clamp-3 text-[0.6875rem] leading-normal text-[#c8cce2]">
           {text(notice.summary)}
         </span>
       </span>

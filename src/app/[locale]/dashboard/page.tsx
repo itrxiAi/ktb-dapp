@@ -30,7 +30,7 @@ interface FlowRecord {
 }
 
 const panelClass =
-  "box-border rounded-[10px] border border-[rgba(216,203,252,0.95)] bg-[linear-gradient(145deg,rgba(23,15,104,0.88),rgba(5,10,73,0.94))] shadow-[inset_0_0_10px_rgba(128,80,255,0.65),inset_0_0_3px_rgba(190,185,255,0.5),0_0_7px_rgba(130,100,255,0.55),0_0_16px_rgba(110,90,255,0.22)]";
+  "box-border rounded-[0.625rem] border border-[rgba(216,203,252,0.95)] bg-[linear-gradient(145deg,rgba(23,15,104,0.88),rgba(5,10,73,0.94))] shadow-[inset_0_0_0.625rem_rgba(128,80,255,0.65),inset_0_0_0.1875rem_rgba(190,185,255,0.5),0_0_0.4375rem_rgba(130,100,255,0.55),0_0_1rem_rgba(110,90,255,0.22)]";
 
 const FLOW_TYPE_KEYS: Record<string, string> = {
   STAKE_REWARD: "質押收益",
@@ -89,7 +89,7 @@ function formatAxisDate(timestamp: number): string {
 
 function ChartIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
+    <svg width="0.875rem" height="0.875rem" viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
       <defs>
         <linearGradient id="dashboard-chart-icon" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f4c8ff" />
@@ -108,7 +108,7 @@ function ChartIcon() {
 
 function TransactionsIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 29 28" aria-hidden="true" className="shrink-0">
+    <svg width="0.875rem" height="0.875rem" viewBox="0 0 29 28" aria-hidden="true" className="shrink-0">
       <defs>
         <linearGradient id="dashboard-transactions-icon" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f4c8ff" />
@@ -124,7 +124,7 @@ function TransactionsIcon() {
 
 function ChevronDownIcon() {
   return (
-    <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true" className="shrink-0">
+    <svg width="0.5625rem" height="0.375rem" viewBox="0 0 9 6" aria-hidden="true" className="shrink-0">
       <path d="M1.3 1.2l3.2 3.2 3.2-3.2" fill="none" stroke="#b8bdcf" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -132,7 +132,7 @@ function ChevronDownIcon() {
 
 function SectionTitle({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-[6px] text-[16px] font-semibold leading-normal text-white">
+    <div className="flex items-center gap-[0.375rem] text-[1rem] font-semibold leading-normal text-white">
       {icon}
       <span>{children}</span>
     </div>
@@ -332,7 +332,7 @@ export default function DashboardPage() {
 
   return (
     <div
-      className="mx-auto min-h-screen w-full max-w-[430px] bg-[#08064d] px-[15px] pb-[15px] text-white"
+      className="mx-auto min-h-screen w-full max-w-[26.875rem] bg-[#08064d] px-[0.9375rem] pb-[0.9375rem] text-white"
       style={{
         backgroundImage: "linear-gradient(145deg, rgba(30, 0, 92, 0.18), rgba(0, 5, 63, 0.42))",
         backgroundPosition: "center top",
@@ -340,31 +340,31 @@ export default function DashboardPage() {
         backgroundSize: "cover",
       }}
     >
-      <section className="grid grid-cols-2 gap-x-[11px] gap-y-[15px]">
+      <section className="grid grid-cols-2 gap-x-[0.6875rem] gap-y-[0.9375rem]">
         {stats.map((item) => (
           <div
             key={item.label}
-            className={`${panelClass} flex h-[85px] flex-col items-center justify-center overflow-hidden whitespace-nowrap px-[6px]`}
+            className={`${panelClass} flex h-[5.3125rem] flex-col items-center justify-center overflow-hidden whitespace-nowrap px-[0.375rem]`}
           >
-            <div className="mb-[9px] text-[13px] leading-normal text-[#b8bdcf]">{tt(item.label)}</div>
-            <div className="max-w-full overflow-hidden text-ellipsis text-[15px] leading-[1.2] text-[#18e9ed]">
+            <div className="mb-[0.5625rem] text-[0.8125rem] leading-normal text-[#b8bdcf]">{tt(item.label)}</div>
+            <div className="max-w-full overflow-hidden text-ellipsis text-[0.9375rem] leading-[1.2] text-[#18e9ed]">
               {item.value}
             </div>
           </div>
         ))}
       </section>
 
-      <section className={`${panelClass} mt-[15px] px-[13px] pb-[15px] pt-[14px]`}>
+      <section className={`${panelClass} mt-[0.9375rem] px-[0.8125rem] pb-[0.9375rem] pt-[0.875rem]`}>
         <SectionTitle icon={<ChartIcon />}>{tt("價格走勢")}</SectionTitle>
 
-        <div className="mt-[15px] flex h-[180px]">
-          <div className="flex h-[135px] w-[66px] flex-col justify-between text-[11px] font-semibold leading-normal text-[#aeb1c9]">
+        <div className="mt-[0.9375rem] flex h-[11.25rem]">
+          <div className="flex h-[8.4375rem] w-[4.125rem] flex-col justify-between text-[0.6875rem] font-semibold leading-normal text-[#aeb1c9]">
             {(chart.empty || chart.loading ? ["--", "--", "--", "--"] : chart.yLabels || []).map((label, index) => (
               <span key={index}>{label}</span>
             ))}
           </div>
 
-          <div className="relative mt-[5px] h-[135px] flex-1 border-b border-b-[rgba(110,111,170,0.25)]">
+          <div className="relative mt-[0.3125rem] h-[8.4375rem] flex-1 border-b border-b-[rgba(110,111,170,0.25)]">
             <div className="absolute left-0 right-0 top-0 h-px bg-[rgba(148,145,192,0.2)]" />
             <div className="absolute left-0 right-0 top-1/4 h-px bg-[rgba(148,145,192,0.2)]" />
             <div className="absolute left-0 right-0 top-[55%] h-px bg-[rgba(148,145,192,0.2)]" />
@@ -389,12 +389,12 @@ export default function DashboardPage() {
             ) : null}
 
             {!chart.loading && chart.empty ? (
-              <div className="absolute inset-0 flex items-center justify-center text-[12px] leading-normal text-[#aeb1c9]">
+              <div className="absolute inset-0 flex items-center justify-center text-[0.75rem] leading-normal text-[#aeb1c9]">
                 {tt("暫無數據")}
               </div>
             ) : null}
 
-            <div className="absolute left-0 right-0 top-[calc(100%+9px)] flex justify-around whitespace-nowrap text-[12px] font-semibold leading-normal text-[#aeb1c9]">
+            <div className="absolute left-0 right-0 top-[calc(100%+0.5625rem)] flex justify-around whitespace-nowrap text-[0.75rem] font-semibold leading-normal text-[#aeb1c9]">
               {(chart.empty || chart.loading ? ["--", "--", "--", "--"] : chart.xLabels || []).map((label, index) => (
                 <span key={index}>{label}</span>
               ))}
@@ -403,14 +403,14 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section className={`${panelClass} mt-[15px] px-[14px] pb-[15px] pt-[11px]`}>
-        <div className="mb-[10px] flex items-center justify-between">
+      <section className={`${panelClass} mt-[0.9375rem] px-[0.875rem] pb-[0.9375rem] pt-[0.6875rem]`}>
+        <div className="mb-[0.625rem] flex items-center justify-between">
           <SectionTitle icon={<TransactionsIcon />}>{tt("資金流水")}</SectionTitle>
           <div className="relative">
             <button
               type="button"
               onClick={() => setFilterOpen((open) => !open)}
-              className="flex items-center gap-[5px] rounded-[20px] border-[0.5px] border-[rgba(205,190,255,0.75)] bg-transparent px-[9px] py-[3px] text-[12px] leading-normal text-[#b8bdcf]"
+              className="flex items-center gap-[0.3125rem] rounded-[1.25rem] border-[0.5px] border-[rgba(205,190,255,0.75)] bg-transparent px-[0.5625rem] py-[0.1875rem] text-[0.75rem] leading-normal text-[#b8bdcf]"
             >
               {filterType === "ALL" ? tt("類型") : tt(activeFilterLabel)}
               <ChevronDownIcon />
@@ -423,7 +423,7 @@ export default function DashboardPage() {
               />
             ) : null}
             {filterOpen ? (
-              <div className="absolute right-0 top-[calc(100%+6px)] z-20 min-w-[96px] overflow-hidden rounded-[8px] border border-[rgba(205,190,255,0.75)] bg-[#17105f] shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
+              <div className="absolute right-0 top-[calc(100%+0.375rem)] z-20 min-w-[6rem] overflow-hidden rounded-[0.5rem] border border-[rgba(205,190,255,0.75)] bg-[#17105f] shadow-[0_0.25rem_0.875rem_rgba(0,0,0,0.45)]">
                 {FILTER_OPTIONS.map((option) => (
                   <button
                     key={option.value}
@@ -432,7 +432,7 @@ export default function DashboardPage() {
                       setFilterType(option.value);
                       setFilterOpen(false);
                     }}
-                    className={`block w-full whitespace-nowrap px-[12px] py-[8px] text-left text-[12px] leading-normal ${
+                    className={`block w-full whitespace-nowrap px-[0.75rem] py-[0.5rem] text-left text-[0.75rem] leading-normal ${
                       filterType === option.value ? "bg-[rgba(130,100,255,0.28)] text-[#18e9ed]" : "text-[#b8bdcf]"
                     }`}
                   >
@@ -447,16 +447,16 @@ export default function DashboardPage() {
         {filteredFlows.length ? (
           <div>
             {filteredFlows.map((flow) => (
-              <div key={flow.id} className="flex items-center justify-between border-t border-t-[rgba(110,111,170,0.18)] py-[10px] first:border-t-0">
+              <div key={flow.id} className="flex items-center justify-between border-t border-t-[rgba(110,111,170,0.18)] py-[0.625rem] first:border-t-0">
                 <div className="min-w-0">
-                  <div className="text-[13px] leading-normal text-white">{tt(FLOW_TYPE_KEYS[flow.source_type] || flow.source_type)}</div>
-                  <div className="mt-[4px] text-[11px] leading-normal text-[#aeb1c9]">{formatFlowTime(flow.created_at)}</div>
+                  <div className="text-[0.8125rem] leading-normal text-white">{tt(FLOW_TYPE_KEYS[flow.source_type] || flow.source_type)}</div>
+                  <div className="mt-[0.25rem] text-[0.6875rem] leading-normal text-[#aeb1c9]">{formatFlowTime(flow.created_at)}</div>
                 </div>
                 <div className="shrink-0 text-right">
-                  <div className="text-[14px] font-semibold leading-normal text-[#18e9ed]">
+                  <div className="text-[0.875rem] font-semibold leading-normal text-[#18e9ed]">
                     +{formatAmount(toNum(flow.amount), 4)} {flow.asset || "KTB"}
                   </div>
-                  <div className="mt-[4px] text-[11px] leading-normal text-[#aeb1c9]">
+                  <div className="mt-[0.25rem] text-[0.6875rem] leading-normal text-[#aeb1c9]">
                     ≈{formatAmount(toNum(flow.amount_usdt), 2)} USDT
                   </div>
                 </div>
@@ -464,7 +464,7 @@ export default function DashboardPage() {
             ))}
           </div>
         ) : (
-          <div className="pb-[10px] pt-[20px] text-center text-[12px] leading-normal text-[#aeb1c9]">
+          <div className="pb-[0.625rem] pt-[1.25rem] text-center text-[0.75rem] leading-normal text-[#aeb1c9]">
             {!isConnected || flowsLoaded ? tt("暫無資金流水") : tt("載入中...")}
           </div>
         )}

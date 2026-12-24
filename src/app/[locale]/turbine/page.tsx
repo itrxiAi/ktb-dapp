@@ -32,13 +32,13 @@ const panelStyle: CSSProperties = {
   background:
     "linear-gradient(145deg, rgba(23, 15, 104, 0.9), rgba(5, 10, 73, 0.96))",
   boxShadow:
-    "inset 0 0 9px rgba(163, 33, 255, 0.55), 0 0 6px rgba(160, 43, 255, 0.35)",
+    "inset 0 0 0.5625rem rgba(163, 33, 255, 0.55), 0 0 0.375rem rgba(160, 43, 255, 0.35)",
 };
 
 const insetBoxStyle: CSSProperties = {
   border: "1px solid rgba(158, 118, 255, 0.8)",
   background: "rgba(7, 14, 75, 0.75)",
-  boxShadow: "inset 0 0 6px rgba(100, 54, 220, 0.25)",
+  boxShadow: "inset 0 0 0.375rem rgba(100, 54, 220, 0.25)",
 };
 
 const actionButtonStyle: CSSProperties = {
@@ -47,8 +47,8 @@ const actionButtonStyle: CSSProperties = {
 
 function HeadingIcon({ src, alt }: { src: string; alt: string }) {
   return (
-    <span className="relative block h-[17px] w-[17px] shrink-0">
-      <Image src={src} alt={alt} fill sizes="17px" className="object-contain" />
+    <span className="relative block h-[1.0625rem] w-[1.0625rem] shrink-0">
+      <Image src={src} alt={alt} fill sizes="1.0625rem" className="object-contain" />
     </span>
   );
 }
@@ -69,8 +69,8 @@ function SectionHeading({
   const tt = useUiText();
 
   return (
-    <div className={`mb-[11px] flex items-center justify-between gap-2 ${className}`}>
-      <div className="flex min-w-0 items-center justify-start gap-[6px] text-[16px] font-semibold text-white">
+    <div className={`mb-[0.6875rem] flex items-center justify-between gap-2 ${className}`}>
+      <div className="flex min-w-0 items-center justify-start gap-[0.375rem] text-[1rem] font-semibold text-white">
         <HeadingIcon src={icon} alt="" />
         <span className="whitespace-nowrap">{title}</span>
         {onHelp ? (
@@ -78,7 +78,7 @@ function SectionHeading({
             type="button"
             aria-label={tt("渦輪規則說明")}
             onClick={onHelp}
-            className="flex h-[13px] w-[13px] shrink-0 items-center justify-center rounded-full border border-[#c8c4e7] text-[10px] font-normal leading-none text-[#c8c4e7]"
+            className="flex h-[0.8125rem] w-[0.8125rem] shrink-0 items-center justify-center rounded-full border border-[#c8c4e7] text-[0.625rem] font-normal leading-none text-[#c8c4e7]"
           >
             ?
           </button>
@@ -103,39 +103,39 @@ function RulesModal({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[10000] box-border px-[15px] pb-5 pt-[178px]"
+      className="fixed inset-0 z-[10000] box-border px-[0.9375rem] pb-5 pt-[11.125rem]"
       style={{ background: "rgba(0, 0, 18, 0.72)" }}
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="mx-auto max-h-[calc(100vh-198px)] w-full max-w-[430px] overflow-y-auto rounded-[18px] px-[15px] pb-[26px] pt-[15px]"
-        style={{ background: "#1a1c56", boxShadow: "0 9px 27px rgba(17, 4, 70, 0.35)" }}
+        className="mx-auto max-h-[calc(100vh-12.375rem)] w-full max-w-[26.875rem] overflow-y-auto rounded-[1.125rem] px-[0.9375rem] pb-[1.625rem] pt-[0.9375rem]"
+        style={{ background: "#1a1c56", boxShadow: "0 0.5625rem 1.6875rem rgba(17, 4, 70, 0.35)" }}
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={tt("渦輪規則說明")}
       >
-        <div className="relative flex min-h-[33px] items-center justify-center">
-          <h2 className="text-center text-[14px] font-semibold leading-[1.4] text-white">{tt("渦輪規則說明")}</h2>
+        <div className="relative flex min-h-[2.0625rem] items-center justify-center">
+          <h2 className="text-center text-[0.875rem] font-semibold leading-[1.4] text-white">{tt("渦輪規則說明")}</h2>
           <button
             type="button"
             aria-label={tt("關閉")}
             onClick={onClose}
-            className="absolute right-0 top-[-3px] h-7 w-7 rounded-full bg-[#787b9f]"
+            className="absolute right-0 top-[-0.1875rem] h-7 w-7 rounded-full bg-[#787b9f]"
           >
-            <span className="absolute left-[6.5px] top-[13px] h-0.5 w-[15px] rotate-45 rounded-sm bg-[#171953]" />
-            <span className="absolute left-[6.5px] top-[13px] h-0.5 w-[15px] -rotate-45 rounded-sm bg-[#171953]" />
+            <span className="absolute left-[0.4063rem] top-[0.8125rem] h-0.5 w-[0.9375rem] rotate-45 rounded-sm bg-[#171953]" />
+            <span className="absolute left-[0.4063rem] top-[0.8125rem] h-0.5 w-[0.9375rem] -rotate-45 rounded-sm bg-[#171953]" />
           </button>
         </div>
 
-        <div className="mt-[15px]">
+        <div className="mt-[0.9375rem]">
           {rules.map((rule) => (
-            <div key={rule} className="mt-4 flex items-start gap-[7px] first:mt-0">
-              <span className="mt-[3.5px] flex h-[11px] w-[11px] shrink-0 items-center justify-center rounded-full bg-[#59e866] text-[8.5px] font-extrabold leading-[11px] text-[#171953]">
+            <div key={rule} className="mt-4 flex items-start gap-[0.4375rem] first:mt-0">
+              <span className="mt-[0.2188rem] flex h-[0.6875rem] w-[0.6875rem] shrink-0 items-center justify-center rounded-full bg-[#59e866] text-[0.5313rem] font-extrabold leading-[0.6875rem] text-[#171953]">
                 ✓
               </span>
-              <p className="flex-1 text-[11px] leading-[1.55] text-[#aeb5d0]">{rule}</p>
+              <p className="flex-1 text-[0.6875rem] leading-[1.55] text-[#aeb5d0]">{rule}</p>
             </div>
           ))}
         </div>
@@ -248,49 +248,49 @@ export default function TurbinePage() {
   };
 
   return (
-    <div className="min-h-screen pb-[15px] text-white" style={pageStyle}>
-      <div className="mx-auto w-full max-w-[430px] px-[15px]">
-        <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
+    <div className="min-h-screen pb-[0.9375rem] text-white" style={pageStyle}>
+      <div className="mx-auto w-full max-w-[26.875rem] px-[0.9375rem]">
+        <section className="mb-[0.9375rem] box-border rounded-[0.625rem] p-[0.8125rem]" style={panelStyle}>
           <SectionHeading icon="/static/turbine/1.webp" title={tt("渦輪收益概覽")} onHelp={() => setRulesOpen(true)}>
-            <div className="box-border flex h-6 min-w-[50px] shrink-0 items-center justify-center gap-1 rounded-[15px] px-2 text-[12px] text-[#bd6bff]" style={{ background: "rgba(99, 48, 166, 0.42)" }}>
+            <div className="box-border flex h-6 min-w-[3.125rem] shrink-0 items-center justify-center gap-1 rounded-[0.9375rem] px-2 text-[0.75rem] text-[#bd6bff]" style={{ background: "rgba(99, 48, 166, 0.42)" }}>
               {tt("實時")}
             </div>
           </SectionHeading>
 
-          <div className="grid grid-cols-2 gap-[9px]">
-            <div className="box-border min-h-[68px] rounded-lg px-3 py-[10px]" style={insetBoxStyle}>
-              <div className="text-[12px] text-[#b8bfd5]">{tt("可領取渦輪收益")}</div>
-              <div className="mt-[10px] whitespace-nowrap text-[17px] text-[#18e9ed]">
-                {formatToken(totalUnclaimed, 4)} <span className="text-[12px] text-[#aeb5cc]">KTB</span>
+          <div className="grid grid-cols-2 gap-[0.5625rem]">
+            <div className="box-border min-h-[4.25rem] rounded-lg px-3 py-[0.625rem]" style={insetBoxStyle}>
+              <div className="text-[0.75rem] text-[#b8bfd5]">{tt("可領取渦輪收益")}</div>
+              <div className="mt-[0.625rem] whitespace-nowrap text-[1.0625rem] text-[#18e9ed]">
+                {formatToken(totalUnclaimed, 4)} <span className="text-[0.75rem] text-[#aeb5cc]">KTB</span>
               </div>
             </div>
-            <div className="box-border min-h-[68px] rounded-lg px-3 py-[10px]" style={insetBoxStyle}>
-              <div className="text-[12px] text-[#b8bfd5]">{tt("已領取渦輪收益")}</div>
-              <div className="mt-[10px] whitespace-nowrap text-[17px] text-[#ffe600]">
-                {formatToken(totalClaimed, 4)} <span className="text-[12px] text-[#aeb5cc]">KTB</span>
+            <div className="box-border min-h-[4.25rem] rounded-lg px-3 py-[0.625rem]" style={insetBoxStyle}>
+              <div className="text-[0.75rem] text-[#b8bfd5]">{tt("已領取渦輪收益")}</div>
+              <div className="mt-[0.625rem] whitespace-nowrap text-[1.0625rem] text-[#ffe600]">
+                {formatToken(totalClaimed, 4)} <span className="text-[0.75rem] text-[#aeb5cc]">KTB</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-[10px] box-border rounded-lg px-3 pb-[13px] pt-[11px]" style={insetBoxStyle}>
-            <div className="text-[12px] text-[#b8bfd5]">{tt("領取方式")}</div>
-            <div className="mt-[9px] text-[11.5px] leading-[1.6] text-[#aeb5cc]">
+          <div className="mt-[0.625rem] box-border rounded-lg px-3 pb-[0.8125rem] pt-[0.6875rem]" style={insetBoxStyle}>
+            <div className="text-[0.75rem] text-[#b8bfd5]">{tt("領取方式")}</div>
+            <div className="mt-[0.5625rem] text-[0.7188rem] leading-[1.6] text-[#aeb5cc]">
               {tt("OTC 買入後即可領取可領收益，無需再提交鏈上交易。")}
             </div>
           </div>
         </section>
 
-        <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
+        <section className="mb-[0.9375rem] box-border rounded-[0.625rem] p-[0.8125rem]" style={panelStyle}>
           <SectionHeading icon="/static/turbine/3.webp" title={tt("渦輪領取")} />
 
-          <div className="box-border rounded-lg px-[10px] pb-[10px] pt-[11px]" style={insetBoxStyle}>
-            <div className="mb-[9px] flex items-center justify-between gap-2 text-[13px] text-[#b8bfd5]">
+          <div className="box-border rounded-lg px-[0.625rem] pb-[0.625rem] pt-[0.6875rem]" style={insetBoxStyle}>
+            <div className="mb-[0.5625rem] flex items-center justify-between gap-2 text-[0.8125rem] text-[#b8bfd5]">
               <span>{tt("領取數量")}</span>
               <span className="text-[#bd5cff]">
                 {tt("可提額度：{amount} KTB", { amount: formatToken(claimableAmount, 4) })}
               </span>
             </div>
-            <div className="flex h-9 items-center rounded-md border-[0.5px] border-[rgba(150,134,255,0.8)] pl-[9px] pr-[3px]">
+            <div className="flex h-9 items-center rounded-md border-[0.5px] border-[rgba(150,134,255,0.8)] pl-[0.5625rem] pr-[0.1875rem]">
               <input
                 aria-label={tt("領取數量")}
                 type="number"
@@ -300,46 +300,46 @@ export default function TurbinePage() {
                   setErrorMessage("");
                   setAmount(event.target.value);
                 }}
-                className="min-w-0 flex-1 border-none bg-transparent text-[16px] text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="min-w-0 flex-1 border-none bg-transparent text-[1rem] text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <button
                 type="button"
                 onClick={handleMax}
-                className="rounded-[5px] bg-[#b64dff] px-[13px] py-[7px] text-[13px] text-white"
+                className="rounded-[0.3125rem] bg-[#b64dff] px-[0.8125rem] py-[0.4375rem] text-[0.8125rem] text-white"
               >
                 MAX
               </button>
             </div>
           </div>
 
-          <div className="mt-[10px] box-border rounded-lg px-[10px] py-2" style={insetBoxStyle}>
-            <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
+          <div className="mt-[0.625rem] box-border rounded-lg px-[0.625rem] py-2" style={insetBoxStyle}>
+            <div className="flex min-h-7 items-center justify-between gap-[0.625rem] text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt("領取條件")}</span>
               <span className="max-w-[55%] text-right text-white">{tt("後台 OTC 買入記錄")}</span>
             </div>
-            <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
+            <div className="flex min-h-7 items-center justify-between gap-[0.625rem] text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt("OTC 可用額度")}</span>
               <span className="max-w-[55%] text-right text-white">{formatToken(availableQuota, 4)} KTB</span>
             </div>
-            <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
+            <div className="flex min-h-7 items-center justify-between gap-[0.625rem] text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt("實際領取數量")}</span>
               <span className="max-w-[55%] text-right text-white">{tt("以 OTC 可用額度與可領收益較小者為準")}</span>
             </div>
           </div>
 
           {errorMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{tt(errorMessage)}</div>
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#ff6b81]">{tt(errorMessage)}</div>
           ) : null}
           {successMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{tt(successMessage)}</div>
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#59e866]">{tt(successMessage)}</div>
           ) : null}
 
-          <div className="mt-[11px] flex items-center gap-3">
+          <div className="mt-[0.6875rem] flex items-center gap-3">
             <button
               type="button"
               disabled={pending}
               onClick={handleClaim}
-              className={`box-border flex min-h-8 flex-1 items-center justify-center rounded-[20px] px-[6px] py-[5px] text-center text-[14px] font-semibold text-white ${pending ? "opacity-[0.45]" : ""}`}
+              className={`box-border flex min-h-8 flex-1 items-center justify-center rounded-[1.25rem] px-[0.375rem] py-[0.3125rem] text-center text-[0.875rem] font-semibold text-white ${pending ? "opacity-[0.45]" : ""}`}
               style={actionButtonStyle}
             >
               {pending ? tt("處理中…") : tt("確認領取")}
@@ -347,17 +347,17 @@ export default function TurbinePage() {
           </div>
         </section>
 
-        <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
-          <SectionHeading icon="/static/turbine/4.webp" title={tt("渦輪記錄")} className="mb-[10px]">
-            <div className="text-[12px] text-white">{tt("最近 {count} 條", { count: Math.min(claims.length, 5) })}</div>
+        <section className="mb-[0.9375rem] box-border rounded-[0.625rem] p-[0.8125rem]" style={panelStyle}>
+          <SectionHeading icon="/static/turbine/4.webp" title={tt("渦輪記錄")} className="mb-[0.625rem]">
+            <div className="text-[0.75rem] text-white">{tt("最近 {count} 條", { count: Math.min(claims.length, 5) })}</div>
           </SectionHeading>
           {claims.length === 0 ? (
-            <div className="py-[15px] text-center text-[12px] text-[#aeb5cc]">{tt("暫無記錄")}</div>
+            <div className="py-[0.9375rem] text-center text-[0.75rem] text-[#aeb5cc]">{tt("暫無記錄")}</div>
           ) : (
-            <div className="flex flex-col gap-[8px]">
+            <div className="flex flex-col gap-[0.5rem]">
               {claims.slice(0, 5).map((claim) => (
-                <div key={claim.id} className="box-border rounded-lg px-[10px] py-[8px]" style={insetBoxStyle}>
-                  <div className="flex items-center justify-between gap-[10px] text-[12px]">
+                <div key={claim.id} className="box-border rounded-lg px-[0.625rem] py-[0.5rem]" style={insetBoxStyle}>
+                  <div className="flex items-center justify-between gap-[0.625rem] text-[0.75rem]">
                     <span className="text-[#b8bfd5]">{formatTime(claim.created_at)}</span>
                     <span className="text-[#18e9ed]">+{formatToken(claim.amount, 4)} KTB</span>
                   </div>

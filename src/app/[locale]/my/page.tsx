@@ -37,13 +37,13 @@ const pageStyle: CSSProperties = {
 const panelStyle: CSSProperties = {
   border: "1px solid rgba(235, 208, 255, 0.95)",
   background: "linear-gradient(145deg, rgba(23, 15, 104, 0.9), rgba(5, 10, 73, 0.96))",
-  boxShadow: "inset 0 0 9px rgba(163, 33, 255, 0.55), 0 0 6px rgba(160, 43, 255, 0.35)",
+  boxShadow: "inset 0 0 0.5625rem rgba(163, 33, 255, 0.55), 0 0 0.375rem rgba(160, 43, 255, 0.35)",
 };
 
 const insetBoxStyle: CSSProperties = {
   border: "1px solid rgba(158, 118, 255, 0.8)",
   background: "rgba(7, 14, 75, 0.75)",
-  boxShadow: "inset 0 0 6px rgba(100, 54, 220, 0.25)",
+  boxShadow: "inset 0 0 0.375rem rgba(100, 54, 220, 0.25)",
 };
 
 const actionButtonStyle: CSSProperties = {
@@ -103,8 +103,8 @@ function statusLabel(status: string | undefined, tt: UiTextTranslator) {
 
 function SectionHeading({ icon, title }: { icon: string; title: string }) {
   return (
-    <div className="mb-[11px] flex items-center gap-[6px] text-[16px] font-semibold text-white">
-      <Image src={icon} alt="" width={17} height={17} className="h-[17px] w-[17px] object-contain" />
+    <div className="mb-[0.6875rem] flex items-center gap-[0.375rem] text-[1rem] font-semibold text-white">
+      <Image src={icon} alt="" width={17} height={17} className="h-[1.0625rem] w-[1.0625rem] object-contain" />
       <span>{title}</span>
     </div>
   );
@@ -275,22 +275,22 @@ export default function MyPage() {
   }
 
   return (
-    <div className="min-h-screen pb-[15px] text-white" style={pageStyle}>
-      <div className="mx-auto w-full max-w-[430px] px-[15px]">
-        <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
-          <div className="mb-[11px] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-[6px] text-[16px] font-semibold text-white">
+    <div className="min-h-screen pb-[0.9375rem] text-white" style={pageStyle}>
+      <div className="mx-auto w-full max-w-[26.875rem] px-[0.9375rem]">
+        <section className="mb-[0.9375rem] box-border rounded-[0.625rem] p-[0.8125rem]" style={panelStyle}>
+          <div className="mb-[0.6875rem] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-[0.375rem] text-[1rem] font-semibold text-white">
               <Image
                 src="/static/common/utils/wallet.webp"
                 alt=""
                 width={17}
                 height={17}
-                className="h-[17px] w-[17px] object-contain"
+                className="h-[1.0625rem] w-[1.0625rem] object-contain"
               />
               <span>{tt("帳戶餘額")}</span>
             </div>
             <div
-              className={`box-border flex h-6 min-w-[50px] shrink-0 items-center justify-center rounded-[15px] px-2 text-[12px] ${
+              className={`box-border flex h-6 min-w-[3.125rem] shrink-0 items-center justify-center rounded-[0.9375rem] px-2 text-[0.75rem] ${
                 isConnected ? "text-[#18e9ed]" : "text-[#bd6bff]"
               }`}
               style={{ background: "rgba(99, 48, 166, 0.42)" }}
@@ -299,66 +299,66 @@ export default function MyPage() {
             </div>
           </div>
 
-          <div className="box-border rounded-lg px-[10px] py-[11px]" style={insetBoxStyle}>
-            <div className="flex items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
+          <div className="box-border rounded-lg px-[0.625rem] py-[0.6875rem]" style={insetBoxStyle}>
+            <div className="flex items-center justify-between gap-[0.625rem] text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt("錢包地址")}</span>
               {!isConnected ? (
                 <button
                   type="button"
                   onClick={() => void open()}
-                  className="shrink-0 rounded-[15px] px-[12px] py-[5px] text-[12px] font-semibold text-white"
+                  className="shrink-0 rounded-[0.9375rem] px-[0.75rem] py-[0.3125rem] text-[0.75rem] font-semibold text-white"
                   style={actionButtonStyle}
                 >
                   {tt("連接錢包")}
                 </button>
               ) : null}
             </div>
-            <div className="mt-[8px] break-all font-mono text-[12px] leading-[1.55] text-white">
+            <div className="mt-[0.5rem] break-all font-mono text-[0.75rem] leading-[1.55] text-white">
               {isConnected && address ? address : tt("請連接錢包查看帳戶資料")}
             </div>
           </div>
 
-          <div className="mt-[10px] grid grid-cols-2 gap-[9px]">
-            <div className="box-border min-h-[68px] rounded-lg px-3 py-[10px]" style={insetBoxStyle}>
-              <div className="text-[12px] text-[#b8bfd5]">{tt("KTB 可提餘額")}</div>
-              <div className="mt-[10px] whitespace-nowrap text-[17px] text-[#18e9ed]">
-                {user ? fmt(user.token_points) : dataLoading ? tt("載入中...") : "--"} <span className="text-[12px] text-[#aeb5cc]">KTB</span>
+          <div className="mt-[0.625rem] grid grid-cols-2 gap-[0.5625rem]">
+            <div className="box-border min-h-[4.25rem] rounded-lg px-3 py-[0.625rem]" style={insetBoxStyle}>
+              <div className="text-[0.75rem] text-[#b8bfd5]">{tt("KTB 可提餘額")}</div>
+              <div className="mt-[0.625rem] whitespace-nowrap text-[1.0625rem] text-[#18e9ed]">
+                {user ? fmt(user.token_points) : dataLoading ? tt("載入中...") : "--"} <span className="text-[0.75rem] text-[#aeb5cc]">KTB</span>
               </div>
             </div>
-            <div className="box-border min-h-[68px] rounded-lg px-3 py-[10px]" style={insetBoxStyle}>
-              <div className="text-[12px] text-[#b8bfd5]">{tt("USDT 可提餘額")}</div>
-              <div className="mt-[10px] whitespace-nowrap text-[17px] text-[#ffe600]">
-                {user ? fmt(user.usdt_points) : dataLoading ? tt("載入中...") : "--"} <span className="text-[12px] text-[#aeb5cc]">USDT</span>
+            <div className="box-border min-h-[4.25rem] rounded-lg px-3 py-[0.625rem]" style={insetBoxStyle}>
+              <div className="text-[0.75rem] text-[#b8bfd5]">{tt("USDT 可提餘額")}</div>
+              <div className="mt-[0.625rem] whitespace-nowrap text-[1.0625rem] text-[#ffe600]">
+                {user ? fmt(user.usdt_points) : dataLoading ? tt("載入中...") : "--"} <span className="text-[0.75rem] text-[#aeb5cc]">USDT</span>
               </div>
             </div>
           </div>
 
           {hasStakedPoints || hasLockedPoints ? (
-            <div className="mt-[9px] grid grid-cols-2 gap-[9px]">
+            <div className="mt-[0.5625rem] grid grid-cols-2 gap-[0.5625rem]">
               {hasStakedPoints ? (
-                <div className="box-border rounded-lg px-3 py-[9px]" style={insetBoxStyle}>
-                  <div className="text-[11.5px] text-[#b8bfd5]">{tt("質押中 KTB")}</div>
-                  <div className="mt-[6px] text-[15px] text-white">{fmt(user?.token_staked_points)}</div>
+                <div className="box-border rounded-lg px-3 py-[0.5625rem]" style={insetBoxStyle}>
+                  <div className="text-[0.7188rem] text-[#b8bfd5]">{tt("質押中 KTB")}</div>
+                  <div className="mt-[0.375rem] text-[0.9375rem] text-white">{fmt(user?.token_staked_points)}</div>
                 </div>
               ) : null}
               {hasLockedPoints ? (
-                <div className="box-border rounded-lg px-3 py-[9px]" style={insetBoxStyle}>
-                  <div className="text-[11.5px] text-[#b8bfd5]">{tt("鎖定中 KTB")}</div>
-                  <div className="mt-[6px] text-[15px] text-white">{fmt(user?.token_locked_points)}</div>
+                <div className="box-border rounded-lg px-3 py-[0.5625rem]" style={insetBoxStyle}>
+                  <div className="text-[0.7188rem] text-[#b8bfd5]">{tt("鎖定中 KTB")}</div>
+                  <div className="mt-[0.375rem] text-[0.9375rem] text-white">{fmt(user?.token_locked_points)}</div>
                 </div>
               ) : null}
             </div>
           ) : null}
 
           {loadFailed ? (
-            <div className="mt-[10px] text-center text-[12px] text-[#ff9d9d]">{tt("帳戶資料載入失敗，請稍後重試")}</div>
+            <div className="mt-[0.625rem] text-center text-[0.75rem] text-[#ff9d9d]">{tt("帳戶資料載入失敗，請稍後重試")}</div>
           ) : null}
         </section>
 
-        <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
+        <section className="mb-[0.9375rem] box-border rounded-[0.625rem] p-[0.8125rem]" style={panelStyle}>
           <SectionHeading icon="/static/staking/1.webp" title={tt("資產提現")} />
 
-          <div className="mb-[10px] grid grid-cols-2 gap-[9px]">
+          <div className="mb-[0.625rem] grid grid-cols-2 gap-[0.5625rem]">
             {(["KTB", "USDT"] as AssetType[]).map((asset) => {
               const active = tokenType === asset;
               return (
@@ -366,7 +366,7 @@ export default function MyPage() {
                   key={asset}
                   type="button"
                   onClick={() => setTokenType(asset)}
-                  className={`box-border flex h-[36px] items-center justify-center rounded-[8px] text-[14px] font-semibold text-white ${
+                  className={`box-border flex h-[2.25rem] items-center justify-center rounded-[0.5rem] text-[0.875rem] font-semibold text-white ${
                     active ? "" : "border"
                   }`}
                   style={active ? actionButtonStyle : insetBoxStyle}
@@ -377,14 +377,14 @@ export default function MyPage() {
             })}
           </div>
 
-          <div className="box-border rounded-lg px-[10px] pb-[10px] pt-[11px]" style={insetBoxStyle}>
-            <div className="mb-[9px] flex items-center justify-between gap-2 text-[13px] text-[#b8bfd5]">
+          <div className="box-border rounded-lg px-[0.625rem] pb-[0.625rem] pt-[0.6875rem]" style={insetBoxStyle}>
+            <div className="mb-[0.5625rem] flex items-center justify-between gap-2 text-[0.8125rem] text-[#b8bfd5]">
               <span>{tt("提現數量")}</span>
               <span className="text-[#bd5cff]">
                 {tt("可提餘額：{amount} {tokenType}", { amount: user ? fmt(available) : "--", tokenType })}
               </span>
             </div>
-            <div className="flex h-9 items-center rounded-md border-[0.5px] border-[rgba(150,134,255,0.8)] pl-[9px] pr-[3px]">
+            <div className="flex h-9 items-center rounded-md border-[0.5px] border-[rgba(150,134,255,0.8)] pl-[0.5625rem] pr-[0.1875rem]">
               <input
                 aria-label={tt("提現數量")}
                 type="number"
@@ -393,45 +393,45 @@ export default function MyPage() {
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
                 placeholder="0"
-                className="min-w-0 flex-1 border-none bg-transparent text-[16px] text-white placeholder-white/60 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="min-w-0 flex-1 border-none bg-transparent text-[1rem] text-white placeholder-white/60 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <button
                 type="button"
                 onClick={() => setAmount(available > 0 ? String(available) : "0")}
                 disabled={!user || available <= 0}
-                className="rounded-[5px] bg-[#b64dff] px-[13px] py-[7px] text-[13px] text-white disabled:opacity-45"
+                className="rounded-[0.3125rem] bg-[#b64dff] px-[0.8125rem] py-[0.4375rem] text-[0.8125rem] text-white disabled:opacity-45"
               >
                 MAX
               </button>
             </div>
-            {amountExceeded ? <div className="mt-[7px] text-[11.5px] text-[#ff9d9d]">{tt("提現數量超出可提餘額")}</div> : null}
+            {amountExceeded ? <div className="mt-[0.4375rem] text-[0.7188rem] text-[#ff9d9d]">{tt("提現數量超出可提餘額")}</div> : null}
           </div>
 
-          <div className="mt-[10px] box-border rounded-lg px-[10px] pb-[10px] pt-[11px]" style={insetBoxStyle}>
-            <div className="mb-[8px] text-[13px] text-[#b8bfd5]">{tt("收款地址")}</div>
+          <div className="mt-[0.625rem] box-border rounded-lg px-[0.625rem] pb-[0.625rem] pt-[0.6875rem]" style={insetBoxStyle}>
+            <div className="mb-[0.5rem] text-[0.8125rem] text-[#b8bfd5]">{tt("收款地址")}</div>
             <input
               aria-label={tt("收款地址")}
               value={toAddress}
               onChange={(event) => setToAddress(event.target.value)}
               spellCheck={false}
               placeholder={tt("請輸入收款錢包地址")}
-              className="h-9 w-full rounded-md border-[0.5px] border-[rgba(150,134,255,0.8)] bg-transparent px-[9px] font-mono text-[12px] text-white placeholder-[#7880aa] outline-none"
+              className="h-9 w-full rounded-md border-[0.5px] border-[rgba(150,134,255,0.8)] bg-transparent px-[0.5625rem] font-mono text-[0.75rem] text-white placeholder-[#7880aa] outline-none"
             />
-            {toAddress && !addressValid ? <div className="mt-[7px] text-[11.5px] text-[#ff9d9d]">{tt("收款地址格式不正確")}</div> : null}
+            {toAddress && !addressValid ? <div className="mt-[0.4375rem] text-[0.7188rem] text-[#ff9d9d]">{tt("收款地址格式不正確")}</div> : null}
           </div>
 
-          <div className="mt-[10px] box-border rounded-lg px-[10px] py-2" style={insetBoxStyle}>
-            <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
+          <div className="mt-[0.625rem] box-border rounded-lg px-[0.625rem] py-2" style={insetBoxStyle}>
+            <div className="flex min-h-7 items-center justify-between gap-[0.625rem] text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt("手續費比例")}</span>
               <span className="text-right text-white">{formatFeeRatio(withdrawFeeRatio)}</span>
             </div>
-            <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
+            <div className="flex min-h-7 items-center justify-between gap-[0.625rem] text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt("預計手續費")}</span>
               <span className="text-right text-white">
                 {estimatedFee == null ? "--" : `${fmt(estimatedFee, 6)} ${tokenType}`}
               </span>
             </div>
-            <div className="flex min-h-7 items-center justify-between gap-[10px] text-[12.5px] text-[#b8bfd5]">
+            <div className="flex min-h-7 items-center justify-between gap-[0.625rem] text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt("預計到賬")}</span>
               <span className="text-right text-[#18e9ed]">
                 {estimatedNet == null ? "--" : `${fmt(estimatedNet, 6)} ${tokenType}`}
@@ -443,31 +443,31 @@ export default function MyPage() {
             type="button"
             onClick={withdraw}
             disabled={!isConnected || !address || !amountValid || amountExceeded || !addressValid || loading}
-            className="mt-[18px] flex h-[45px] w-full items-center justify-center rounded-[30px] text-[16px] font-semibold text-white disabled:opacity-45"
+            className="mt-[1.125rem] flex h-[2.8125rem] w-full items-center justify-center rounded-[1.875rem] text-[1rem] font-semibold text-white disabled:opacity-45"
             style={{ background: "linear-gradient(90deg, #5756d5, #b02cff)" }}
           >
             {loading ? tt("提交中...") : isConnected ? tt("確認提現") : tt("請先連接錢包")}
           </button>
           {message ? (
-            <div className="mt-[10px] rounded-[8px] px-[10px] py-[9px] text-center text-[12px] leading-[1.5] text-[#ffe8a3]" style={insetBoxStyle}>
+            <div className="mt-[0.625rem] rounded-[0.5rem] px-[0.625rem] py-[0.5625rem] text-center text-[0.75rem] leading-[1.5] text-[#ffe8a3]" style={insetBoxStyle}>
               {tt(message)}
             </div>
           ) : null}
         </section>
 
-        <section className="mb-[15px] box-border rounded-[10px] p-[13px]" style={panelStyle}>
+        <section className="mb-[0.9375rem] box-border rounded-[0.625rem] p-[0.8125rem]" style={panelStyle}>
           <SectionHeading icon="/static/staking/2.webp" title={tt("提現記錄")} />
 
           {transactions.length ? (
-            <div className="space-y-[9px]">
+            <div className="space-y-[0.5625rem]">
               {transactions.map((row) => (
-                <div key={row.id} className="box-border rounded-lg px-[10px] py-[10px]" style={insetBoxStyle}>
-                  <div className="flex items-center justify-between gap-[10px]">
-                    <div className="text-[14px] font-semibold text-white">
-                      {fmt(row.amount)} <span className="text-[11px] text-[#aeb5cc]">{row.token_type || "KTB"}</span>
+                <div key={row.id} className="box-border rounded-lg px-[0.625rem] py-[0.625rem]" style={insetBoxStyle}>
+                  <div className="flex items-center justify-between gap-[0.625rem]">
+                    <div className="text-[0.875rem] font-semibold text-white">
+                      {fmt(row.amount)} <span className="text-[0.6875rem] text-[#aeb5cc]">{row.token_type || "KTB"}</span>
                     </div>
                     <div
-                      className={`text-[12px] ${
+                      className={`text-[0.75rem] ${
                         row.status === "CONFIRMED"
                           ? "text-[#59e866]"
                           : row.status === "FAILED" || row.status === "REFUSED"
@@ -478,22 +478,22 @@ export default function MyPage() {
                       {statusLabel(row.status, tt)}
                     </div>
                   </div>
-                  <div className="mt-[8px] flex items-center justify-between gap-[10px] text-[11.5px] text-[#aeb5cc]">
+                  <div className="mt-[0.5rem] flex items-center justify-between gap-[0.625rem] text-[0.7188rem] text-[#aeb5cc]">
                     <span>{formatTime(row.created_at)}</span>
                     <span className="font-mono">{formatHash(row.tx_hash)}</span>
                   </div>
                   {toNumber(row.amount_fee) > 0 ? (
-                    <div className="mt-[7px] flex items-center justify-between gap-[10px] text-[11.5px] text-[#aeb5cc]">
+                    <div className="mt-[0.4375rem] flex items-center justify-between gap-[0.625rem] text-[0.7188rem] text-[#aeb5cc]">
                       <span>{tt("手續費")}</span>
                       <span>{fmt(row.amount_fee, 6)} {row.token_type || "KTB"}</span>
                     </div>
                   ) : null}
-                  {row.error ? <div className="mt-[7px] break-all text-[11.5px] leading-[1.45] text-[#ff9d9d]">{row.error}</div> : null}
+                  {row.error ? <div className="mt-[0.4375rem] break-all text-[0.7188rem] leading-[1.45] text-[#ff9d9d]">{row.error}</div> : null}
                 </div>
               ))}
             </div>
           ) : (
-            <div className="py-[15px] text-center text-[12px] text-[#aeb5cc]">
+            <div className="py-[0.9375rem] text-center text-[0.75rem] text-[#aeb5cc]">
               {dataLoading ? tt("載入中...") : tt("暫無提現記錄")}
             </div>
           )}

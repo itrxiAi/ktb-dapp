@@ -16,7 +16,7 @@ module.exports = {
         }
       },
       boxShadow: {
-        '2xl': '0 25px 50px -12px rgba(0, 0, 0, 0.08)',
+        '2xl': '0 1.5625rem 3.125rem -0.75rem rgba(0, 0, 0, 0.08)',
       },
       colors: {
         gray: {
@@ -81,7 +81,7 @@ module.exports = {
         },
       },
       outline: {
-        blue: '2px solid rgba(0, 112, 244, 0.5)',
+        blue: '0.125rem solid rgba(0, 112, 244, 0.5)',
       },
       spacing: {
         128: '32rem',

@@ -10,7 +10,7 @@ export default function WithdrawalsTab({ withdrawals }: { withdrawals: any[] }) 
   return (
     <Panel title="提现记录">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] text-sm">
+        <table className="w-full min-w-[53.75rem] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-white/40">
               <th className="p-2 font-normal">时间</th><th className="p-2 font-normal">用户</th><th className="p-2 text-right font-normal">金额</th><th className="p-2 text-right font-normal">手续费</th><th className="p-2 font-normal">状态</th><th className="p-2 font-normal">交易哈希</th>

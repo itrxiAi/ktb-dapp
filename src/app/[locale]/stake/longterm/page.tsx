@@ -28,23 +28,23 @@ const STAKE_TYPE_BY_PERIOD: Record<Period, 'FIXED_180' | 'FIXED_360'> = {
 
 const panelStyle: React.CSSProperties = {
   border: '1px solid rgba(240, 232, 255, 0.95)',
-  borderRadius: 10,
+  borderRadius: '0.625rem',
   background: 'linear-gradient(145deg, rgba(8, 18, 91, 0.94), rgba(5, 10, 69, 0.98))',
   boxShadow:
-    'inset 4px 0 9px rgba(0, 126, 255, 0.42), inset -4px 0 9px rgba(196, 32, 255, 0.42), 0 0 6px rgba(130, 48, 255, 0.35)',
+    'inset 0.25rem 0 0.5625rem rgba(0, 126, 255, 0.42), inset -0.25rem 0 0.5625rem rgba(196, 32, 255, 0.42), 0 0 0.375rem rgba(130, 48, 255, 0.35)',
 }
 
 const innerBoxStyle: React.CSSProperties = {
   border: '1px solid rgba(176, 128, 255, 0.82)',
-  borderRadius: 8,
+  borderRadius: '0.5rem',
   background: 'rgba(5, 15, 70, 0.72)',
-  boxShadow: 'inset 0 0 7px rgba(83, 72, 255, 0.24)',
+  boxShadow: 'inset 0 0 0.4375rem rgba(83, 72, 255, 0.24)',
 }
 
 const gradientButtonStyle: React.CSSProperties = {
-  borderRadius: 30,
+  borderRadius: '1.875rem',
   background: 'linear-gradient(90deg, #6253d9, #ad29ff)',
-  boxShadow: '0 4.5px 11px rgba(70, 30, 255, 0.3)',
+  boxShadow: '0 0.2813rem 0.6875rem rgba(70, 30, 255, 0.3)',
 }
 
 // 简单本金单利估算（非复利，仅供参考）
@@ -69,7 +69,7 @@ function PanelHeading({
 }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-[7px] text-base font-medium text-white">
+      <div className="flex min-w-0 items-center gap-[0.4375rem] text-base font-medium text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={icon} alt="" className="h-4 w-4 shrink-0" />
         <span>{title}</span>
@@ -138,28 +138,28 @@ export default function LongtermStakePage() {
 
   return (
     <div
-      className="min-h-screen pb-[25px]"
+      className="min-h-screen pb-[1.5625rem]"
       style={{
         background: "#08064d url('/static/team/0.webp') center top / cover no-repeat",
       }}
     >
-      <div className="px-[15px] pt-4 text-white">
+      <div className="px-[0.9375rem] pt-4 text-white">
         {/* ===== 全網統計 panel ===== */}
-        <section className="px-[15px] py-[11px]" style={panelStyle}>
-          <div className="flex min-h-[31px] items-center justify-between gap-3">
-            <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">{tt('全網總質押 KTB')}</span>
+        <section className="px-[0.9375rem] py-[0.6875rem]" style={panelStyle}>
+          <div className="flex min-h-[1.9375rem] items-center justify-between gap-3">
+            <span className="max-w-[58%] text-[0.8125rem] leading-[1.35] text-[#b8bfd5]">{tt('全網總質押 KTB')}</span>
             <span className="text-right text-lg font-semibold text-[#f4f2ff]">
               {loading && !info ? '--' : formatTotal(totalStaking, 2)}
             </span>
           </div>
-          <div className="flex min-h-[31px] items-center justify-between gap-3">
-            <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">{tt('全網參與質押人數')}</span>
+          <div className="flex min-h-[1.9375rem] items-center justify-between gap-3">
+            <span className="max-w-[58%] text-[0.8125rem] leading-[1.35] text-[#b8bfd5]">{tt('全網參與質押人數')}</span>
             <span className="text-right text-lg font-semibold text-[#f4f2ff]">
               {info ? (info.activeUsers ?? 0) : '--'}
             </span>
           </div>
-          <div className="flex min-h-[31px] items-center justify-between gap-3">
-            <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">{tt('總質押 KTB 價值')}</span>
+          <div className="flex min-h-[1.9375rem] items-center justify-between gap-3">
+            <span className="max-w-[58%] text-[0.8125rem] leading-[1.35] text-[#b8bfd5]">{tt('總質押 KTB 價值')}</span>
             <span className="text-right text-lg font-semibold text-[#f4f2ff]">
               {totalValue != null ? `$ ${formatTotal(totalValue, 2)}` : '--'}
             </span>
@@ -168,31 +168,31 @@ export default function LongtermStakePage() {
 
         {/* ===== 個人質押 panel ===== */}
         <section
-          className="mt-[15px] flex min-h-[53px] items-center justify-between gap-[10px] px-[15px] py-[11px]"
+          className="mt-[0.9375rem] flex min-h-[3.3125rem] items-center justify-between gap-[0.625rem] px-[0.9375rem] py-[0.6875rem]"
           style={panelStyle}
         >
-          <span className="max-w-[58%] text-[13px] leading-[1.35] text-[#b8bfd5]">{tt('當前個人質押 KTB')}</span>
-          <span className="text-right text-[19px] font-semibold text-[#b64dff]">
+          <span className="max-w-[58%] text-[0.8125rem] leading-[1.35] text-[#b8bfd5]">{tt('當前個人質押 KTB')}</span>
+          <span className="text-right text-[1.1875rem] font-semibold text-[#b64dff]">
             {userStake ? formatTotal(activeStaked, 2) : '0.00'}
           </span>
         </section>
 
         {/* ===== 長期質押 週期選擇 panel ===== */}
-        <section className="mt-[15px] p-[14px]" style={panelStyle}>
+        <section className="mt-[0.9375rem] p-[0.875rem]" style={panelStyle}>
           <PanelHeading icon="/static/staking/4.webp" title={tt('長期質押')} />
-          <div className="grid grid-cols-2 gap-[13px]">
+          <div className="grid grid-cols-2 gap-[0.8125rem]">
             {([180, 360] as Period[]).map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => setPeriod(p)}
-                className="flex min-h-[36px] items-center justify-center rounded-[25px] text-[15px] transition-colors"
+                className="flex min-h-[2.25rem] items-center justify-center rounded-[1.5625rem] text-[0.9375rem] transition-colors"
                 style={
                   period === p
                     ? {
                         background: 'linear-gradient(90deg, #6254dc, #ad28ff)',
                         color: '#fff',
-                        boxShadow: '0 4px 10px rgba(105, 47, 255, 0.28)',
+                        boxShadow: '0 0.25rem 0.625rem rgba(105, 47, 255, 0.28)',
                         border: '0.5px solid transparent',
                       }
                     : { border: '0.5px solid #9aa1b9', color: '#c1c7d8' }
@@ -203,13 +203,13 @@ export default function LongtermStakePage() {
             ))}
           </div>
           <div
-            className="mt-3 flex items-start gap-[7px] rounded-[7px] px-[10px] py-[9px] text-[11px] leading-[1.55] text-[#b8bfd5]"
+            className="mt-3 flex items-start gap-[0.4375rem] rounded-[0.4375rem] px-[0.625rem] py-[0.5625rem] text-[0.6875rem] leading-[1.55] text-[#b8bfd5]"
             style={{
               border: '0.5px solid rgba(162, 124, 255, 0.85)',
               background: 'rgba(5, 14, 76, 0.62)',
             }}
           >
-            <span className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full border border-[#b8bfd5] text-[10px] italic leading-none">
+            <span className="flex h-[0.9375rem] w-[0.9375rem] shrink-0 items-center justify-center rounded-full border border-[#b8bfd5] text-[0.625rem] italic leading-none">
               i
             </span>
             <span>{periodNote}</span>
@@ -217,7 +217,7 @@ export default function LongtermStakePage() {
         </section>
 
         {/* ===== 質押金額 panel ===== */}
-        <section className="mt-[15px] p-[14px]" style={panelStyle}>
+        <section className="mt-[0.9375rem] p-[0.875rem]" style={panelStyle}>
           <PanelHeading
             icon="/static/staking/1.webp"
             title={tt('質押金額')}
@@ -225,25 +225,25 @@ export default function LongtermStakePage() {
               <button
                 type="button"
                 onClick={() => setCalcOpen(true)}
-                className="flex min-h-[24px] shrink-0 items-center justify-center gap-[5px] rounded-[20px] px-2 text-xs text-white"
+                className="flex min-h-[1.5rem] shrink-0 items-center justify-center gap-[0.3125rem] rounded-[1.25rem] px-2 text-xs text-white"
                 style={{ background: 'rgba(118, 52, 220, 0.5)' }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/static/staking/3.webp" alt="" className="h-[13px] w-[13px]" />
+                <img src="/static/staking/3.webp" alt="" className="h-[0.8125rem] w-[0.8125rem]" />
                 {tt('收益計算器')}
               </button>
             }
           />
 
           {/* 輸入框 */}
-          <div className="px-[10px] pb-[10px] pt-[13px]" style={innerBoxStyle}>
-            <div className="mb-[9px] flex items-center justify-between gap-2 text-[12.5px] text-[#b8bfd5]">
+          <div className="px-[0.625rem] pb-[0.625rem] pt-[0.8125rem]" style={innerBoxStyle}>
+            <div className="mb-[0.5625rem] flex items-center justify-between gap-2 text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt('質押數量')}</span>
               <span className="text-right text-[#bd5cff]">{tt('餘額：{balance} KTB', { balance: balanceText })}</span>
             </div>
             <div
-              className="flex h-9 items-center pl-[9px] pr-[3px]"
-              style={{ border: '0.5px solid rgba(95, 108, 225, 0.9)', borderRadius: 6 }}
+              className="flex h-9 items-center pl-[0.5625rem] pr-[0.1875rem]"
+              style={{ border: '0.5px solid rgba(95, 108, 225, 0.9)', borderRadius: '0.375rem' }}
             >
               <input
                 value={amount}
@@ -260,7 +260,7 @@ export default function LongtermStakePage() {
               <button
                 type="button"
                 onClick={handleMax}
-                className="rounded-[5px] px-[13px] py-[7px] text-sm text-white"
+                className="rounded-[0.3125rem] px-[0.8125rem] py-[0.4375rem] text-sm text-white"
                 style={{ background: '#b45aff' }}
               >
                 {tt('MAX')}
@@ -269,7 +269,7 @@ export default function LongtermStakePage() {
           </div>
 
           {/* 收益預估（简单单利估算，仅供参考） */}
-          <div className="mt-3 px-[10px] py-[11px]" style={innerBoxStyle}>
+          <div className="mt-3 px-[0.625rem] py-[0.6875rem]" style={innerBoxStyle}>
             {[
               {
                 label: tt('預計週期總收益（估算）'),
@@ -286,7 +286,7 @@ export default function LongtermStakePage() {
             ].map((row) => (
               <div
                 key={row.label}
-                className="flex min-h-[29px] items-center justify-between gap-[9px] text-[12.5px] text-[#b8bfd5]"
+                className="flex min-h-[1.8125rem] items-center justify-between gap-[0.5625rem] text-[0.7813rem] text-[#b8bfd5]"
               >
                 <span className="max-w-[65%]">{row.label}</span>
                 <span className="text-right text-white">{row.value}</span>
@@ -295,17 +295,17 @@ export default function LongtermStakePage() {
           </div>
 
           {errorMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{tt(errorMessage)}</div>
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#ff6b81]">{tt(errorMessage)}</div>
           ) : null}
           {successMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{tt(successMessage)}</div>
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#59e866]">{tt(successMessage)}</div>
           ) : null}
 
           <button
             type="button"
             disabled={pending}
             onClick={handleSubmit}
-            className={`mt-[17px] flex min-h-[45px] w-full items-center justify-center px-3 py-[6px] text-center text-base font-semibold text-white ${pending ? 'opacity-60' : ''}`}
+            className={`mt-[1.0625rem] flex min-h-[2.8125rem] w-full items-center justify-center px-3 py-[0.375rem] text-center text-base font-semibold text-white ${pending ? 'opacity-60' : ''}`}
             style={gradientButtonStyle}
           >
             {pending ? tt('處理中…') : tt('確認質押')}
@@ -313,7 +313,7 @@ export default function LongtermStakePage() {
         </section>
 
         {/* ===== 長期質押訂單 panel ===== */}
-        <section className="mt-[15px] p-[14px] pb-4" style={panelStyle}>
+        <section className="mt-[0.9375rem] p-[0.875rem] pb-4" style={panelStyle}>
           <PanelHeading
             icon="/static/staking/2.webp"
             title={tt('長期質押訂單')}
@@ -322,7 +322,7 @@ export default function LongtermStakePage() {
                 type="button"
                 onClick={() => router.push('/turbine')}
                 title={tt('前往渦輪頁領取收益')}
-                className="flex min-h-[24px] min-w-[65px] shrink-0 items-center justify-center gap-[5px] rounded-[20px] px-2 text-xs text-white"
+                className="flex min-h-[1.5rem] min-w-[4.0625rem] shrink-0 items-center justify-center gap-[0.3125rem] rounded-[1.25rem] px-2 text-xs text-white"
                 style={{ background: 'linear-gradient(90deg, #6253d9, #a326ff)' }}
               >
                 {tt('一鍵領取')}
@@ -330,7 +330,7 @@ export default function LongtermStakePage() {
             }
           />
           <div
-            className="grid grid-cols-2 rounded-[25px] p-[3px]"
+            className="grid grid-cols-2 rounded-[1.5625rem] p-[0.1875rem]"
             style={{ background: 'rgba(50, 60, 124, 0.72)' }}
           >
             {([180, 360] as Period[]).map((p) => (
@@ -338,7 +338,7 @@ export default function LongtermStakePage() {
                 key={p}
                 type="button"
                 onClick={() => setOrderTab(p)}
-                className="flex min-h-[34px] items-center justify-center rounded-[25px] text-[15px]"
+                className="flex min-h-[2.125rem] items-center justify-center rounded-[1.5625rem] text-[0.9375rem]"
                 style={
                   orderTab === p
                     ? { background: 'linear-gradient(90deg, #6253d9, #ad29ff)', color: '#fff' }
@@ -349,7 +349,7 @@ export default function LongtermStakePage() {
               </button>
             ))}
           </div>
-          <div className="mt-[10px]">
+          <div className="mt-[0.625rem]">
             <StakeOrderList
               orders={tabOrders}
               emptyText={tt('暫無質押訂單')}
@@ -396,27 +396,27 @@ function CalculatorModal({
 
   return (
     <div
-      className="fixed inset-0 z-[10000] flex flex-col items-center justify-center px-[15px] pb-[18px] pt-[30px]"
-      style={{ background: 'rgba(0, 0, 8, 0.82)', backdropFilter: 'blur(1px)' }}
+      className="fixed inset-0 z-[10000] flex flex-col items-center justify-center px-[0.9375rem] pb-[1.125rem] pt-[1.875rem]"
+      style={{ background: 'rgba(0, 0, 8, 0.82)', backdropFilter: 'blur(0.0625rem)' }}
       onClick={onClose}
     >
       <div
-        className="max-h-[calc(100vh-110px)] w-full overflow-y-auto rounded-[20px] px-[15px] pb-[21px] pt-[17px] text-white"
-        style={{ background: '#18184f', boxShadow: '0 6px 30px rgba(141, 35, 255, 0.22)' }}
+        className="max-h-[calc(100vh-6.875rem)] w-full overflow-y-auto rounded-[1.25rem] px-[0.9375rem] pb-[1.3125rem] pt-[1.0625rem] text-white"
+        style={{ background: '#18184f', boxShadow: '0 0.375rem 1.875rem rgba(141, 35, 255, 0.22)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-center gap-2 text-[19px] font-semibold">
+        <div className="flex items-center justify-center gap-2 text-[1.1875rem] font-semibold">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/static/staking/3.webp" alt="" className="h-[18px] w-[18px]" style={{ filter: 'brightness(0) invert(1)' }} />
+          <img src="/static/staking/3.webp" alt="" className="h-[1.125rem] w-[1.125rem]" style={{ filter: 'brightness(0) invert(1)' }} />
           {tt('收益計算器')}
         </div>
 
-        <div className="mt-[21px] text-sm leading-[1.35] text-[#c1c7d8]">{tt('質押數量')}</div>
+        <div className="mt-[1.3125rem] text-sm leading-[1.35] text-[#c1c7d8]">{tt('質押數量')}</div>
         <div
-          className="mt-[11px] flex min-h-[38px] items-center px-[14px] text-[17px]"
+          className="mt-[0.6875rem] flex min-h-[2.375rem] items-center px-[0.875rem] text-[1.0625rem]"
           style={{
             border: '0.5px solid rgba(99, 117, 223, 0.9)',
-            borderRadius: 6,
+            borderRadius: '0.375rem',
             background: 'rgba(1, 11, 70, 0.85)',
           }}
         >
@@ -427,25 +427,25 @@ function CalculatorModal({
               if (/^\d*\.?\d*$/.test(v)) setCalcAmount(v)
             }}
             inputMode="decimal"
-            className="min-w-0 flex-1 bg-transparent text-[17px] text-white outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[1.0625rem] text-white outline-none"
           />
           <span className="shrink-0 font-semibold">KTB</span>
         </div>
 
-        <div className="mt-[19px] text-sm leading-[1.35] text-[#c1c7d8]">{tt('質押週期')}</div>
-        <div className="mt-[11px] grid grid-cols-2 gap-[14px]">
+        <div className="mt-[1.1875rem] text-sm leading-[1.35] text-[#c1c7d8]">{tt('質押週期')}</div>
+        <div className="mt-[0.6875rem] grid grid-cols-2 gap-[0.875rem]">
           {([180, 360] as Period[]).map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => setCalcPeriod(p)}
-              className="flex min-h-[36px] items-center justify-center rounded-[25px] px-[9px] py-[5px] text-center text-[15px]"
+              className="flex min-h-[2.25rem] items-center justify-center rounded-[1.5625rem] px-[0.5625rem] py-[0.3125rem] text-center text-[0.9375rem]"
               style={
                 calcPeriod === p
                   ? {
                       background: 'linear-gradient(90deg, #6253d9, #ad29ff)',
                       color: '#fff',
-                      boxShadow: '0 4px 10px rgba(99, 38, 255, 0.25)',
+                      boxShadow: '0 0.25rem 0.625rem rgba(99, 38, 255, 0.25)',
                       border: '0.5px solid transparent',
                     }
                   : { border: '0.5px solid #9da4b9', color: '#c1c7d8' }
@@ -456,7 +456,7 @@ function CalculatorModal({
           ))}
         </div>
 
-        <div className="mt-[17px]">
+        <div className="mt-[1.0625rem]">
           {[
             {
               label: tt('預計週期總收益（估算）'),
@@ -477,7 +477,7 @@ function CalculatorModal({
           ].map((row) => (
             <div
               key={row.label}
-              className="flex min-h-[29px] items-center justify-between gap-3 text-[13px] text-[#c1c7d8]"
+              className="flex min-h-[1.8125rem] items-center justify-between gap-3 text-[0.8125rem] text-[#c1c7d8]"
             >
               <span className="max-w-[62%] leading-[1.35]">{row.label}</span>
               <span className="shrink-0 text-right text-white">{row.value}</span>
@@ -485,34 +485,34 @@ function CalculatorModal({
           ))}
         </div>
 
-        <div className="mt-[14px] text-sm leading-[1.35] text-[#c1c7d8]">{tt('當前代幣價格')}</div>
+        <div className="mt-[0.875rem] text-sm leading-[1.35] text-[#c1c7d8]">{tt('當前代幣價格')}</div>
         <div
-          className="mt-[11px] flex min-h-[38px] items-center break-all px-[14px] text-[17px]"
+          className="mt-[0.6875rem] flex min-h-[2.375rem] items-center break-all px-[0.875rem] text-[1.0625rem]"
           style={{
             border: '0.5px solid rgba(99, 117, 223, 0.9)',
-            borderRadius: 6,
+            borderRadius: '0.375rem',
             background: 'rgba(1, 11, 70, 0.85)',
           }}
         >
           {tokenPrice != null ? `$ ${tokenPrice}` : '--'}
         </div>
 
-        <div className="mt-[17px] flex min-h-[29px] items-center justify-between gap-3 text-[13px] text-[#c1c7d8]">
+        <div className="mt-[1.0625rem] flex min-h-[1.8125rem] items-center justify-between gap-3 text-[0.8125rem] text-[#c1c7d8]">
           <span className="max-w-[62%] leading-[1.35]">{tt('所有資產的未來價值（估算）')}</span>
           <span className="shrink-0 text-right text-white">
             {futureValue != null ? `$ ${futureValue.toFixed(6)}` : '--'}
           </span>
         </div>
 
-        <div className="mt-[13px] flex justify-center">
+        <div className="mt-[0.8125rem] flex justify-center">
           <button
             type="button"
             onClick={onClose}
             aria-label={tt('關閉')}
-            className="flex h-[37px] w-[37px] shrink-0 items-center justify-center rounded-full text-lg text-white"
+            className="flex h-[2.3125rem] w-[2.3125rem] shrink-0 items-center justify-center rounded-full text-lg text-white"
             style={{
               background: 'linear-gradient(90deg, #6253d9, #ad29ff)',
-              boxShadow: '0 2.5px 9px rgba(0, 0, 0, 0.28)',
+              boxShadow: '0 0.1563rem 0.5625rem rgba(0, 0, 0, 0.28)',
             }}
           >
             ✕

@@ -104,7 +104,7 @@ export default function NoticesTab({ token }: { token: string }) {
       <Panel title="公告列表" action={<button onClick={() => void load()} className={btnGhostCls}>{loading ? "刷新中…" : "刷新"}</button>}>
         {error && <div className="text-sm text-red-400">{error}</div>}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-sm">
+          <table className="w-full min-w-[53.75rem] text-sm">
             <thead>
               <tr className="border-b border-white/10 text-left text-white/40">
                 <th className="p-2 font-normal">#</th><th className="p-2 font-normal">语言</th><th className="p-2 font-normal">排序</th><th className="p-2 font-normal">标题</th><th className="p-2 font-normal">状态</th><th className="p-2 font-normal">创建时间</th><th className="p-2 font-normal">操作</th>
@@ -116,7 +116,7 @@ export default function NoticesTab({ token }: { token: string }) {
                   <td className="p-2 text-white/40">{row.id}</td>
                   <td className="p-2">{row.locale}</td>
                   <td className="p-2">{row.index}</td>
-                  <td className="max-w-[320px] truncate p-2">{row.title}</td>
+                  <td className="max-w-[20rem] truncate p-2">{row.title}</td>
                   <td className="p-2">{row.display ? <span className="text-green-400">已上架</span> : <span className="text-white/40">已下架</span>}</td>
                   <td className="p-2 text-xs text-white/50">{new Date(row.createdAt).toLocaleString()}</td>
                   <td className="p-2">

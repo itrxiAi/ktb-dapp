@@ -33,7 +33,7 @@ export default function HoldersTab({ token }: { token: string }) {
       {error && <div className="text-sm text-red-400">{error}</div>}
       <div className="text-xs text-white/40">共 {total} 个持仓地址（holderSync 每分钟同步）</div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-sm">
+        <table className="w-full min-w-[35rem] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-white/40">
               <th className="w-10 p-2 font-normal">#</th>
@@ -46,7 +46,7 @@ export default function HoldersTab({ token }: { token: string }) {
             {rows.map((row) => (
               <tr key={row.address} className="border-t border-white/10">
                 <td className="p-2 text-white/40">{row.rank}</td>
-                <td className="p-2"><CopyableAddress address={row.address} className="max-w-[380px]" /></td>
+                <td className="p-2"><CopyableAddress address={row.address} className="max-w-[23.75rem]" /></td>
                 <td className="p-2 text-right tabular-nums text-yellow-300">{fmt(row.balance)}</td>
                 <td className="p-2 text-right text-xs text-white/40">{new Date(row.updatedAt).toLocaleString()}</td>
               </tr>

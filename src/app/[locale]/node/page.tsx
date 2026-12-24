@@ -117,7 +117,7 @@ const cardBg = (path: string): CSSProperties => ({
 
 function CrownBadge() {
   return (
-    <svg viewBox="0 0 58 58" className="h-[57px] w-[57px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 58 58" className="h-[3.5625rem] w-[3.5625rem] shrink-0" aria-hidden="true">
       <defs>
         <linearGradient id="node-crown-ring" x1="5" y1="5" x2="53" y2="53" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#42e8ff" />
@@ -144,7 +144,7 @@ function CrownBadge() {
 
 function FlameIcon() {
   return (
-    <svg viewBox="0 0 12 14" className="h-[13px] w-[11px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 12 14" className="h-[0.8125rem] w-[0.6875rem] shrink-0" aria-hidden="true">
       <path
         d="M6.2.7C7.4 2.5 8.7 3.8 9.6 5.2c1 1.6 1.5 3 1.2 4.6-.4 2.1-2.1 3.7-4.5 3.7-2.7 0-4.9-1.9-4.9-4.5 0-1.5.7-2.7 1.6-3.9.5-.7 1.2-1.5 1.8-2.3C5.4 2 5.9 1.3 6.2.7Z"
         fill="#ff617d"
@@ -163,7 +163,7 @@ function PeopleIcon() {
       src="/assets/39-YdebNrjC.png"
       alt=""
       draggable={false}
-      className="h-[33.5px] w-[35.5px] shrink-0"
+      className="h-[2.0938rem] w-[2.2188rem] shrink-0"
     />
   );
 }
@@ -174,14 +174,14 @@ function CoinsIcon() {
       src="/assets/40-B2n2XLPw.png"
       alt=""
       draggable={false}
-      className="h-[33.5px] w-[35.5px] shrink-0"
+      className="h-[2.0938rem] w-[2.2188rem] shrink-0"
     />
   );
 }
 
 function ProgressIcon() {
   return (
-    <svg viewBox="0 0 15 15" className="h-[14px] w-[14px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 15 15" className="h-[0.875rem] w-[0.875rem] shrink-0" aria-hidden="true">
       <circle cx="7.5" cy="7.5" r="6.2" fill="#271061" stroke="#b58cff" strokeWidth="1.6" />
       <path d="M7.5 1.3a6.2 6.2 0 0 1 0 12.4V1.3Z" fill="#b678ff" />
     </svg>
@@ -190,7 +190,7 @@ function ProgressIcon() {
 
 function DiscountIcon() {
   return (
-    <svg viewBox="0 0 16 15" className="h-[14px] w-[15px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 16 15" className="h-[0.875rem] w-[0.9375rem] shrink-0" aria-hidden="true">
       <path d="M2 1.5h12v4.2l-2 1.8 2 1.8v4.2H2V9.3l2-1.8-2-1.8V1.5Z" fill="#c86bff" />
       <circle cx="5.4" cy="5" r="1.3" fill="#211040" />
       <circle cx="10.6" cy="10" r="1.3" fill="#211040" />
@@ -201,7 +201,7 @@ function DiscountIcon() {
 
 function CartIcon() {
   return (
-    <svg viewBox="0 0 17 17" className="h-[15px] w-[15px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 17 17" className="h-[0.9375rem] w-[0.9375rem] shrink-0" aria-hidden="true">
       <path d="M1.2 2h2.2l1 2.2h11.5l-1.8 7H5.4L3.7 4H1.2V2Z" fill="#e46eff" />
       <path d="M5.2 6h8.9l-.9 3.5H6L5.2 6Z" fill="#28104f" fillOpacity="0.28" />
       <circle cx="6.8" cy="14" r="1.5" fill="#e46eff" />
@@ -212,7 +212,7 @@ function CartIcon() {
 
 function CoreGemIcon() {
   return (
-    <svg viewBox="0 0 58 64" className="h-[63px] w-[58px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 58 64" className="h-[3.9375rem] w-[3.625rem] shrink-0" aria-hidden="true">
       <defs>
         <linearGradient id="node-gem-ring" x1="4" y1="5" x2="54" y2="59" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#54ecff" />
@@ -235,7 +235,7 @@ function CoreGemIcon() {
 
 function SmallCrestIcon() {
   return (
-    <svg viewBox="0 0 16 14" className="h-[13px] w-[15px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 16 14" className="h-[0.8125rem] w-[0.9375rem] shrink-0" aria-hidden="true">
       <path d="m2 11 1.3-8L8 7l4.7-4L14 11H2Z" fill="#fff" />
       <path d="M4 12h8l-.7 1.5H4.7L4 12Z" fill="#fff" fillOpacity="0.85" />
     </svg>
@@ -244,7 +244,7 @@ function SmallCrestIcon() {
 
 function ReleaseTitleIcon() {
   return (
-    <svg viewBox="0 0 27 22" className="h-[22px] w-[27px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 27 22" className="h-[1.375rem] w-[1.6875rem] shrink-0" aria-hidden="true">
       <path d="M4 3h15l4 4v12H4V3Z" fill="#281064" stroke="#a875ff" strokeWidth="1.5" />
       <path d="M19 3v5h4" fill="none" stroke="#a875ff" strokeWidth="1.5" />
       <path d="M8 10h8M8 13.5h10" stroke="#69f2ff" strokeWidth="1.6" strokeLinecap="round" />
@@ -255,7 +255,7 @@ function ReleaseTitleIcon() {
 
 function ReleaseClockIcon() {
   return (
-    <svg viewBox="0 0 34 34" className="h-[33px] w-[33px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 34 34" className="h-[2.0625rem] w-[2.0625rem] shrink-0" aria-hidden="true">
       <circle cx="17" cy="17" r="15" fill="#1b0b4c" stroke="#55e6ff" strokeWidth="1.7" />
       <circle cx="17" cy="17" r="11" fill="#241064" stroke="#8a52ff" strokeWidth="1.4" />
       <path d="M17 9v8l6 4" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -276,12 +276,12 @@ function NodeInfoCard({
   className?: string;
 }) {
   return (
-    <div className={`px-[10px] py-3 ${className}`} style={cardBg('/static/ktb/38.webp')}>
+    <div className={`px-[0.625rem] py-3 ${className}`} style={cardBg('/static/ktb/38.webp')}>
       <div className="flex items-center">
         {icon}
-        <div className="ml-[7px] min-w-0">
-          <div className="text-[14px] font-extrabold leading-normal text-white">{title}</div>
-          <div className="mt-[3px] text-[11px] font-medium leading-normal text-white">{description}</div>
+        <div className="ml-[0.4375rem] min-w-0">
+          <div className="text-[0.875rem] font-extrabold leading-normal text-white">{title}</div>
+          <div className="mt-[0.1875rem] text-[0.6875rem] font-medium leading-normal text-white">{description}</div>
         </div>
       </div>
     </div>
@@ -537,7 +537,7 @@ export default function NodePage() {
 
   return (
     <div
-      className="mx-auto min-h-screen w-full max-w-[430px] overflow-hidden text-white"
+      className="mx-auto min-h-screen w-full max-w-[26.875rem] overflow-hidden text-white"
       style={{
         backgroundImage: "url('/static/ktb/1.webp')",
         backgroundPosition: 'center top',
@@ -545,20 +545,20 @@ export default function NodePage() {
         backgroundSize: 'cover',
       }}
     >
-      <div className="px-[15px] pb-0 pt-[15px]">
-        <section className="relative overflow-hidden rounded-[14px]" style={cardBg('/static/ktb/19.webp')}>
-          <div className="relative z-[2] px-[15px] pb-4 pt-[14px]">
+      <div className="px-[0.9375rem] pb-0 pt-[0.9375rem]">
+        <section className="relative overflow-hidden rounded-[0.875rem]" style={cardBg('/static/ktb/19.webp')}>
+          <div className="relative z-[2] px-[0.9375rem] pb-4 pt-[0.875rem]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <CrownBadge />
                 <div className="min-w-0">
-                  <h1 className="text-[13.5px] font-extrabold leading-normal tracking-[0.01em] text-white">
+                  <h1 className="text-[0.8438rem] font-extrabold leading-normal tracking-[0.01em] text-white">
                     {tt('全球300創世節點')}
                   </h1>
-                  <p className="mt-[4px] text-[11px] font-medium leading-normal text-white">{tt('享受賣稅3%分紅')}</p>
+                  <p className="mt-[0.25rem] text-[0.6875rem] font-medium leading-normal text-white">{tt('享受賣稅3%分紅')}</p>
                 </div>
               </div>
-              <div className="shrink-0 rounded-[12px] bg-[#521b92ad] px-2 py-[3px] text-[10px] leading-normal text-white">
+              <div className="shrink-0 rounded-[0.75rem] bg-[#521b92ad] px-2 py-[0.1875rem] text-[0.625rem] leading-normal text-white">
                 {genesis?.qualified
                   ? genesis.rank
                     ? tt('已達標・第{rank}名', { rank: genesis.rank })
@@ -567,43 +567,43 @@ export default function NodePage() {
               </div>
             </div>
 
-            <div className="mt-[10px] flex items-center gap-[7px] text-[11px] font-medium leading-normal text-white">
+            <div className="mt-[0.625rem] flex items-center gap-[0.4375rem] text-[0.6875rem] font-medium leading-normal text-white">
               <FlameIcon />
               <span>{tt('創世節點火熱認購中')}</span>
               <FlameIcon />
             </div>
-            <div className="mt-[10px] flex items-center gap-[7px] text-[11px] font-medium leading-normal text-white">
+            <div className="mt-[0.625rem] flex items-center gap-[0.4375rem] text-[0.6875rem] font-medium leading-normal text-white">
               <FlameIcon />
               <span className="min-w-0">{tt('獲取創世節點，享受手續費，永久分紅，先到先得')}</span>
               <FlameIcon />
             </div>
 
             <NodeInfoCard
-              className="mt-[13px]"
+              className="mt-[0.8125rem]"
               icon={<PeopleIcon />}
               title={tt('節點資格：')}
               description={tt('前300個累計投入滿5萬U的地址')}
             />
             <NodeInfoCard
-              className="mt-[10px]"
+              className="mt-[0.625rem]"
               icon={<CoinsIcon />}
               title={tt('節點專屬權益：')}
               description={tt('永久性分取銷售稅6%中的3%作為分紅')}
             />
 
-            <div className="mt-[13px] px-[10px] pb-[8px] pt-[13px]" style={cardBg('/static/ktb/17.webp')}>
+            <div className="mt-[0.8125rem] px-[0.625rem] pb-[0.5rem] pt-[0.8125rem]" style={cardBg('/static/ktb/17.webp')}>
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-[6px] text-[13px] leading-normal text-white">
+                <div className="flex items-center gap-[0.375rem] text-[0.8125rem] leading-normal text-white">
                   <ProgressIcon />
                   <span>{tt('創世節點進度')}</span>
                 </div>
-                <div className="text-[13px] leading-normal text-white">
+                <div className="text-[0.8125rem] leading-normal text-white">
                   {formatUsdt(accumulated)}/{threshold ? formatUsdt(threshold) : '--'}
                 </div>
               </div>
-              <div className="mt-2 h-[9px] overflow-hidden rounded-[5px] border border-[#360a94] bg-[#160657]">
+              <div className="mt-2 h-[0.5625rem] overflow-hidden rounded-[0.3125rem] border border-[#360a94] bg-[#160657]">
                 <div
-                  className="h-full rounded-[5px] transition-[width] duration-500"
+                  className="h-full rounded-[0.3125rem] transition-[width] duration-500"
                   style={{
                     width: `${progressPercent}%`,
                     background: 'linear-gradient(90deg,#4c21de 0%,#d45cf7 50.62%,#f783ef 100%)',
@@ -614,34 +614,34 @@ export default function NodePage() {
           </div>
         </section>
 
-        <section className="mt-[18px] px-[12px] pb-[16px] pt-[19px]" style={cardBg('/static/ktb/19.webp')}>
-          <div className="flex items-center justify-between gap-2 px-[2px]">
-            <div className="flex items-center gap-[6px]">
+        <section className="mt-[1.125rem] px-[0.75rem] pb-[1rem] pt-[1.1875rem]" style={cardBg('/static/ktb/19.webp')}>
+          <div className="flex items-center justify-between gap-2 px-[0.125rem]">
+            <div className="flex items-center gap-[0.375rem]">
               <DiscountIcon />
-              <h2 className="text-[16px] font-medium leading-normal text-white">{tt('階段折扣')}</h2>
+              <h2 className="text-[1rem] font-medium leading-normal text-white">{tt('階段折扣')}</h2>
             </div>
-            <div className="whitespace-nowrap text-[11px] leading-normal text-white">
+            <div className="whitespace-nowrap text-[0.6875rem] leading-normal text-white">
               {tt('下一輪倒計時： {time}', { time: countdownText })}
             </div>
           </div>
 
-          <div className="mt-[9px] px-[12px] py-[11px]" style={cardBg('/static/ktb/21.webp')}>
-            <div className="flex items-center justify-between text-[14px] leading-normal text-white">
+          <div className="mt-[0.5625rem] px-[0.75rem] py-[0.6875rem]" style={cardBg('/static/ktb/21.webp')}>
+            <div className="flex items-center justify-between text-[0.875rem] leading-normal text-white">
               <span>{phaseState.phase ? phaseLabel(phaseState.phase.phase, tt, useChineseNumerals) : '--'}</span>
-              <span className="rounded-[12px] border border-[#b536f2] bg-[#5213a3] px-[7px] py-[3px] text-[9px] leading-normal text-white">
+              <span className="rounded-[0.75rem] border border-[#b536f2] bg-[#5213a3] px-[0.4375rem] py-[0.1875rem] text-[0.5625rem] leading-normal text-white">
                 {phaseState.ended ? tt('已結束') : phaseState.notStarted || !overview?.saleStartAt ? tt('未開始') : tt('進行中')}
               </span>
             </div>
             <div className="mt-1 flex items-stretch gap-2">
-              <div className="flex-1 px-[13px] py-[7px]" style={cardBg('/static/ktb/22.webp')}>
-                <div className="text-[13px] font-bold leading-normal text-white">{tt('{days}天週期', { days: 180 })}</div>
-                <div className="mt-[4px] text-[15px] font-bold leading-normal text-[#33f5ee]">
+              <div className="flex-1 px-[0.8125rem] py-[0.4375rem]" style={cardBg('/static/ktb/22.webp')}>
+                <div className="text-[0.8125rem] font-bold leading-normal text-white">{tt('{days}天週期', { days: 180 })}</div>
+                <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
                   {discount180 != null ? formatDiscount(discount180, tt) : '--'}
                 </div>
               </div>
-              <div className="flex-1 px-[13px] py-[7px]" style={cardBg('/static/ktb/22.webp')}>
-                <div className="text-[13px] font-bold leading-normal text-white">{tt('{days}天週期', { days: 360 })}</div>
-                <div className="mt-[4px] text-[15px] font-bold leading-normal text-[#33f5ee]">
+              <div className="flex-1 px-[0.8125rem] py-[0.4375rem]" style={cardBg('/static/ktb/22.webp')}>
+                <div className="text-[0.8125rem] font-bold leading-normal text-white">{tt('{days}天週期', { days: 360 })}</div>
+                <div className="mt-[0.25rem] text-[0.9375rem] font-bold leading-normal text-[#33f5ee]">
                   {discount360 != null ? formatDiscount(discount360, tt) : '--'}
                 </div>
               </div>
@@ -649,16 +649,16 @@ export default function NodePage() {
           </div>
         </section>
 
-        <section className="mt-[18px] p-[15px]" style={cardBg('/static/ktb/25.webp')}>
-          <div className="flex items-center gap-[6px]">
+        <section className="mt-[1.125rem] p-[0.9375rem]" style={cardBg('/static/ktb/25.webp')}>
+          <div className="flex items-center gap-[0.375rem]">
             <CartIcon />
-            <h2 className="text-[16px] font-medium leading-normal text-white">{tt('認購節點代幣')}</h2>
+            <h2 className="text-[1rem] font-medium leading-normal text-white">{tt('認購節點代幣')}</h2>
           </div>
 
-          <label htmlFor="node-subscribe-amount" className="mt-[10px] block text-[11px] leading-normal text-white">
+          <label htmlFor="node-subscribe-amount" className="mt-[0.625rem] block text-[0.6875rem] leading-normal text-white">
             {tt('認購金額（USDT）')}
           </label>
-          <div className="mt-[5px] px-[11px] py-1" style={cardBg('/static/ktb/27.webp')}>
+          <div className="mt-[0.3125rem] px-[0.6875rem] py-1" style={cardBg('/static/ktb/27.webp')}>
             <input
               id="node-subscribe-amount"
               value={amount}
@@ -666,16 +666,16 @@ export default function NodePage() {
               type="number"
               inputMode="decimal"
               placeholder={tt('請輸入認購金額')}
-              className="h-[30px] w-full appearance-none border-none bg-transparent p-0 text-[16px] font-bold leading-[30px] text-white outline-none placeholder:text-white/55 focus:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="h-[1.875rem] w-full appearance-none border-none bg-transparent p-0 text-[1rem] font-bold leading-[1.875rem] text-white outline-none placeholder:text-white/55 focus:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           </div>
 
-          <div className="mt-[10px] text-[11px] leading-normal text-white">{tt('選擇週期')}</div>
-          <div className="mt-[5px] flex items-center gap-[9px] text-center">
+          <div className="mt-[0.625rem] text-[0.6875rem] leading-normal text-white">{tt('選擇週期')}</div>
+          <div className="mt-[0.3125rem] flex items-center gap-[0.5625rem] text-center">
             <button
               type="button"
               onClick={() => setPeriod(180)}
-              className="h-[33px] flex-1 px-1 text-[14px] font-bold leading-normal text-white"
+              className="h-[2.0625rem] flex-1 px-1 text-[0.875rem] font-bold leading-normal text-white"
               style={cardBg(period === 180 ? '/static/ktb/28.webp' : '/static/ktb/29.webp')}
             >
               {tt('{days}天 ({discount})', {
@@ -686,7 +686,7 @@ export default function NodePage() {
             <button
               type="button"
               onClick={() => setPeriod(360)}
-              className="h-[33px] flex-1 px-1 text-[14px] font-bold leading-normal text-white"
+              className="h-[2.0625rem] flex-1 px-1 text-[0.875rem] font-bold leading-normal text-white"
               style={cardBg(period === 360 ? '/static/ktb/28.webp' : '/static/ktb/29.webp')}
             >
               {tt('{days}天 ({discount})', {
@@ -696,12 +696,12 @@ export default function NodePage() {
             </button>
           </div>
 
-          <div className="mt-[10px] px-[11px] py-2" style={cardBg('/static/ktb/30.webp')}>
-            <div className="flex items-center justify-between gap-3 text-[11px] leading-normal text-white">
+          <div className="mt-[0.625rem] px-[0.6875rem] py-2" style={cardBg('/static/ktb/30.webp')}>
+            <div className="flex items-center justify-between gap-3 text-[0.6875rem] leading-normal text-white">
               <span>{tt('預計獲得代幣額度')}</span>
               <span>{totalValue != null ? `${formatUsdt(totalValue)} USDT` : '-- USDT'}</span>
             </div>
-            <div className="mt-[3px] flex items-center justify-between gap-3 text-[11px] leading-normal text-white">
+            <div className="mt-[0.1875rem] flex items-center justify-between gap-3 text-[0.6875rem] leading-normal text-white">
               <span>{tt('每日釋放額度')}</span>
               <span>{dailyRelease != null ? `${formatUsdt(dailyRelease)} USDT` : '-- USDT'}</span>
             </div>
@@ -711,10 +711,10 @@ export default function NodePage() {
             type="button"
             onClick={() => void handleSubscribe()}
             disabled={pending || phaseState.ended || phaseState.notStarted || !phaseState.phase || !overview?.saleStartAt || overviewLoading}
-            className="mt-[15px] flex h-[40px] w-full items-center justify-center rounded-full text-[16px] font-bold leading-none text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-[0.9375rem] flex h-[2.5rem] w-full items-center justify-center rounded-full text-[1rem] font-bold leading-none text-white disabled:cursor-not-allowed disabled:opacity-60"
             style={{
               background: 'linear-gradient(87deg,#5854cd 0%,#bb3ef9 50.71%,#8930fd 100%)',
-              boxShadow: '0 4px 11px 1px rgba(8,0,255,0.3)',
+              boxShadow: '0 0.25rem 0.6875rem 0.0625rem rgba(8,0,255,0.3)',
             }}
           >
             {pending
@@ -726,24 +726,24 @@ export default function NodePage() {
                   : tt('立即認購')}
           </button>
           {errorMessage && (
-            <div className="mt-[8px] break-words text-center text-[11px] leading-normal text-[#ff8fa8]">
+            <div className="mt-[0.5rem] break-words text-center text-[0.6875rem] leading-normal text-[#ff8fa8]">
               {tt(errorMessage)}
             </div>
           )}
           {successMessage && (
-            <div className="mt-[8px] text-center text-[11px] leading-normal text-[#5ff2c8]">
+            <div className="mt-[0.5rem] text-center text-[0.6875rem] leading-normal text-[#5ff2c8]">
               {tt(successMessage)}
             </div>
           )}
         </section>
 
         {subscriptions.length > 0 && (
-          <section className="mt-[18px]">
-            <div className="flex items-center gap-[6px] px-[2px]">
+          <section className="mt-[1.125rem]">
+            <div className="flex items-center gap-[0.375rem] px-[0.125rem]">
               <ProgressIcon />
-              <h2 className="text-[16px] font-medium leading-normal text-white">{tt('我的認購')}</h2>
+              <h2 className="text-[1rem] font-medium leading-normal text-white">{tt('我的認購')}</h2>
             </div>
-            <div className="mt-[10px] space-y-[10px]">
+            <div className="mt-[0.625rem] space-y-[0.625rem]">
               {subscriptions.map((subscription) => {
                 const cap = subscriptionCap(subscription);
                 const released = Number(subscription.released_usdt) || 0;
@@ -756,13 +756,13 @@ export default function NodePage() {
                       : subscription.status;
 
                 return (
-                  <article key={subscription.id} className="px-[11px] py-[10px]" style={cardBg('/static/ktb/41.webp')}>
+                  <article key={subscription.id} className="px-[0.6875rem] py-[0.625rem]" style={cardBg('/static/ktb/41.webp')}>
                     <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-[13px] font-bold leading-normal text-white">
+                      <h3 className="text-[0.8125rem] font-bold leading-normal text-white">
                         {tt('{days}天週期', { days: subscription.period_days })}
                       </h3>
                       <span
-                        className={`shrink-0 rounded-[10px] px-[7px] py-[2px] text-[9px] leading-normal text-white ${
+                        className={`shrink-0 rounded-[0.625rem] px-[0.4375rem] py-[0.125rem] text-[0.5625rem] leading-normal text-white ${
                           subscription.status === 'DONE' ? 'bg-[#176b57]' : 'bg-[#5213a3]'
                         }`}
                       >
@@ -770,7 +770,7 @@ export default function NodePage() {
                       </span>
                     </div>
 
-                    <div className="mt-[7px] grid grid-cols-2 gap-x-3 gap-y-[4px] text-[10px] leading-normal text-white">
+                    <div className="mt-[0.4375rem] grid grid-cols-2 gap-x-3 gap-y-[0.25rem] text-[0.625rem] leading-normal text-white">
                       <div className="min-w-0">
                         <span>{tt('本金')}</span>
                         <span className="ml-1 font-bold">{formatUsdt(Number(subscription.invest_usdt) || 0)} USDT</span>
@@ -785,23 +785,23 @@ export default function NodePage() {
                       </div>
                     </div>
 
-                    <div className="mt-[9px] flex items-center justify-between gap-2 text-[10px] leading-normal text-white">
+                    <div className="mt-[0.5625rem] flex items-center justify-between gap-2 text-[0.625rem] leading-normal text-white">
                       <span>{tt('已釋放進度')}</span>
                       <span className="shrink-0">
                         {formatUsdt(released)}/{formatUsdt(cap)} USDT
                       </span>
                     </div>
-                    <div className="mt-[5px] flex items-center gap-[7px]">
-                      <div className="h-[7px] flex-1 overflow-hidden rounded-[4px] border border-[#360a94] bg-[#160657]">
+                    <div className="mt-[0.3125rem] flex items-center gap-[0.4375rem]">
+                      <div className="h-[0.4375rem] flex-1 overflow-hidden rounded-[0.25rem] border border-[#360a94] bg-[#160657]">
                         <div
-                          className="h-full rounded-[4px] transition-[width] duration-500"
+                          className="h-full rounded-[0.25rem] transition-[width] duration-500"
                           style={{
                             width: `${releasePercent}%`,
                             background: 'linear-gradient(87deg,#5854cd 0%,#bb3ef9 50.71%,#8930fd 100%)',
                           }}
                         />
                       </div>
-                      <span className="w-[41px] shrink-0 text-right text-[10px] leading-normal text-white">
+                      <span className="w-[2.5625rem] shrink-0 text-right text-[0.625rem] leading-normal text-white">
                         {releasePercent.toFixed(1)}%
                       </span>
                     </div>
@@ -813,18 +813,18 @@ export default function NodePage() {
         )}
 
         {releaseLogs.length > 0 && (
-          <section className="mt-[18px]">
-            <div className="flex items-center gap-[6px] px-[2px]">
+          <section className="mt-[1.125rem]">
+            <div className="flex items-center gap-[0.375rem] px-[0.125rem]">
               <ReleaseTitleIcon />
-              <h2 className="text-[16px] font-medium leading-normal text-white">{tt('釋放記錄')}</h2>
+              <h2 className="text-[1rem] font-medium leading-normal text-white">{tt('釋放記錄')}</h2>
             </div>
-            <div className="mt-[10px] max-h-[320px] space-y-[8px] overflow-y-auto pr-[3px]">
+            <div className="mt-[0.625rem] max-h-[20rem] space-y-[0.5rem] overflow-y-auto pr-[0.1875rem]">
               {releaseLogs.map((log) => {
                 const releaseToken = Number(log.release_token);
 
                 return (
-                  <article key={log.id} className="px-[10px] py-[8px]" style={cardBg('/static/ktb/30.webp')}>
-                    <div className="flex items-center justify-between gap-3 text-[11px] leading-normal text-white">
+                  <article key={log.id} className="px-[0.625rem] py-[0.5rem]" style={cardBg('/static/ktb/30.webp')}>
+                    <div className="flex items-center justify-between gap-3 text-[0.6875rem] leading-normal text-white">
                       <span className="shrink-0 font-bold">{formatReleaseDate(log.executed_at)}</span>
                       <span className="min-w-0 text-right">
                         <span>{tt('釋放價值')}</span>
@@ -833,7 +833,7 @@ export default function NodePage() {
                         </span>
                       </span>
                     </div>
-                    <div className="mt-[6px] flex flex-wrap gap-x-3 gap-y-[4px] text-[10px] leading-normal text-white">
+                    <div className="mt-[0.375rem] flex flex-wrap gap-x-3 gap-y-[0.25rem] text-[0.625rem] leading-normal text-white">
                       <span>
                         {tt('幣價')} {formatUsdt(Number(log.token_price) || 0)} USDT
                       </span>
@@ -850,24 +850,24 @@ export default function NodePage() {
 
         <section
           data-node-reveal="benefit"
-          className={`mt-[19px] px-[11px] pb-3 pt-[9px] ${revealClass('benefit', 'left')}`}
+          className={`mt-[1.1875rem] px-[0.6875rem] pb-3 pt-[0.5625rem] ${revealClass('benefit', 'left')}`}
           style={cardBg('/static/ktb/41.webp')}
         >
           <div className="flex items-center">
             <CoreGemIcon />
-            <div className="ml-[7px] min-w-0">
-              <div className="inline-block pb-[3px] pl-[5px] pr-[13px] pt-[2px]" style={cardBg('/static/ktb/43.webp')}>
+            <div className="ml-[0.4375rem] min-w-0">
+              <div className="inline-block pb-[0.1875rem] pl-[0.3125rem] pr-[0.8125rem] pt-[0.125rem]" style={cardBg('/static/ktb/43.webp')}>
                 <div className="flex items-center">
                   <SmallCrestIcon />
-                  <span className="ml-1 text-[13px] font-bold leading-normal text-white">{tt('節點核心權益')}</span>
+                  <span className="ml-1 text-[0.8125rem] font-bold leading-normal text-white">{tt('節點核心權益')}</span>
                 </div>
               </div>
-              <div className="mt-[2px] max-w-[250px] leading-normal">
-                <span className="text-[9.5px] font-normal text-white">{coreBenefitBefore}</span>
-                <span className="mx-[2px] text-[13px] leading-none text-[#74fcff]">3%</span>
-                <span className="text-[9.5px] font-normal text-white">{coreBenefitAfter}</span>
+              <div className="mt-[0.125rem] max-w-[15.625rem] leading-normal">
+                <span className="text-[0.5938rem] font-normal text-white">{coreBenefitBefore}</span>
+                <span className="mx-[0.125rem] text-[0.8125rem] leading-none text-[#74fcff]">3%</span>
+                <span className="text-[0.5938rem] font-normal text-white">{coreBenefitAfter}</span>
               </div>
-              <div className="mt-[1px] text-[9.5px] font-medium leading-normal text-white">
+              <div className="mt-[0.0625rem] text-[0.5938rem] font-medium leading-normal text-white">
                 {tt('節點綜合收益模型測算，最高可具備一年75倍增長潛力。')}
               </div>
             </div>
@@ -876,19 +876,19 @@ export default function NodePage() {
 
         <section
           data-node-reveal="release"
-          className={`mt-[19px] px-3 pb-[8px] pt-[6px] ${revealClass('release', 'right')}`}
+          className={`mt-[1.1875rem] px-3 pb-[0.5rem] pt-[0.375rem] ${revealClass('release', 'right')}`}
           style={cardBg('/static/ktb/45.webp')}
         >
           <div className="flex items-center">
             <ReleaseTitleIcon />
-            <h2 className="ml-[6px] text-[13px] font-bold leading-normal text-white">{tt('釋放規則')}</h2>
+            <h2 className="ml-[0.375rem] text-[0.8125rem] font-bold leading-normal text-white">{tt('釋放規則')}</h2>
           </div>
-          <div className="ml-[10px] mt-2 flex items-center">
+          <div className="ml-[0.625rem] mt-2 flex items-center">
             <ReleaseClockIcon />
-            <div className="ml-[11px] flex h-[34px] w-[4px] shrink-0 items-center justify-center">
-              <div className="h-full w-[2px] rounded-full bg-gradient-to-b from-[#6a48ff] via-[#b74cff] to-[#42e7ff]" />
+            <div className="ml-[0.6875rem] flex h-[2.125rem] w-[0.25rem] shrink-0 items-center justify-center">
+              <div className="h-full w-[0.125rem] rounded-full bg-gradient-to-b from-[#6a48ff] via-[#b74cff] to-[#42e7ff]" />
             </div>
-            <div className="ml-[7px] min-w-0 text-[8.5px] font-normal leading-normal text-white">
+            <div className="ml-[0.4375rem] min-w-0 text-[0.5313rem] font-normal leading-normal text-white">
               <p>{tt('新加坡9:00，韓國10:00，美國紐約前一天20:00，按代幣池實時價格線性釋放代幣額度')}</p>
               <p>{tt('額度以 U 計價，折扣放大代幣總價值，長線逐步解鎖')}</p>
             </div>

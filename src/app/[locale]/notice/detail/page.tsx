@@ -18,7 +18,7 @@ export default async function NoticeDetailPage({
   if (!notice) {
     return (
       <NoticePageShell title={tt('公告詳情')} backHref="/notice">
-        <div className="p-[15px] text-[12px] text-[#c8d0df]">--</div>
+        <div className="p-[0.9375rem] text-[0.75rem] text-[#c8d0df]">--</div>
       </NoticePageShell>
     );
   }
@@ -26,14 +26,14 @@ export default async function NoticeDetailPage({
 
   return (
     <NoticePageShell title={tt('公告詳情')} backHref="/notice">
-      <div className="p-[15px] text-[12px]">
-        <h1 className="text-[16px] font-medium leading-[1.6] text-white">
+      <div className="p-[0.9375rem] text-[0.75rem]">
+        <h1 className="text-[1rem] font-medium leading-[1.6] text-white">
           {text(notice.title)}
         </h1>
-        <div className="mt-[15px] whitespace-pre-wrap text-[13px] leading-[1.8] text-[#c8d0df]">
+        <div className="mt-[0.9375rem] whitespace-pre-wrap text-[0.8125rem] leading-[1.8] text-[#c8d0df]">
           <p>{text(notice.content)}</p>
         </div>
-        <div className="mb-5 mt-[18px] text-right text-[13px] leading-normal text-[#c8d0df]">
+        <div className="mb-5 mt-[1.125rem] text-right text-[0.8125rem] leading-normal text-[#c8d0df]">
           {notice.createdAt}
         </div>
       </div>

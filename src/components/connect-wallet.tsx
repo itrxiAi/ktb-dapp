@@ -170,8 +170,8 @@ const MyConnectButton: React.FC<Props> = ({ size, className }) => {
       <div className="flex ">
         <IndexBtn
           isConnectWallet={true}
-          height={size === "small" ? "40px" : "52px"}
-          fontSize={size === "small" ? "16px" : "20px"}
+          height={size === "small" ? "2.5rem" : "3.25rem"}
+          fontSize={size === "small" ? "1rem" : "1.25rem"}
           size={size}
           onClick={openWalletModal}
         >
@@ -181,7 +181,7 @@ const MyConnectButton: React.FC<Props> = ({ size, className }) => {
               alt="Wallet"
               width={12}
               height={12}
-              className="h-[11.5px] w-[12.14px] object-contain"
+              className="h-[0.7188rem] w-[0.7588rem] object-contain"
             />
             {!mounted
               ? t("connect_wallet") || "Connect Wallet"

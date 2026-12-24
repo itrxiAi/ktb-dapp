@@ -34,25 +34,25 @@ export default function SiteHeader() {
 
   return (
     <>
-      <header className="relative z-30 box-border flex h-[57px] w-full items-center justify-between bg-[rgba(8,7,20,0.01)] px-[15px] py-[14px] text-white">
-        <div className="flex min-w-0 items-center gap-[7.5px]">
+      <header className="relative z-30 box-border flex h-[3.5625rem] w-full items-center justify-between bg-[rgba(8,7,20,0.01)] px-[0.9375rem] py-[0.875rem] text-white">
+        <div className="flex min-w-0 items-center gap-[0.4688rem]">
           <Image
             src="/static/logo.webp"
             alt="KTB"
             width={60}
             height={51}
             priority
-            className="h-[25.5px] w-[30px] shrink-0"
+            className="h-[1.5938rem] w-[1.875rem] shrink-0"
           />
           <div className="min-w-0 leading-none">
-            <div className="text-[23px] font-bold leading-[0.95] text-white">KTB</div>
-            <div className="mt-[1px] whitespace-nowrap text-[5px] leading-[1.2] text-[#c9c3fa]">
+            <div className="text-[1.4375rem] font-bold leading-[0.95] text-white">KTB</div>
+            <div className="mt-[0.0625rem] whitespace-nowrap text-[0.3125rem] leading-[1.2] text-[#c9c3fa]">
               BUILD THE FUTURE TOGETHER
             </div>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-[9px]">
+        <div className="flex shrink-0 items-center gap-[0.5625rem]">
           <LanguageSwitcher />
 
           <Suspense fallback={null}>
@@ -64,14 +64,14 @@ export default function SiteHeader() {
             aria-label={tt('開啟選單')}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
-            className="flex h-[29px] w-[26px] items-center justify-center"
+            className="flex h-[1.8125rem] w-[1.625rem] items-center justify-center"
           >
             <Image
               src="/static/common/utils/menu.webp"
               alt=""
               width={44}
               height={32}
-              className="h-[16px] w-[22px] object-contain"
+              className="h-[1rem] w-[1.375rem] object-contain"
             />
           </button>
         </div>

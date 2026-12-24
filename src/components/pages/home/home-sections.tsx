@@ -21,21 +21,21 @@ function GlobalCardApply() {
   const tt = useUiText();
 
   return (
-    <section className="relative mt-5 overflow-hidden rounded-[10px]" style={cardBg("/assets/5-2ukUdeyT.png")}>
-      <div className="relative flex items-center pb-[20.5px] pl-[75px] pr-[10px] pt-[17px]">
+    <section className="relative mt-5 overflow-hidden rounded-[0.625rem]" style={cardBg("/assets/5-2ukUdeyT.png")}>
+      <div className="relative flex items-center pb-[1.2813rem] pl-[4.6875rem] pr-[0.625rem] pt-[1.0625rem]">
         <div className="min-w-0">
           <div className="text-base font-medium leading-[1.3] text-white">{tt("全球通申請")}</div>
-          <div className="mt-[1px] text-[11px] leading-[1.35] text-[#a19fe8]">{tt("全球通用虛擬卡·秒級開通")}</div>
+          <div className="mt-[0.0625rem] text-[0.6875rem] leading-[1.35] text-[#a19fe8]">{tt("全球通用虛擬卡·秒級開通")}</div>
         </div>
         <button
           type="button"
           onClick={() => {
             if (COINPAY_APPLY_URL) window.open(COINPAY_APPLY_URL, "_blank", "noopener,noreferrer");
           }}
-          className="ml-auto flex shrink-0 items-center gap-[4.5px] rounded-[10px] bg-[linear-gradient(90deg,#f34efa_0%,#3d24f8_100%)] px-[11px] py-[6px] text-[11px] leading-none text-white"
+          className="ml-auto flex shrink-0 items-center gap-[0.2813rem] rounded-[0.625rem] bg-[linear-gradient(90deg,#f34efa_0%,#3d24f8_100%)] px-[0.6875rem] py-[0.375rem] text-[0.6875rem] leading-none text-white"
         >
           {tt("立即申請")}
-          <span className="text-[13px] leading-none">›</span>
+          <span className="text-[0.8125rem] leading-none">›</span>
         </button>
       </div>
     </section>
@@ -75,43 +75,43 @@ function GenesisCountdownCard() {
   ];
 
   return (
-    <section className="relative mt-5 rounded-[14px] px-[10px] py-6 pl-[15px]" style={cardBg("/static/ktb/7.webp")}>
+    <section className="relative mt-5 rounded-[0.875rem] px-[0.625rem] py-6 pl-[0.9375rem]" style={cardBg("/static/ktb/7.webp")}>
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-[7px] text-base leading-none text-white">
-          <ClockIcon className="h-[25px] w-[25px] text-[#ff5f9d]" />
+        <h2 className="flex items-center gap-[0.4375rem] text-base leading-none text-white">
+          <ClockIcon className="h-[1.5625rem] w-[1.5625rem] text-[#ff5f9d]" />
           {tt("創世節點倒計時")}
         </h2>
-        <div className="rounded-[11px] border border-[#6f1e41] px-2 py-[3.5px] text-[11px] leading-none text-white">
+        <div className="rounded-[0.6875rem] border border-[#6f1e41] px-2 py-[0.2188rem] text-[0.6875rem] leading-none text-white">
           {ended ? tt("已結束") : tt("進行中")}
         </div>
       </div>
 
-      <div className="mt-[18px] flex items-center justify-between gap-[15px]">
+      <div className="mt-[1.125rem] flex items-center justify-between gap-[0.9375rem]">
         {countdownItems.map((item) => (
           <div
             key={item.key}
-            className="flex-1 rounded-[5px] border border-[#c77892] bg-[rgba(30,0,49,0.45)] p-[6px]"
+            className="flex-1 rounded-[0.3125rem] border border-[#c77892] bg-[rgba(30,0,49,0.45)] p-[0.375rem]"
           >
-            <div className="text-center text-[21px] font-extrabold leading-none text-[#e84773]">{item.value}</div>
-            <div className="mt-[3px] text-center text-[11px] font-medium leading-none text-white">{item.unit}</div>
+            <div className="text-center text-[1.3125rem] font-extrabold leading-none text-[#e84773]">{item.value}</div>
+            <div className="mt-[0.1875rem] text-center text-[0.6875rem] font-medium leading-none text-white">{item.unit}</div>
           </div>
         ))}
       </div>
 
-      <div className="mx-1 mt-[22.5px] text-center text-white">
+      <div className="mx-1 mt-[1.4063rem] text-center text-white">
         <h3
-          className="text-[21px] font-extrabold leading-[1.35]"
-          style={{ textShadow: "0 1.5px 1px #5A02C5" }}
+          className="text-[1.3125rem] font-extrabold leading-[1.35]"
+          style={{ textShadow: "0 0.0938rem 0.0625rem #5A02C5" }}
         >
           {tt("KTB · 馬蹄鏈創世節點招募")}
         </h3>
         <div
-          className="mt-1 text-[17px] font-bold leading-[1.4] text-[#49e8ff]"
-          style={{ textShadow: "0 3px 2px #005CFF" }}
+          className="mt-1 text-[1.0625rem] font-bold leading-[1.4] text-[#49e8ff]"
+          style={{ textShadow: "0 0.1875rem 0.125rem #005CFF" }}
         >
           <span
-            className="text-[21px] font-extrabold text-white"
-            style={{ textShadow: "0 1.5px 1px #5A02C5" }}
+            className="text-[1.3125rem] font-extrabold text-white"
+            style={{ textShadow: "0 0.0938rem 0.0625rem #5A02C5" }}
           >
             {tt("共建")}
           </span>{" "}
@@ -119,39 +119,39 @@ function GenesisCountdownCard() {
         </div>
 
         <div
-          className="my-[10px] flex items-center gap-[2.5px] px-[2.5px] py-[5px]"
+          className="my-[0.625rem] flex items-center gap-[0.1563rem] px-[0.1563rem] py-[0.3125rem]"
           style={cardBg("/static/ktb/52.webp")}
         >
-          <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center text-[#65efff]">
-            <GemIcon className="h-[23px] w-[23px]" />
+          <div className="flex h-[1.875rem] w-[1.875rem] shrink-0 items-center justify-center text-[#65efff]">
+            <GemIcon className="h-[1.4375rem] w-[1.4375rem]" />
           </div>
-          <div className="flex-1 text-left text-[9px] font-bold leading-[1.45] text-white">
+          <div className="flex-1 text-left text-[0.5625rem] font-bold leading-[1.45] text-white">
             {tt("6大基金會聯合發行，已有36億美元的實體資產作爲運營儲備，42億美金作爲托底儲備,托底價格是0.5美金")}
           </div>
         </div>
 
         <div
-          className="mt-[2px] flex items-center justify-center gap-[6px] whitespace-nowrap px-[25px] text-[16.5px] font-bold leading-[1.35] text-white"
+          className="mt-[0.125rem] flex items-center justify-center gap-[0.375rem] whitespace-nowrap px-[1.5625rem] text-[1.0313rem] font-bold leading-[1.35] text-white"
           style={cardBg("/static/ktb/54.webp")}
         >
-          <span style={{ textShadow: "0 4px 4px #4b00ff" }}>{tt("全球僅")}</span>
+          <span style={{ textShadow: "0 0.25rem 0.25rem #4b00ff" }}>{tt("全球僅")}</span>
           <span
-            className="text-[31px] font-black leading-[1.35] text-[#ffd84d]"
-            style={{ textShadow: "2px 6px 9px #AC084A" }}
+            className="text-[1.9375rem] font-black leading-[1.35] text-[#ffd84d]"
+            style={{ textShadow: "0.125rem 0.375rem 0.5625rem #AC084A" }}
           >
             300
           </span>
-          <span style={{ textShadow: "0 4px 4px #4b00ff" }}>{tt("個創世節點名額")}</span>
+          <span style={{ textShadow: "0 0.25rem 0.25rem #4b00ff" }}>{tt("個創世節點名額")}</span>
         </div>
 
         <div
-          className="mt-3 flex items-center gap-[2.5px] px-[2.5px] py-[5px]"
+          className="mt-3 flex items-center gap-[0.1563rem] px-[0.1563rem] py-[0.3125rem]"
           style={cardBg("/static/ktb/52.webp")}
         >
-          <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center text-[#65efff]">
-            <ShieldIcon className="h-[23px] w-[23px]" />
+          <div className="flex h-[1.875rem] w-[1.875rem] shrink-0 items-center justify-center text-[#65efff]">
+            <ShieldIcon className="h-[1.4375rem] w-[1.4375rem]" />
           </div>
-          <div className="flex-1 text-left text-[11.5px] font-bold leading-[1.5] text-white">
+          <div className="flex-1 text-left text-[0.7188rem] font-bold leading-[1.5] text-white">
             {tt("準入條件:前 300 累計達標 5 萬 U 地址，先到先得")}
           </div>
         </div>
@@ -209,14 +209,14 @@ function HolderRow({ holder }: { holder: HolderDisplayRow }) {
   const medalClass = holder.rank <= 3 ? rankStyles[holder.rank - 1] : "bg-[rgba(84,58,227,0.35)] text-[#c4caec]";
 
   return (
-    <div className="flex items-center border-b border-[rgba(84,58,227,0.35)] py-[7px] pl-[2px] pr-[5px] text-xs text-white last:border-b-0">
-      <div className={`flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full text-[10px] font-bold leading-none ${medalClass}`}>
+    <div className="flex items-center border-b border-[rgba(84,58,227,0.35)] py-[0.4375rem] pl-[0.125rem] pr-[0.3125rem] text-xs text-white last:border-b-0">
+      <div className={`flex h-[1.0625rem] w-[1.0625rem] shrink-0 items-center justify-center rounded-full text-[0.625rem] font-bold leading-none ${medalClass}`}>
         {holder.rank}
       </div>
-      <div className="ml-2 flex-1 tracking-[0.25px] text-[#c4caec]">{holder.address}</div>
+      <div className="ml-2 flex-1 tracking-[0.0156rem] text-[#c4caec]">{holder.address}</div>
       <div className="ml-2 whitespace-nowrap font-bold tabular-nums text-white">
         {holder.amount}
-        <span className="ml-[3px] text-[10px] font-normal text-[#8f88d8]">KTB</span>
+        <span className="ml-[0.1875rem] text-[0.625rem] font-normal text-[#8f88d8]">KTB</span>
       </div>
     </div>
   );
@@ -265,19 +265,19 @@ function TopHoldersCard() {
     : placeholderHolders;
 
   return (
-    <section className="relative mt-5 rounded-[14px] pb-[18px] pl-[13px] pr-[10px] pt-[18.5px]" style={cardBg("/static/ktb/49.webp")}>
+    <section className="relative mt-5 rounded-[0.875rem] pb-[1.125rem] pl-[0.8125rem] pr-[0.625rem] pt-[1.1563rem]" style={cardBg("/static/ktb/49.webp")}>
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-[7px] text-base leading-none text-white">
-          <TrophyIcon className="h-[16px] w-[17px] text-[#ffd84d]" />
+        <h2 className="flex items-center gap-[0.4375rem] text-base leading-none text-white">
+          <TrophyIcon className="h-[1rem] w-[1.0625rem] text-[#ffd84d]" />
           {tt("持幣前十")}
         </h2>
       </div>
-      <div className="mt-[10px]">
+      <div className="mt-[0.625rem]">
         {rows.map((holder) => (
           <HolderRow key={holder.rank} holder={holder} />
         ))}
       </div>
-      <div className="mt-2 h-[0.5px] w-full max-w-[319px] rounded bg-[#3d2477]" />
+      <div className="mt-2 h-[0.0313rem] w-full max-w-[19.9375rem] rounded bg-[#3d2477]" />
     </section>
   );
 }
@@ -324,7 +324,7 @@ function PartnerMarqueeRow({ reverse, items }: { reverse: boolean; items: { icon
               src={`/static/common/loop_icon/${item.icon}.png`}
               alt=""
               draggable={false}
-              className="mr-[5px] h-[22px] w-[22px] shrink-0 object-contain"
+              className="mr-[0.3125rem] h-[1.375rem] w-[1.375rem] shrink-0 object-contain"
             />
             <span>{item.name}</span>
           </div>
@@ -341,8 +341,8 @@ function PartnersSection() {
     <>
       <style>{`
         .home-partner-wall {
-          margin: 15px auto;
-          height: 32.5px;
+          margin: 0.9375rem auto;
+          height: 2.0313rem;
           width: 100%;
           overflow: hidden;
           position: relative;
@@ -363,11 +363,11 @@ function PartnersSection() {
           align-items: center;
           flex-shrink: 0;
           white-space: nowrap;
-          border-radius: 15px;
-          padding: 4.5px 5px;
-          margin-right: 12.5px;
+          border-radius: 0.9375rem;
+          padding: 0.2813rem 0.3125rem;
+          margin-right: 0.7813rem;
           color: #fff;
-          font-size: 11px;
+          font-size: 0.6875rem;
           line-height: 1;
           background: transparent;
         }
@@ -380,10 +380,10 @@ function PartnersSection() {
           to { transform: translateX(0); }
         }
       `}</style>
-      <div className="mt-5 flex items-center justify-center gap-[6px] text-base font-medium text-white">
-        <div className="h-px w-[65px] bg-[linear-gradient(90deg,rgba(6,9,66,0)_0%,#9443ff_100%)] opacity-70" />
+      <div className="mt-5 flex items-center justify-center gap-[0.375rem] text-base font-medium text-white">
+        <div className="h-px w-[4.0625rem] bg-[linear-gradient(90deg,rgba(6,9,66,0)_0%,#9443ff_100%)] opacity-70" />
         {tt("合作機構")}
-        <div className="h-px w-[65px] bg-[linear-gradient(270deg,rgba(6,9,66,0)_0%,#9443ff_100%)] opacity-70" />
+        <div className="h-px w-[4.0625rem] bg-[linear-gradient(270deg,rgba(6,9,66,0)_0%,#9443ff_100%)] opacity-70" />
       </div>
       <div>
         {partnerRows.map((row, index) => (
@@ -401,7 +401,7 @@ export default function HomeLowerSections() {
       <GenesisCountdownCard />
       <TopHoldersCard />
       <PartnersSection />
-      <div className="h-[15px]" />
+      <div className="h-[0.9375rem]" />
     </>
   );
 }

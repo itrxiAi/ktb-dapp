@@ -14,7 +14,7 @@ import { useUiText } from "@/utils/use-ui-text";
 
 const innerBoxStyle: React.CSSProperties = {
   background: "rgba(5,15,70,0.7)",
-  boxShadow: "inset 0 0 6px rgba(93,73,255,0.22)",
+  boxShadow: "inset 0 0 0.375rem rgba(93,73,255,0.22)",
 };
 
 /**
@@ -77,43 +77,43 @@ export default function StakePage() {
 
   return (
     <div
-      className="mx-auto min-h-screen w-full max-w-[430px] pb-[15px] text-white"
+      className="mx-auto min-h-screen w-full max-w-[26.875rem] pb-[0.9375rem] text-white"
       style={{
         background: "#08064d url('/static/team/0.webp') center top / cover no-repeat",
       }}
     >
-      <div className="px-[15px] pt-[15px]">
+      <div className="px-[0.9375rem] pt-[0.9375rem]">
         {/* 全網質押匯總 */}
         <section
-          className="rounded-[10px] border border-[rgba(226,218,255,0.9)] px-[15px] py-[11px]"
+          className="rounded-[0.625rem] border border-[rgba(226,218,255,0.9)] px-[0.9375rem] py-[0.6875rem]"
           style={{
             background:
               "linear-gradient(145deg, rgba(14,21,86,0.95), rgba(4,12,65,0.96))",
             boxShadow:
-              "inset 0 0 9px rgba(111,63,255,0.38), 0 0 6px rgba(126,40,255,0.35)",
+              "inset 0 0 0.5625rem rgba(111,63,255,0.38), 0 0 0.375rem rgba(126,40,255,0.35)",
           }}
         >
-          <div className="flex min-h-[31px] items-center justify-between">
-            <span className="max-w-[65%] text-[13px] leading-[1.35] text-[#b8bfd5]">
+          <div className="flex min-h-[1.9375rem] items-center justify-between">
+            <span className="max-w-[65%] text-[0.8125rem] leading-[1.35] text-[#b8bfd5]">
               {tt('全網總質押 KTB')}
             </span>
-            <span className="text-[18px] font-semibold text-[#f4f2ff]">
+            <span className="text-[1.125rem] font-semibold text-[#f4f2ff]">
               {loading && !info ? "--" : formatTotal(totalStaking, 2)}
             </span>
           </div>
-          <div className="flex min-h-[31px] items-center justify-between">
-            <span className="max-w-[65%] text-[13px] leading-[1.35] text-[#b8bfd5]">
+          <div className="flex min-h-[1.9375rem] items-center justify-between">
+            <span className="max-w-[65%] text-[0.8125rem] leading-[1.35] text-[#b8bfd5]">
               {tt('全網參與質押人數')}
             </span>
-            <span className="text-[18px] font-semibold text-[#f4f2ff]">
+            <span className="text-[1.125rem] font-semibold text-[#f4f2ff]">
               {info ? (info.activeUsers ?? 0) : "--"}
             </span>
           </div>
-          <div className="flex min-h-[31px] items-center justify-between">
-            <span className="max-w-[65%] text-[13px] leading-[1.35] text-[#b8bfd5]">
+          <div className="flex min-h-[1.9375rem] items-center justify-between">
+            <span className="max-w-[65%] text-[0.8125rem] leading-[1.35] text-[#b8bfd5]">
               {tt('總質押 KTB 價值')}
             </span>
-            <span className="text-[18px] font-semibold text-[#f4f2ff]">
+            <span className="text-[1.125rem] font-semibold text-[#f4f2ff]">
               {totalValue != null ? `$ ${formatTotal(totalValue, 2)}` : "--"}
             </span>
           </div>
@@ -121,38 +121,38 @@ export default function StakePage() {
 
         {/* 當前個人質押 */}
         <section
-          className="mt-[15px] flex h-[53px] items-center justify-between rounded-[10px] border border-[rgba(226,218,255,0.9)] px-[15px]"
+          className="mt-[0.9375rem] flex h-[3.3125rem] items-center justify-between rounded-[0.625rem] border border-[rgba(226,218,255,0.9)] px-[0.9375rem]"
           style={{
             background:
               "linear-gradient(145deg, rgba(14,21,86,0.95), rgba(4,12,65,0.96))",
             boxShadow:
-              "inset 0 0 9px rgba(111,63,255,0.38), 0 0 6px rgba(126,40,255,0.35)",
+              "inset 0 0 0.5625rem rgba(111,63,255,0.38), 0 0 0.375rem rgba(126,40,255,0.35)",
           }}
         >
-          <span className="max-w-[65%] text-[13px] leading-[1.35] text-[#b8bfd5]">
+          <span className="max-w-[65%] text-[0.8125rem] leading-[1.35] text-[#b8bfd5]">
             {tt('當前個人質押 KTB')}
           </span>
-          <span className="text-[19px] font-semibold text-[#bd5cff]">
+          <span className="text-[1.1875rem] font-semibold text-[#bd5cff]">
             {userStake ? formatTotal(activeStaked, 2) : "0.00"}
           </span>
         </section>
 
         {/* 活期質押操作面板 */}
         <section
-          className="mt-[15px] rounded-[10px] border border-[rgba(226,218,255,0.9)] p-[14px]"
+          className="mt-[0.9375rem] rounded-[0.625rem] border border-[rgba(226,218,255,0.9)] p-[0.875rem]"
           style={{
             background:
               "linear-gradient(145deg, rgba(14,21,86,0.95), rgba(4,12,65,0.96))",
             boxShadow:
-              "inset 0 0 9px rgba(111,63,255,0.38), 0 0 6px rgba(126,40,255,0.35)",
+              "inset 0 0 0.5625rem rgba(111,63,255,0.38), 0 0 0.375rem rgba(126,40,255,0.35)",
           }}
         >
-          <div className="mb-[11px] flex items-center gap-[8px]">
-            <div className="flex items-center gap-[6px] text-[16px] text-white">
+          <div className="mb-[0.6875rem] flex items-center gap-[0.5rem]">
+            <div className="flex items-center gap-[0.375rem] text-[1rem] text-white">
               <img
                 src="/static/staking/1.webp"
                 alt=""
-                className="h-[16px] w-[16px] object-contain"
+                className="h-[1rem] w-[1rem] object-contain"
               />
               <span>{tt('活期質押')}</span>
             </div>
@@ -160,14 +160,14 @@ export default function StakePage() {
 
           {/* 質押數量輸入 */}
           <div
-            className="rounded-[8px] border border-[rgba(176,150,255,0.8)] px-[10px] pb-[10px] pt-[13px]"
+            className="rounded-[0.5rem] border border-[rgba(176,150,255,0.8)] px-[0.625rem] pb-[0.625rem] pt-[0.8125rem]"
             style={innerBoxStyle}
           >
-            <div className="mb-[9px] flex items-center justify-between gap-[8px] text-[12.5px] text-[#b8bfd5]">
+            <div className="mb-[0.5625rem] flex items-center justify-between gap-[0.5rem] text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt('質押數量')}</span>
               <span className="text-[#bd5cff]">{tt('餘額：{balance} KTB', { balance: balanceText })}</span>
             </div>
-            <div className="flex h-[35px] items-center justify-between rounded-[6px] border border-[rgba(150,134,255,0.8)] pl-[9px] pr-[3px]">
+            <div className="flex h-[2.1875rem] items-center justify-between rounded-[0.375rem] border border-[rgba(150,134,255,0.8)] pl-[0.5625rem] pr-[0.1875rem]">
               <input
                 type="number"
                 value={amount}
@@ -176,12 +176,12 @@ export default function StakePage() {
                   setAmount(event.target.value);
                 }}
                 placeholder="0"
-                className="min-w-0 flex-1 bg-transparent text-[16px] text-white placeholder-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="min-w-0 flex-1 bg-transparent text-[1rem] text-white placeholder-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <button
                 type="button"
                 onClick={handleMax}
-                className="rounded-[5px] bg-[#b64dff] px-[13px] py-[7px] text-[13px] text-white"
+                className="rounded-[0.3125rem] bg-[#b64dff] px-[0.8125rem] py-[0.4375rem] text-[0.8125rem] text-white"
               >
                 {tt('MAX')}
               </button>
@@ -190,16 +190,16 @@ export default function StakePage() {
 
           {/* 收益預估 */}
           <div
-            className="mt-[10px] rounded-[8px] border border-[rgba(176,150,255,0.8)] px-[10px] py-[11px]"
+            className="mt-[0.625rem] rounded-[0.5rem] border border-[rgba(176,150,255,0.8)] px-[0.625rem] py-[0.6875rem]"
             style={innerBoxStyle}
           >
-            <div className="flex min-h-[29px] items-center justify-between text-[12.5px] text-[#b8bfd5]">
+            <div className="flex min-h-[1.8125rem] items-center justify-between text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt('預計每 6 小時收益')}</span>
               <span className="text-white">
                 {per6hReward != null ? `${formatToken(per6hReward, 6)} KTB` : "--"}
               </span>
             </div>
-            <div className="flex min-h-[29px] items-center justify-between text-[12.5px] text-[#b8bfd5]">
+            <div className="flex min-h-[1.8125rem] items-center justify-between text-[0.7813rem] text-[#b8bfd5]">
               <span>{tt('日化參考收益率')}</span>
               <span className="text-white">
                 {dailyRatePercent != null ? `${dailyRatePercent.toFixed(4)}%` : "--"}
@@ -209,17 +209,17 @@ export default function StakePage() {
 
           {/* 冷卻期提示 */}
           <div
-            className="mt-[10px] rounded-[8px] border border-[rgba(176,150,255,0.8)] px-[8px] py-[9px] text-center text-[11px] leading-[1.5] text-[#b8bfd5]"
+            className="mt-[0.625rem] rounded-[0.5rem] border border-[rgba(176,150,255,0.8)] px-[0.5rem] py-[0.5625rem] text-center text-[0.6875rem] leading-[1.5] text-[#b8bfd5]"
             style={innerBoxStyle}
           >
             {tt('ⓘ 冷卻期 24 小時，每 6 小時爆塊一次，24 小時後可贖回')}
           </div>
 
           {errorMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{tt(errorMessage)}</div>
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#ff6b81]">{tt(errorMessage)}</div>
           ) : null}
           {successMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{tt(successMessage)}</div>
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#59e866]">{tt(successMessage)}</div>
           ) : null}
 
           {/* 確認質押 */}
@@ -227,7 +227,7 @@ export default function StakePage() {
             type="button"
             disabled={pending}
             onClick={handleSubmit}
-            className={`mt-[18px] flex h-[45px] w-full items-center justify-center rounded-[30px] text-[16px] font-semibold text-white ${pending ? "opacity-60" : ""}`}
+            className={`mt-[1.125rem] flex h-[2.8125rem] w-full items-center justify-center rounded-[1.875rem] text-[1rem] font-semibold text-white ${pending ? "opacity-60" : ""}`}
             style={{
               background: "linear-gradient(90deg, #5756d5, #b02cff)",
             }}
@@ -238,20 +238,20 @@ export default function StakePage() {
 
         {/* 活期質押訂單 */}
         <section
-          className="mt-[15px] rounded-[10px] border border-[rgba(226,218,255,0.9)] p-[14px] pb-[15px]"
+          className="mt-[0.9375rem] rounded-[0.625rem] border border-[rgba(226,218,255,0.9)] p-[0.875rem] pb-[0.9375rem]"
           style={{
             background:
               "linear-gradient(145deg, rgba(14,21,86,0.95), rgba(4,12,65,0.96))",
             boxShadow:
-              "inset 0 0 9px rgba(111,63,255,0.38), 0 0 6px rgba(126,40,255,0.35)",
+              "inset 0 0 0.5625rem rgba(111,63,255,0.38), 0 0 0.375rem rgba(126,40,255,0.35)",
           }}
         >
-          <div className="mb-[11px] flex items-center justify-between gap-[8px]">
-            <div className="flex items-center gap-[6px] text-[16px] text-white">
+          <div className="mb-[0.6875rem] flex items-center justify-between gap-[0.5rem]">
+            <div className="flex items-center gap-[0.375rem] text-[1rem] text-white">
               <img
                 src="/static/staking/2.webp"
                 alt=""
-                className="h-[16px] w-[16px] object-contain"
+                className="h-[1rem] w-[1rem] object-contain"
               />
               <span>{tt('活期質押訂單')}</span>
             </div>
@@ -259,7 +259,7 @@ export default function StakePage() {
               type="button"
               onClick={() => router.push('/turbine')}
               title={tt('前往渦輪頁領取收益')}
-              className="flex min-h-[23px] min-w-[65px] shrink-0 items-center justify-center rounded-[20px] px-[8px] text-[11.5px] text-white"
+              className="flex min-h-[1.4375rem] min-w-[4.0625rem] shrink-0 items-center justify-center rounded-[1.25rem] px-[0.5rem] text-[0.7188rem] text-white"
               style={{
                 background: "linear-gradient(90deg, #6253d9, #a326ff)",
               }}
@@ -277,7 +277,7 @@ export default function StakePage() {
             boxStyle={{
               border: "1px solid rgba(176,150,255,0.8)",
               background: "rgba(5,15,70,0.7)",
-              boxShadow: "inset 0 0 6px rgba(93,73,255,0.22)",
+              boxShadow: "inset 0 0 0.375rem rgba(93,73,255,0.22)",
             }}
           />
         </section>

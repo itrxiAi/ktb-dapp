@@ -21,7 +21,7 @@ export default function HomePage() {
         fontFamily: '"PingFang SC", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
       }}
     >
-      <div className="mx-auto w-full max-w-[430px] px-[15px] pb-[15px] pt-[15px]">
+      <div className="mx-auto w-full max-w-[26.875rem] px-[0.9375rem] pb-[0.9375rem] pt-[0.9375rem]">
         <HomeCarousel />
         <NoticeCard />
         <HomeLowerSections />

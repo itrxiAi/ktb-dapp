@@ -97,7 +97,7 @@ export default function EarningsPage() {
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[430px] bg-black px-4 pb-24 pt-24 text-white">
+    <div className="mx-auto min-h-screen w-full max-w-[26.875rem] bg-black px-4 pb-24 pt-24 text-white">
       <div className="mx-auto max-w-6xl space-y-6">
         <section className="rounded-2xl border border-yellow-900 bg-gradient-to-br from-yellow-950 to-black p-6">
           <h1 className="text-3xl font-bold">{t("title")}</h1>
@@ -127,7 +127,7 @@ export default function EarningsPage() {
                 </select>
               </div>
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[860px] text-sm">
+                <table className="w-full min-w-[53.75rem] text-sm">
                   <thead className="text-gray-400"><tr><th className="p-2 text-left">{t("time")}</th><th className="p-2 text-left">{t("type")}</th><th className="p-2 text-left">{t("source")}</th><th className="p-2 text-right">{t("amount")}</th><th className="p-2 text-right">{t("valueUsdt")}</th><th className="p-2 text-left">{t("status")}</th><th className="p-2 text-left">TX</th></tr></thead>
                   <tbody>
                     {filtered.length ? filtered.map((row) => (

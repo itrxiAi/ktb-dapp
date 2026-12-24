@@ -14,8 +14,8 @@ interface IndexBtnProps {
 const IndexBtn: React.FC<IndexBtnProps> = ({
   children,
   onClick,
-  height = "52px",
-  fontSize = "20px",
+  height = "3.25rem",
+  fontSize = "1.25rem",
   size,
   isConnectWallet = false,
 }) => {
@@ -27,8 +27,8 @@ const IndexBtn: React.FC<IndexBtnProps> = ({
         className="transition-all duration-200 hover:brightness-110"
         onClick={onClick}
         style={{
-          height: "29px",
-          borderRadius: "6.5px",
+          height: "1.8125rem",
+          borderRadius: "0.4063rem",
           color: "#fff",
           border: "none",
           cursor: "pointer",
@@ -37,7 +37,7 @@ const IndexBtn: React.FC<IndexBtnProps> = ({
           justifyContent: "center",
           fontWeight: 600,
           whiteSpace: "nowrap",
-          padding: "7px 10px",
+          padding: "0.4375rem 0.625rem",
           background: "linear-gradient(91deg, #b565ff 0%, #3a0ea9 100%)",
         }}
       >
@@ -46,9 +46,9 @@ const IndexBtn: React.FC<IndexBtnProps> = ({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "11px",
+            fontSize: "0.6875rem",
             lineHeight: "1",
-            gap: "3px",
+            gap: "0.1875rem",
           }}
         >
           {children}
@@ -64,8 +64,8 @@ const IndexBtn: React.FC<IndexBtnProps> = ({
       onClick={onClick}
       style={{
         height,
-        padding: "10px 20px",
-        borderRadius: "6px",
+        padding: "0.625rem 1.25rem",
+        borderRadius: "0.375rem",
         color: "#fff",
         border: "none",
         cursor: "pointer",
@@ -75,14 +75,14 @@ const IndexBtn: React.FC<IndexBtnProps> = ({
         fontWeight: 600,
         transition: "all 0.3s ease",
         whiteSpace: "nowrap",
-        minWidth: size === "small" ? "140px" : "160px",
-        boxShadow: "0px 4px 4px 0px rgba(80, 200, 255, 0.18)",
+        minWidth: size === "small" ? "8.75rem" : "10rem",
+        boxShadow: "0rem 0.25rem 0.25rem 0rem rgba(80, 200, 255, 0.18)",
       }}
     >
       <span
         style={{
-          fontSize: "12px",
-          lineHeight: "16px",
+          fontSize: "0.75rem",
+          lineHeight: "1rem",
         }}
       >
         {children}

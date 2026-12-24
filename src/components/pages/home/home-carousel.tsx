@@ -29,9 +29,9 @@ type ResolvedSlide = BannerSlide & {
 };
 
 function SlideIcon({ artwork }: { artwork: BannerSlide["artwork"] }) {
-  if (artwork === "yield") return <YieldIcon className="h-[13px] w-[13px] shrink-0" />;
-  if (artwork === "team") return <TeamIcon className="h-[13px] w-[13px] shrink-0" />;
-  return <FlameIcon className="h-[13px] w-[12px] shrink-0" />;
+  if (artwork === "yield") return <YieldIcon className="h-[0.8125rem] w-[0.8125rem] shrink-0" />;
+  if (artwork === "team") return <TeamIcon className="h-[0.8125rem] w-[0.8125rem] shrink-0" />;
+  return <FlameIcon className="h-[0.8125rem] w-[0.75rem] shrink-0" />;
 }
 
 function SlideBackground({ slide }: { slide: BannerSlide }) {
@@ -65,7 +65,7 @@ export default function HomeCarousel() {
       tag: "限時活動",
       title: "創世節點火熱認購",
       subtitle: "前300名享3%賣稅分紅",
-      titleClassName: "text-[37.5px]",
+      titleClassName: "text-[2.3438rem]",
       subtitleMode: "badge",
       image: "/assets/2-C_XnqLN5.png",
       artwork: "genesis",
@@ -74,7 +74,7 @@ export default function HomeCarousel() {
       tag: "高收益",
       title: "質押180天享浮動收益",
       subtitle: "每日9點準時釋放",
-      titleClassName: "text-[31px]",
+      titleClassName: "text-[1.9375rem]",
       subtitleMode: "text",
       image: "/assets/33-j2PBuuK0.png",
       artwork: "yield",
@@ -83,7 +83,7 @@ export default function HomeCarousel() {
       tag: "團隊激勵",
       title: "動態推廣收益35%-130%",
       subtitle: "團隊級別越高收益越高",
-      titleClassName: "text-[28px]",
+      titleClassName: "text-[1.75rem]",
       subtitleMode: "text",
       image: "/assets/35-Bm_lFEyg.png",
       artwork: "team",
@@ -106,7 +106,7 @@ export default function HomeCarousel() {
   });
 
   return (
-    <section className="relative aspect-[345/351] w-full overflow-hidden rounded-[14px]" aria-label={tt("首頁活動輪播")}>
+    <section className="relative aspect-[345/351] w-full overflow-hidden rounded-[0.875rem]" aria-label={tt("首頁活動輪播")}>
       <div
         className="flex h-full transition-transform duration-500 ease-out"
         style={{ transform: `translateX(-${active * 100}%)` }}
@@ -124,23 +124,23 @@ export default function HomeCarousel() {
                 setActive((current) => (current + 1) % slides.length);
               }
             }}
-            className="relative block h-full w-full shrink-0 cursor-pointer overflow-hidden rounded-[14px] text-left"
+            className="relative block h-full w-full shrink-0 cursor-pointer overflow-hidden rounded-[0.875rem] text-left"
           >
             <SlideBackground slide={slide} />
-            <div className="relative z-[2] h-full px-4 pt-[21px]">
-              <div className="flex w-fit items-center gap-[5px] rounded-[10px] bg-[linear-gradient(90deg,#f34efa_0%,#3d24f8_100%)] px-[10px] py-1 text-xs font-normal text-white">
+            <div className="relative z-[2] h-full px-4 pt-[1.3125rem]">
+              <div className="flex w-fit items-center gap-[0.3125rem] rounded-[0.625rem] bg-[linear-gradient(90deg,#f34efa_0%,#3d24f8_100%)] px-[0.625rem] py-1 text-xs font-normal text-white">
                 <SlideIcon artwork={slide.artwork} />
                 <span>{slide.rawText ? slide.tag : tt(slide.tag)}</span>
               </div>
-              <h2 className={`${isChineseLocale ? slide.titleClassName : "max-w-[290px] text-[24px]"} mt-[3px] font-black leading-[1.08] text-white`}>
+              <h2 className={`${isChineseLocale ? slide.titleClassName : "max-w-[18.125rem] text-[1.5rem]"} mt-[0.1875rem] font-black leading-[1.08] text-white`}>
                 {slide.rawText ? slide.title : tt(slide.title)}
               </h2>
               {slide.subtitleMode === "badge" ? (
-                <div className="mt-[10.5px] w-fit rounded-[6.5px] bg-[#ac09fc] px-[13px] py-[6.5px] text-[13px] font-bold text-white">
+                <div className="mt-[0.6563rem] w-fit rounded-[0.4063rem] bg-[#ac09fc] px-[0.8125rem] py-[0.4063rem] text-[0.8125rem] font-bold text-white">
                   {slide.rawText ? slide.subtitle : tt(slide.subtitle)}
                 </div>
               ) : (
-                <div className={`${slide.artwork === "yield" ? "mt-3" : "mt-[5px]"} text-left text-[13px] font-bold text-white`}>
+                <div className={`${slide.artwork === "yield" ? "mt-3" : "mt-[0.3125rem]"} text-left text-[0.8125rem] font-bold text-white`}>
                   {slide.rawText ? slide.subtitle : tt(slide.subtitle)}
                 </div>
               )}
@@ -159,7 +159,7 @@ export default function HomeCarousel() {
         ))}
       </div>
 
-      <div className="absolute bottom-[10px] left-1/2 z-[3] flex -translate-x-1/2 items-center gap-2">
+      <div className="absolute bottom-[0.625rem] left-1/2 z-[3] flex -translate-x-1/2 items-center gap-2">
         {slides.map((slide, index) => (
           <button
             key={slide.artwork}

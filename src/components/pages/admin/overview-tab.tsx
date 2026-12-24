@@ -24,7 +24,7 @@ export default function OverviewTab({ overview, nodeSummary, keeper }: { overvie
       </Panel>
       <Panel title="奖励发放汇总（按类型）">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
+          <table className="w-full min-w-[35rem] text-sm">
             <thead><tr className="border-b border-white/10"><th className="p-2 text-left font-normal text-white/40">类型</th><th className="p-2 text-left font-normal text-white/40">资产</th><th className="p-2 text-right font-normal text-white/40">数量</th><th className="p-2 text-right font-normal text-white/40">折合 USDT</th></tr></thead>
             <tbody>
               {(overview?.rewards || []).map((row: any) => (
@@ -51,7 +51,7 @@ export default function OverviewTab({ overview, nodeSummary, keeper }: { overvie
         </div>
       </Panel>
       <Panel title="原始数据">
-        <pre className="max-h-[420px] overflow-auto text-xs text-white/60">{JSON.stringify(overview, null, 2)}</pre>
+        <pre className="max-h-[26.25rem] overflow-auto text-xs text-white/60">{JSON.stringify(overview, null, 2)}</pre>
       </Panel>
     </div>
   );

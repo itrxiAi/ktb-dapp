@@ -7,7 +7,7 @@ function BackArrowIcon() {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-[18px] w-[18px]"
+      className="h-[1.125rem] w-[1.125rem]"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.6"
@@ -33,7 +33,7 @@ export default async function NoticePageShell({
   const tt = await getUiText();
   return (
     <div
-      className="mx-auto min-h-screen w-full max-w-[430px] bg-[#080707] bg-cover bg-center bg-no-repeat bg-fixed text-white"
+      className="mx-auto min-h-screen w-full max-w-[26.875rem] bg-[#080707] bg-cover bg-center bg-no-repeat bg-fixed text-white"
       style={{
         backgroundImage: "url('/static/ktb/1.webp')",
         fontFamily:
@@ -48,7 +48,7 @@ export default async function NoticePageShell({
         >
           <BackArrowIcon />
         </Link>
-        <div className="mx-auto h-11 max-w-[60%] overflow-hidden text-ellipsis whitespace-nowrap text-[18px] font-semibold leading-[44px] text-white">
+        <div className="mx-auto h-11 max-w-[60%] overflow-hidden text-ellipsis whitespace-nowrap text-[1.125rem] font-semibold leading-[2.75rem] text-white">
           {title}
         </div>
       </div>

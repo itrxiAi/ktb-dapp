@@ -32,7 +32,7 @@ function TreeNode({ token, address, depth }: { token: string; address: string; d
   };
 
   return (
-    <div style={{ marginLeft: depth === 0 ? 0 : 18 }}>
+    <div style={{ marginLeft: depth === 0 ? 0 : "1.125rem" }}>
       <div
         onClick={toggle}
         className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-white/10"
@@ -213,7 +213,7 @@ export default function QueryTab({ token }: { token: string }) {
               </div>
             )}
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] text-sm">
+              <table className="w-full min-w-[53.75rem] text-sm">
                 <thead>
                   <tr className="border-b border-white/10 text-left text-white/40">
                     <th className="p-2 font-normal">时间</th><th className="p-2 font-normal">类型</th><th className="p-2 font-normal">来源</th><th className="p-2 text-right font-normal">数量</th><th className="p-2 text-right font-normal">折合U</th><th className="p-2 font-normal">状态</th>

@@ -60,7 +60,7 @@ export default function TasksTab({ token, onDone }: { token: string; onDone: () 
         </div>
       </Panel>
       <Panel title="执行输出">
-        <pre className="max-h-[520px] overflow-auto text-xs text-white/70">{result || "暂无输出"}</pre>
+        <pre className="max-h-[32.5rem] overflow-auto text-xs text-white/70">{result || "暂无输出"}</pre>
       </Panel>
     </div>
   );

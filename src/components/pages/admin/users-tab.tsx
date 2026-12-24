@@ -36,7 +36,7 @@ export default function UsersTab({ token, onOpenUserNodes }: { token: string; on
       </form>
       {error && <div className="text-sm text-red-400">{error}</div>}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1050px] text-sm">
+        <table className="w-full min-w-[65.625rem] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-white/40">
               <th className="p-2 font-normal">地址</th><th className="p-2 font-normal">直推上级</th><th className="p-2 font-normal">直推人数</th><th className="p-2 font-normal">等级</th><th className="p-2 text-right font-normal">KTB</th><th className="p-2 text-right font-normal">USDT</th><th className="p-2 font-normal">状态</th><th className="p-2 font-normal">注册</th>
@@ -46,7 +46,7 @@ export default function UsersTab({ token, onOpenUserNodes }: { token: string; on
             {users.map((row) => (
               <React.Fragment key={row.address}>
                 <tr className="border-t border-white/10">
-                  <td className="p-2"><CopyableAddress address={row.address} className="max-w-[300px]" /></td>
+                  <td className="p-2"><CopyableAddress address={row.address} className="max-w-[18.75rem]" /></td>
                   <td className="p-2 font-mono text-xs text-white/50">{row.superior || "--"}</td>
                   <td className="p-2">
                     <button type="button" onClick={() => setExpandedUser(expandedUser === row.address ? null : row.address)} className="rounded bg-white/10 px-2 py-1 text-xs text-blue-300 hover:bg-white/20">

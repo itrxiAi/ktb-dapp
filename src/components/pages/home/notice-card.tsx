@@ -33,7 +33,7 @@ export default function NoticeCard() {
 
   return (
     <section
-      className="mt-[15px] rounded-[10px] px-[15px] pb-[18.5px] pt-[23px]"
+      className="mt-[0.9375rem] rounded-[0.625rem] px-[0.9375rem] pb-[1.1563rem] pt-[1.4375rem]"
       style={{
         backgroundImage: "url('/static/ktb/50.webp')",
         backgroundPosition: "center",
@@ -42,21 +42,21 @@ export default function NoticeCard() {
       }}
     >
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-[7px] text-base font-bold leading-none text-white">
-          <MegaphoneIcon className="h-[15px] w-[17px] shrink-0 text-[#8d7cff]" />
+        <h2 className="flex items-center gap-[0.4375rem] text-base font-bold leading-none text-white">
+          <MegaphoneIcon className="h-[0.9375rem] w-[1.0625rem] shrink-0 text-[#8d7cff]" />
           {tt("全網公告")}
         </h2>
         <Link
           href={detailHref}
-          className="flex min-h-7 items-center gap-[2px] py-1 text-xs leading-none tracking-[0.04em] text-[#4ef0ff]"
+          className="flex min-h-7 items-center gap-[0.125rem] py-1 text-xs leading-none tracking-[0.04em] text-[#4ef0ff]"
         >
           {tt("查看詳情")}
-          <span className="-mt-[1px] text-[15px] leading-none">›</span>
+          <span className="-mt-[0.0625rem] text-[0.9375rem] leading-none">›</span>
         </Link>
       </div>
 
       <div
-        className="mt-[21px] px-[7.5px] py-[7.5px] text-center text-[21px] font-bold leading-[1.15] text-white"
+        className="mt-[1.3125rem] px-[0.4688rem] py-[0.4688rem] text-center text-[1.3125rem] font-bold leading-[1.15] text-white"
         style={{
           background:
             "linear-gradient(90deg, rgba(190,59,231,0) 0%, rgb(190,59,231) 28.61%, rgb(125,54,255) 48.38%, rgb(48,109,245) 72.67%, rgba(48,109,245,0) 100%)",
@@ -65,17 +65,17 @@ export default function NoticeCard() {
         {title}
       </div>
 
-      <div className="mt-[16.5px] text-xs leading-[27.5px] text-white">
+      <div className="mt-[1.0313rem] text-xs leading-[1.7188rem] text-white">
         <p className="line-clamp-3 break-words">{body}</p>
       </div>
 
       <Link
         href={`/${locale}/node`}
-        className="mt-7 block rounded-[22.5px] px-[8.5px] py-[8.5px] text-center text-base font-bold leading-[1.35] text-white"
+        className="mt-7 block rounded-[1.4063rem] px-[0.5313rem] py-[0.5313rem] text-center text-base font-bold leading-[1.35] text-white"
         style={{
           background:
             "linear-gradient(87deg, rgb(88,84,205) 0%, rgb(187,62,249) 50.71%, rgb(137,48,253) 100%)",
-          boxShadow: "0 4.5px 11px 0.5px rgba(8,0,255,0.3)",
+          boxShadow: "0 0.2813rem 0.6875rem 0.0313rem rgba(8,0,255,0.3)",
         }}
       >
         {tt("前往參與")}

@@ -58,13 +58,13 @@ export default function LanguageSwitcher() {
         aria-haspopup="listbox"
         aria-label="Select language"
         onClick={() => setOpen((value) => !value)}
-        className="box-border flex h-[29px] min-w-[50px] items-center justify-center gap-[7.5px] rounded-[13px] border-[0.5px] border-[#613ae3] px-[8px] py-[3px] text-white"
+        className="box-border flex h-[1.8125rem] min-w-[3.125rem] items-center justify-center gap-[0.4688rem] rounded-[0.8125rem] border-[0.5px] border-[#613ae3] px-[0.5rem] py-[0.1875rem] text-white"
       >
-        <span className="text-[9px] leading-none">{currentLanguage.shortCode}</span>
+        <span className="text-[0.5625rem] leading-none">{currentLanguage.shortCode}</span>
         <svg
           aria-hidden="true"
           viewBox="0 0 9 5"
-          className={`h-[4.5px] w-[8.5px] transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          className={`h-[0.2813rem] w-[0.5313rem] transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
           fill="none"
         >
           <path d="M1 1L4.5 4L8 1" stroke="white" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -74,10 +74,10 @@ export default function LanguageSwitcher() {
       <div
         role="listbox"
         aria-label="Language list"
-        className={`absolute left-1/2 top-[calc(100%+7.5px)] z-[888] max-h-[200px] w-[124.5px] min-w-full -translate-x-1/2 overflow-y-auto rounded-[12.5px] bg-[rgba(38,26,7,0.8)] px-[13.5px] pt-[13.5px] shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-sm transition-all duration-200 ${
+        className={`absolute left-1/2 top-[calc(100%+0.4688rem)] z-[888] max-h-[12.5rem] w-[7.7813rem] min-w-full -translate-x-1/2 overflow-y-auto rounded-[0.7813rem] bg-[rgba(38,26,7,0.8)] px-[0.8438rem] pt-[0.8438rem] shadow-[0_0.625rem_1.875rem_rgba(0,0,0,0.45)] backdrop-blur-sm transition-all duration-200 ${
           open
             ? 'visible translate-y-0 opacity-100'
-            : 'invisible -translate-y-[5px] opacity-0'
+            : 'invisible -translate-y-[0.3125rem] opacity-0'
         }`}
       >
         {languages.map((language) => (
@@ -87,17 +87,17 @@ export default function LanguageSwitcher() {
             role="option"
             aria-selected={language.locale === currentLocale}
             onClick={() => switchLanguage(language.locale)}
-            className="mb-[13px] flex w-full items-center gap-[16.5px] text-left"
+            className="mb-[0.8125rem] flex w-full items-center gap-[1.0313rem] text-left"
           >
             <Image
               src={language.icon}
               alt=""
               width={29}
               height={29}
-              className="h-[29px] w-[29px] min-w-[29px] rounded-full object-cover"
+              className="h-[1.8125rem] w-[1.8125rem] min-w-[1.8125rem] rounded-full object-cover"
             />
             <span
-              className={`text-[12px] leading-[1.25] ${
+              className={`text-[0.75rem] leading-[1.25] ${
                 language.locale === currentLocale ? 'font-medium text-white' : 'text-[#c8cce2]'
               }`}
             >

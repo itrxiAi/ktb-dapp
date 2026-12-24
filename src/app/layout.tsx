@@ -40,6 +40,20 @@ export default function RootLayout({
             document.addEventListener('gestureend', function(e) {
               e.preventDefault();
             }, { passive: false });
+
+            // 对齐原站 uni-app rem 弹性布局：375px 宽时根字号 16px，
+            // 320-960px 宽度区间随屏宽线性缩放，超过 960px 后固定为 16px
+            (function() {
+              function applyRootFont() {
+                var w = Math.min(window.innerWidth, document.documentElement.clientWidth) || 375;
+                var a = w <= 960 ? w : 375;
+                document.documentElement.style.fontSize = (a / 23.4375) + 'px';
+              }
+              applyRootFont();
+              document.addEventListener('DOMContentLoaded', applyRootFont);
+              window.addEventListener('load', applyRootFont);
+              window.addEventListener('resize', applyRootFont);
+            })();
           `,
           }}
         />

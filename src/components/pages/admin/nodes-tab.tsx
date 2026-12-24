@@ -45,7 +45,7 @@ export default function NodesTab({ token, initialSearch, onSummary }: { token: s
         </form>
         {error && <div className="text-sm text-red-400">{error}</div>}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1150px] text-sm">
+          <table className="w-full min-w-[71.875rem] text-sm">
             <thead>
               <tr className="border-b border-white/10 text-left text-white/40">
                 <th className="p-2 font-normal">时间</th><th className="p-2 font-normal">用户</th><th className="p-2 font-normal">阶段</th><th className="p-2 text-right font-normal">周期</th><th className="p-2 text-right font-normal">折扣</th><th className="p-2 text-right font-normal">投入U</th><th className="p-2 text-right font-normal">总价值</th><th className="p-2 text-right font-normal">日释放</th><th className="p-2 text-right font-normal">已释放</th><th className="p-2 font-normal">状态</th><th className="p-2 font-normal">链上单号</th>
@@ -75,7 +75,7 @@ export default function NodesTab({ token, initialSearch, onSummary }: { token: s
 
       <Panel title="创世节点进度">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[47.5rem] text-sm">
             <thead>
               <tr className="border-b border-white/10 text-left text-white/40">
                 <th className="p-2 font-normal">用户</th><th className="p-2 text-right font-normal">累计投入U</th><th className="p-2 font-normal">达标</th><th className="p-2 text-right font-normal">排名</th><th className="p-2 text-right font-normal">累计分红</th>

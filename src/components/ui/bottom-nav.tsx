@@ -117,7 +117,7 @@ export default function BottomNav() {
               className="w-6 h-6"
             />
             <span
-              className="mt-1 text-[10px]"
+              className="mt-1 text-[0.625rem]"
               style={{ color: active ? "#0066CC" : "#ACACAC" }}
             >
               {t(item.label)}

@@ -71,7 +71,7 @@ export default function WalletsTab({ token }: { token: string }) {
               <div key={row.key} className="rounded-lg border border-white/10 bg-black/30 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-white/80">{row.label}</span>
-                  <CopyableAddress address={row.address} className="max-w-[340px]" />
+                  <CopyableAddress address={row.address} className="max-w-[21.25rem]" />
                 </div>
                 <div className="mt-2"><BalanceCell balances={row.balances} /></div>
               </div>
@@ -88,7 +88,7 @@ export default function WalletsTab({ token }: { token: string }) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm text-white/80">{row.remark || "未备注"}</span>
                   <div className="flex items-center gap-2">
-                    <CopyableAddress address={row.address} className="max-w-[300px]" />
+                    <CopyableAddress address={row.address} className="max-w-[18.75rem]" />
                     <button onClick={() => void removeWatch(row.address)} className="rounded bg-red-700/70 px-2 py-1 text-xs hover:bg-red-600">删除</button>
                   </div>
                 </div>
@@ -107,7 +107,7 @@ export default function WalletsTab({ token }: { token: string }) {
 
       <Panel title="每日入金统计（近 14 天，UTC）">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-[40rem] text-sm">
             <thead>
               <tr className="border-b border-white/10 text-left text-white/40">
                 <th className="p-2 font-normal">日期</th>

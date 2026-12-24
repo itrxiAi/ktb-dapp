@@ -48,7 +48,7 @@ function SwapDirectionIcon() {
 
 function CurrencyPill({ symbol }: { symbol: string }) {
   return (
-    <div className="flex h-[34px] shrink-0 items-center justify-center rounded-[5px] bg-[#b464fe] px-3 text-[13px] font-bold leading-none text-white">
+    <div className="flex h-[2.125rem] shrink-0 items-center justify-center rounded-[0.3125rem] bg-[#b464fe] px-3 text-[0.8125rem] font-bold leading-none text-white">
       {symbol}
     </div>
   );
@@ -77,18 +77,18 @@ function SwapAssetCard({
 
   return (
     <section
-      className="flex flex-col rounded-[10px] px-[9px] pb-[17px] pt-[14px] text-[#b8bdc5]"
+      className="flex flex-col rounded-[0.625rem] px-[0.5625rem] pb-[1.0625rem] pt-[0.875rem] text-[#b8bdc5]"
       style={cardFrameStyle}
     >
       <div className="flex flex-1 items-center justify-between">
-        <div className="text-[14px] leading-[21px] text-[#b8bdc5]">{tt(label)}</div>
-        <div className="flex flex-1 items-center justify-end gap-[6px] text-[13px] leading-[21px] text-[#b464fe]">
+        <div className="text-[0.875rem] leading-[1.3125rem] text-[#b8bdc5]">{tt(label)}</div>
+        <div className="flex flex-1 items-center justify-end gap-[0.375rem] text-[0.8125rem] leading-[1.3125rem] text-[#b464fe]">
           <span>{tt("餘額：{balance}", { balance: balance != null ? formatToken(balance, 4) : "--" })}</span>
           {!readOnly && onMax ? (
             <button
               type="button"
               onClick={onMax}
-              className="rounded-[4px] bg-[#b464fe]/25 px-[6px] py-[1px] text-[11px] font-bold leading-[16px] text-[#d9a5ff]"
+              className="rounded-[0.25rem] bg-[#b464fe]/25 px-[0.375rem] py-[0.0625rem] text-[0.6875rem] font-bold leading-[1rem] text-[#d9a5ff]"
             >
               MAX
             </button>
@@ -97,11 +97,11 @@ function SwapAssetCard({
       </div>
 
       <div
-        className="mt-[9.5px] flex items-center rounded-[10px] px-[9px] py-[3.5px]"
+        className="mt-[0.5938rem] flex items-center rounded-[0.625rem] px-[0.5625rem] py-[0.2188rem]"
         style={inputFrameStyle}
       >
         {readOnly ? (
-          <div className="h-[29px] flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[21px] font-bold leading-[29px] text-white">
+          <div className="h-[1.8125rem] flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[1.3125rem] font-bold leading-[1.8125rem] text-white">
             {displayValue ?? "0.0"}
           </div>
         ) : (
@@ -111,7 +111,7 @@ function SwapAssetCard({
             placeholder="0.0"
             value={amount ?? ""}
             onChange={(event) => onAmountChange?.(event.target.value)}
-            className="h-[29px] min-w-0 flex-1 border-none bg-transparent p-0 text-[21px] font-bold leading-[29px] text-white outline-none placeholder:text-white/60"
+            className="h-[1.8125rem] min-w-0 flex-1 border-none bg-transparent p-0 text-[1.3125rem] font-bold leading-[1.8125rem] text-white outline-none placeholder:text-white/60"
           />
         )}
         <CurrencyPill symbol={symbol} />
@@ -125,7 +125,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
   return (
     <>
-      <div className="flex flex-1 items-center justify-between pb-[7px] pt-[7.5px] text-[14px] leading-[21px]">
+      <div className="flex flex-1 items-center justify-between pb-[0.4375rem] pt-[0.4688rem] text-[0.875rem] leading-[1.3125rem]">
         <div className="min-w-0 flex-1 whitespace-nowrap text-left text-[#b8bdc5]">{tt(label)}</div>
         <div className="min-w-0 flex-1 whitespace-nowrap text-right text-white">{value}</div>
       </div>
@@ -162,20 +162,20 @@ export default function SwapPage() {
 
   return (
     <div
-      className="min-h-screen bg-[#040016] bg-cover bg-fixed bg-center px-[15px] text-[#b8bdc5]"
+      className="min-h-screen bg-[#040016] bg-cover bg-fixed bg-center px-[0.9375rem] text-[#b8bdc5]"
       style={{ backgroundImage: "url('/static/team/0.webp')" }}
     >
-      <div className="relative mx-auto w-full max-w-[430px]">
+      <div className="relative mx-auto w-full max-w-[26.875rem]">
         <section
-          className="rounded-[10px] px-[15px] pb-[30px] pt-[15px] text-[#b8bdc5]"
+          className="rounded-[0.625rem] px-[0.9375rem] pb-[1.875rem] pt-[0.9375rem] text-[#b8bdc5]"
           style={frameStyle}
         >
-          <div className="flex items-center gap-[6px]">
-            <img src={titleIcon} alt="" className="h-[14px] w-[14px]" draggable={false} />
-            <h1 className="text-[16px] font-normal leading-[20px] text-white">{tt("代幣閃兌")}</h1>
+          <div className="flex items-center gap-[0.375rem]">
+            <img src={titleIcon} alt="" className="h-[0.875rem] w-[0.875rem]" draggable={false} />
+            <h1 className="text-[1rem] font-normal leading-[1.25rem] text-white">{tt("代幣閃兌")}</h1>
           </div>
 
-          <div className="mt-[9.5px]">
+          <div className="mt-[0.5938rem]">
             <SwapAssetCard
               label="支付"
               symbol={swap.inputSymbol}
@@ -186,7 +186,7 @@ export default function SwapPage() {
             />
           </div>
 
-          <div className="mt-[6.5px] flex justify-center">
+          <div className="mt-[0.4063rem] flex justify-center">
             <button
               type="button"
               aria-label={tt("切換兌換方向")}
@@ -197,7 +197,7 @@ export default function SwapPage() {
             </button>
           </div>
 
-          <div className="mt-[12px]">
+          <div className="mt-[0.75rem]">
             <SwapAssetCard
               label="獲得"
               symbol={swap.outputSymbol}
@@ -208,7 +208,7 @@ export default function SwapPage() {
           </div>
 
           <section
-            className="mt-[12px] flex flex-col rounded-[10px] px-[13px] pb-[15px] pt-[13px] text-[#b8bdc5]"
+            className="mt-[0.75rem] flex flex-col rounded-[0.625rem] px-[0.8125rem] pb-[0.9375rem] pt-[0.8125rem] text-[#b8bdc5]"
             style={infoFrameStyle}
           >
             <InfoRow label="匯率" value={rateText} />
@@ -223,43 +223,43 @@ export default function SwapPage() {
           </section>
 
           {swap.direction === "sell" ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#9f8ff5]">
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#9f8ff5]">
               {tt("賣出後您將同時收到等額真 USDT 兌付")}
             </div>
           ) : (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#9f8ff5]">
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#9f8ff5]">
               {tt("買入採用後台 OTC 成交，按池子實時匯率全額交割，無滑點")}
             </div>
           )}
 
           {swap.vaultInsufficient ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ffb54d]">
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#ffb54d]">
               {tt("金庫可兌付 USDT 不足，當前無法完成賣出，請減少數量或稍後再試")}
             </div>
           ) : null}
           {swap.inputExceedsBalance ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#ff6b81]">
               {tt("輸入數量超出錢包餘額")}
             </div>
           ) : null}
           {swap.errorMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#ff6b81]">{tt(swap.errorMessage)}</div>
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#ff6b81]">{tt(swap.errorMessage)}</div>
           ) : null}
           {swap.successMessage ? (
-            <div className="mt-[10px] text-center text-[12px] leading-[1.5] text-[#59e866]">{tt(swap.successMessage)}</div>
+            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#59e866]">{tt(swap.successMessage)}</div>
           ) : null}
 
           <button
             type="button"
             disabled={submitDisabled}
             onClick={() => void swap.execute()}
-            className={`mt-[20px] flex h-[45px] w-full items-center justify-center rounded-[22.5px] text-[16px] font-bold leading-none text-white ${
+            className={`mt-[1.25rem] flex h-[2.8125rem] w-full items-center justify-center rounded-[1.4063rem] text-[1rem] font-bold leading-none text-white ${
               submitDisabled ? "opacity-[0.45]" : ""
             }`}
             style={{
               background:
                 "linear-gradient(87deg, rgb(88, 84, 205) 0%, rgb(187, 62, 249) 50.71%, rgb(137, 48, 253) 100%)",
-              boxShadow: "rgba(8, 0, 255, 0.3) 0px 4.5px 11px 0.5px",
+              boxShadow: "rgba(8, 0, 255, 0.3) 0rem 0.2813rem 0.6875rem 0.0313rem",
             }}
           >
             {swap.pending ? tt("處理中…") : tt("確認閃兌")}

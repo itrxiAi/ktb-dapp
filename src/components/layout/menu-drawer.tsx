@@ -118,7 +118,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
         aria-modal="true"
         aria-label={tt('主選單')}
         aria-hidden={!open}
-        className={`fixed right-0 top-0 z-50 h-screen w-[207.5px] transform overflow-y-auto bg-[#1b2121] shadow-[-18px_0_42px_rgba(0,0,0,0.45)] transition-transform duration-300 ${
+        className={`fixed right-0 top-0 z-50 h-screen w-[12.9688rem] transform overflow-y-auto bg-[#1b2121] shadow-[-1.125rem_0_2.625rem_rgba(0,0,0,0.45)] transition-transform duration-300 ${
           open ? 'visible translate-x-0' : 'invisible translate-x-full'
         }`}
         style={{
@@ -129,34 +129,34 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
           transition: `transform 300ms ease, visibility 0s linear ${open ? '0s' : '300ms'}`,
         }}
       >
-        <div className="flex items-center justify-center gap-[7.5px] px-[15px] pt-[13px]">
+        <div className="flex items-center justify-center gap-[0.4688rem] px-[0.9375rem] pt-[0.8125rem]">
           <Image
             src="/static/logo.webp"
             alt="KTB"
             width={60}
             height={51}
-            className="h-[25.5px] w-[30px]"
+            className="h-[1.5938rem] w-[1.875rem]"
           />
-          <div className="mt-[8px] text-[23px] font-bold leading-none text-white">KTB</div>
+          <div className="mt-[0.5rem] text-[1.4375rem] font-bold leading-none text-white">KTB</div>
         </div>
 
-        <div className="flex items-center justify-between px-[15px] pt-[13px]">
+        <div className="flex items-center justify-between px-[0.9375rem] pt-[0.8125rem]">
           <button
             type="button"
             aria-label={tt('返回')}
             onClick={onClose}
-            className="flex h-[21px] w-[21px] items-center justify-center"
+            className="flex h-[1.3125rem] w-[1.3125rem] items-center justify-center"
           >
             <Image
               src="/static/tabbar/back.png"
               alt=""
               width={44}
               height={31}
-              className="h-auto w-[21px] object-contain"
+              className="h-auto w-[1.3125rem] object-contain"
             />
           </button>
           <div
-            className="flex h-[20px] w-[76px] items-center justify-center bg-center bg-no-repeat text-[11px] leading-none text-white"
+            className="flex h-[1.25rem] w-[4.75rem] items-center justify-center bg-center bg-no-repeat text-[0.6875rem] leading-none text-white"
             style={{
               backgroundImage: 'url(/static/tabbar/address_bg.png)',
               backgroundSize: '100% 100%',
@@ -166,7 +166,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
           </div>
         </div>
 
-        <nav className="pt-[20px]" aria-label={tt('主選單項目')}>
+        <nav className="pt-[1.25rem]" aria-label={tt('主選單項目')}>
           {menuItems.map((item) => {
             const hasChildren = Boolean(item.children?.length)
             const childActive = item.children?.some((child) => isRouteActive(currentPath, child.href)) ?? false
@@ -187,7 +187,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                     }
                     if (item.href) navigateTo(item.href)
                   }}
-                  className="mt-[10px] flex h-[43.5px] w-full items-center gap-[20px] bg-center bg-no-repeat pl-[25px] text-left"
+                  className="mt-[0.625rem] flex h-[2.7188rem] w-full items-center gap-[1.25rem] bg-center bg-no-repeat pl-[1.5625rem] text-left"
                   style={{
                     backgroundImage: `url(${active ? '/static/tabbar/sel_on.png' : '/static/tabbar/sel_off.png'})`,
                     backgroundSize: '100% 100%',
@@ -198,10 +198,10 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                     alt=""
                     width={15}
                     height={15}
-                    className="h-[15px] w-[15px] shrink-0 object-contain"
+                    className="h-[0.9375rem] w-[0.9375rem] shrink-0 object-contain"
                   />
                   <span
-                    className={`text-[13px] leading-none ${
+                    className={`text-[0.8125rem] leading-none ${
                       active ? 'font-bold text-white' : 'text-[#cbcbcb]'
                     }`}
                   >
@@ -213,7 +213,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                       alt=""
                       width={16}
                       height={9}
-                      className={`ml-auto mr-[20px] h-[4.5px] w-[8px] object-contain transition-transform duration-200 ${
+                      className={`ml-auto mr-[1.25rem] h-[0.2813rem] w-[0.5rem] object-contain transition-transform duration-200 ${
                         stakeOpen ? '' : 'rotate-180'
                       }`}
                     />
@@ -221,10 +221,10 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                 </button>
 
                 {hasChildren && stakeOpen ? (
-                  <div className="mb-[2px] ml-[27.5px] mt-[7px] flex h-[52.5px] items-stretch">
+                  <div className="mb-[0.125rem] ml-[1.7188rem] mt-[0.4375rem] flex h-[3.2813rem] items-stretch">
                     <div
                       aria-hidden="true"
-                      className="h-[47.5px] w-[19px] shrink-0 bg-no-repeat"
+                      className="h-[2.9688rem] w-[1.1875rem] shrink-0 bg-no-repeat"
                       style={{
                         backgroundImage: 'url(/static/ktb/57.webp)',
                         backgroundSize: '100% 100%',
@@ -238,7 +238,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
                             key={child.href}
                             type="button"
                             onClick={() => navigateTo(child.href)}
-                            className={`mb-[5px] flex h-[26.25px] items-center pl-[6px] pt-[6px] text-left text-[13px] leading-none ${
+                            className={`mb-[0.3125rem] flex h-[1.6406rem] items-center pl-[0.375rem] pt-[0.375rem] text-left text-[0.8125rem] leading-none ${
                               submenuActive ? 'font-bold text-white' : 'text-[#cbcbcb]'
                             }`}
                           >
@@ -258,7 +258,7 @@ export default function MenuDrawer({ open, onClose }: MenuDrawerProps) {
       {toastKey !== null ? (
         <div
           role="status"
-          className="pointer-events-none fixed left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 rounded-[8px] bg-black/75 px-[18px] py-[10px] text-[14px] leading-none text-white shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
+          className="pointer-events-none fixed left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 rounded-[0.5rem] bg-black/75 px-[1.125rem] py-[0.625rem] text-[0.875rem] leading-none text-white shadow-[0_0.5rem_1.75rem_rgba(0,0,0,0.45)]"
         >
           {tt('即將開放')}
         </div>
