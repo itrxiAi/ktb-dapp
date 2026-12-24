@@ -36,7 +36,14 @@ export default function ComingSoonToastHost() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 rounded-[0.3125rem] bg-[rgba(17,17,17,0.7)] px-[1.25rem] py-[0.625rem] text-[0.8125rem] leading-none text-white"
+      className="pointer-events-none fixed left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 leading-none text-white"
+      style={{
+        // 原版 uni-simple-toast 不参与 rpx 缩放，固定 px 对齐
+        background: 'rgba(17, 17, 17, 0.7)',
+        borderRadius: 5,
+        padding: '10px 20px',
+        fontSize: 13,
+      }}
     >
       {tt("敬請期待")}
     </div>
