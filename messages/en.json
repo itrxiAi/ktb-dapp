@@ -541,6 +541,10 @@
       "text": "Qualified · Rank {rank}"
     },
     {
+      "source": "已達標・{shares}份",
+      "text": "Qualified · {shares} shares"
+    },
+    {
       "source": "已領取收益",
       "text": "Claimed rewards"
     },

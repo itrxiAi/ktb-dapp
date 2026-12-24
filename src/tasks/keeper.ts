@@ -225,9 +225,11 @@ export async function executeTaxConversion() {
   // 创世分红部分已由合约转入分红热钱包，这里按当时创世名单均分记账进链下余额
   const nodes = await prisma.genesis_node.findMany({ where: { qualified: true }, orderBy: { rank: 'asc' } });
   let creditedNodes = 0;
-  if (nodes.length && nodePoolAmount.gt(0)) {
-    const share = nodePoolAmount.div(nodes.length);
+  const totalShares = nodes.reduce((sum, node) => sum + node.shares, 0);
+  if (nodes.length && totalShares > 0 && nodePoolAmount.gt(0)) {
+    const perShare = nodePoolAmount.div(totalShares);
     for (const node of nodes) {
+      const share = perShare.times(node.shares);
       await prisma.$transaction(async (tx) => {
         await tx.reward_flow.create({
           data: {

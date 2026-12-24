@@ -231,6 +231,7 @@ model genesis_node {
   id             Int      @id @default(autoincrement())
   user_address   String   @unique
   accumulated    Decimal  @default(0)
+  shares         Int      @default(0)
   qualified      Boolean  @default(false)
   rank           Int?
   dividend_total Decimal  @default(0)

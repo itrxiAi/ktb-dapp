@@ -78,7 +78,7 @@ export default function NodesTab({ token, initialSearch, onSummary }: { token: s
           <table className="w-full min-w-[47.5rem] text-sm">
             <thead>
               <tr className="border-b border-white/10 text-left text-white/40">
-                <th className="p-2 font-normal">用户</th><th className="p-2 text-right font-normal">累计投入U</th><th className="p-2 font-normal">达标</th><th className="p-2 text-right font-normal">排名</th><th className="p-2 text-right font-normal">累计分红</th>
+                <th className="p-2 font-normal">用户</th><th className="p-2 text-right font-normal">累计投入U</th><th className="p-2 font-normal">达标</th><th className="p-2 text-right font-normal">份数</th><th className="p-2 text-right font-normal">排名</th><th className="p-2 text-right font-normal">累计分红</th>
               </tr>
             </thead>
             <tbody>
@@ -87,11 +87,11 @@ export default function NodesTab({ token, initialSearch, onSummary }: { token: s
                   <td className="p-2 font-mono text-xs">{row.user_address}</td>
                   <td className="p-2 text-right tabular-nums">{fmt(row.accumulated)}</td>
                   <td className="p-2">{row.qualified ? <span className="text-green-400">是</span> : <span className="text-white/40">否</span>}</td>
-                  <td className="p-2 text-right">{row.rank || "--"}</td>
+                  <td className="p-2 text-right tabular-nums">{row.shares ?? 0}</td><td className="p-2 text-right">{row.rank || "--"}</td>
                   <td className="p-2 text-right tabular-nums">{fmt(row.dividend_total)}</td>
                 </tr>
               ))}
-              {!genesisNodes.length && <tr><td colSpan={5} className="p-6 text-center text-white/30">暂无创世节点记录</td></tr>}
+              {!genesisNodes.length && <tr><td colSpan={6} className="p-6 text-center text-white/30">暂无创世节点记录</td></tr>}
             </tbody>
           </table>
         </div>

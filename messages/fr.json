@@ -541,6 +541,10 @@
       "text": "Qualifié · Rang {rank}"
     },
     {
+      "source": "已達標・{shares}份",
+      "text": "Qualifié · {shares} parts"
+    },
+    {
       "source": "已領取收益",
       "text": "Gagné"
     },

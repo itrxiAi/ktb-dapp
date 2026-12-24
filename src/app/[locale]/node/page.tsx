@@ -55,6 +55,7 @@ interface NodeOverview {
   genesis: {
     qualified: boolean;
     rank: number | null;
+    shares: number | null;
     accumulated: number | string;
   } | null;
 }
@@ -560,9 +561,7 @@ export default function NodePage() {
               </div>
               <div className="shrink-0 rounded-[0.75rem] bg-[#521b92ad] px-2 py-[0.1875rem] text-[0.625rem] leading-normal text-white">
                 {genesis?.qualified
-                  ? genesis.rank
-                    ? tt('已達標・第{rank}名', { rank: genesis.rank })
-                    : tt('已達標')
+                  ? tt('已達標・{shares}份', { shares: genesis.shares ?? 1 })
                   : tt('未達標')}
               </div>
             </div>

@@ -541,6 +541,10 @@
       "text": "Đạt chuẩn · Hạng {rank}"
     },
     {
+      "source": "已達標・{shares}份",
+      "text": "Đạt chuẩn・{shares} suất"
+    },
+    {
       "source": "已領取收益",
       "text": "kiếm được"
     },

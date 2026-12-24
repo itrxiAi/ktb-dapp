@@ -541,6 +541,10 @@
       "text": "달성・{rank}위"
     },
     {
+      "source": "已達標・{shares}份",
+      "text": "달성・{shares}구좌"
+    },
+    {
       "source": "已領取收益",
       "text": "획득"
     },

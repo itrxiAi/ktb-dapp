@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
         claimed_token: true,
       },
     }),
-    prisma.genesis_node.count({ where: { qualified: true } }),
+    prisma.genesis_node.aggregate({ _sum: { shares: true } }).then((r) => r._sum.shares ?? 0),
     prisma.genesis_node.findMany({
       orderBy: [{ qualified: 'desc' }, { rank: 'asc' }, { accumulated: 'desc' }],
       take: 200,

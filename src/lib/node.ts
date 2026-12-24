@@ -77,12 +77,21 @@ export async function createNodeSubscription(params: {
       update: { accumulated: { increment: amount } },
     });
     const accumulated = new Decimal(genesis.accumulated.toString());
-    if (!genesis.qualified && accumulated.gte(GENESIS_NODE_THRESHOLD_USDT)) {
-      const qualifiedCount = await tx.genesis_node.count({ where: { qualified: true } });
-      if (qualifiedCount < GENESIS_NODE_CAPACITY) {
+    // 份数制：累计投入每满 5 万 U 占 1 份创世节点，全局限 300 份，单地址可占多份
+    const entitledShares = accumulated.div(GENESIS_NODE_THRESHOLD_USDT).floor().toNumber();
+    const pendingShares = entitledShares - genesis.shares;
+    if (pendingShares > 0) {
+      const aggregate = await tx.genesis_node.aggregate({ _sum: { shares: true } });
+      const globalShares = aggregate._sum.shares ?? 0;
+      const granted = Math.min(pendingShares, Math.max(0, GENESIS_NODE_CAPACITY - globalShares));
+      if (granted > 0) {
         await tx.genesis_node.update({
           where: { user_address: address },
-          data: { qualified: true, rank: qualifiedCount + 1 },
+          data: {
+            shares: { increment: granted },
+            qualified: true,
+            ...(genesis.shares === 0 ? { rank: globalShares + 1 } : {}),
+          },
         });
       }
     }
@@ -98,7 +107,7 @@ export async function getNodeOverview(address?: string) {
     getPairUsdtAddress(),
     getNodePhaseConfigs(),
     Promise.resolve(new Date(NODE_SALE_START_AT)),
-    prisma.genesis_node.count({ where: { qualified: true } }),
+    prisma.genesis_node.aggregate({ _sum: { shares: true } }).then((r) => r._sum.shares ?? 0),
     normalized
       ? prisma.node_subscription.findMany({ where: { user_address: normalized }, orderBy: { created_at: 'desc' } })
       : Promise.resolve([]),

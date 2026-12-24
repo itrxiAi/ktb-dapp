@@ -541,6 +541,10 @@
       "text": "達成・第{rank}位"
     },
     {
+      "source": "已達標・{shares}份",
+      "text": "達成・{shares}口"
+    },
+    {
       "source": "已領取收益",
       "text": "獲得した"
     },

@@ -541,6 +541,10 @@
       "text": "Layak · Kedudukan {rank}"
     },
     {
+      "source": "已達標・{shares}份",
+      "text": "Layak・{shares} bahagian"
+    },
+    {
       "source": "已領取收益",
       "text": "Diperolehi"
     },
