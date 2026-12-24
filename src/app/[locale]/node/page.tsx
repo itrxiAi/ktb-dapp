@@ -100,20 +100,6 @@ function formatTrunc2(value: number) {
   return (Math.floor(value * 100) / 100).toFixed(2);
 }
 
-function subscriptionCap(subscription: NodeSubscription) {
-  const totalValue = Number(subscription.total_value_usdt) || 0;
-  const daily = Number(subscription.daily_release) || 0;
-  return Math.max(totalValue, daily * subscription.period_days);
-}
-
-function formatReleaseDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '--';
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 function formatCountdown(ms: number, tt: UiTextTranslator) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
@@ -388,8 +374,6 @@ export default function NodePage() {
   const dailyRelease = totalValue != null ? totalValue / period : null;
 
   const genesis = overview?.genesis ?? null;
-  const subscriptions = overview?.subscriptions ?? [];
-  const releaseLogs = overview?.releaseLogs ?? [];
   const accumulated = Number(genesis?.accumulated ?? 0) || 0;
   const threshold = Number(overview?.thresholdUsdt ?? 0) || 0;
   const progressPercent = threshold > 0 ? Math.min(100, (accumulated / threshold) * 100) : 0;
@@ -850,116 +834,6 @@ export default function NodePage() {
           )}
         </section>
 
-        {subscriptions.length > 0 && (
-          <section className="mt-[1.125rem]">
-            <div className="flex items-center gap-[0.375rem] px-[0.125rem]">
-              <ProgressIcon />
-              <h2 className="text-[1rem] font-medium leading-normal text-white">{tt('我的認購')}</h2>
-            </div>
-            <div className="mt-[0.625rem] space-y-[0.625rem]">
-              {subscriptions.map((subscription) => {
-                const cap = subscriptionCap(subscription);
-                const released = Number(subscription.released_usdt) || 0;
-                const releasePercent = cap > 0 ? Math.max(0, Math.min(100, (released / cap) * 100)) : 0;
-                const statusLabel =
-                  subscription.status === 'RELEASING'
-                    ? tt('釋放中')
-                    : subscription.status === 'DONE'
-                      ? tt('已完成')
-                      : subscription.status;
-
-                return (
-                  <article key={subscription.id} className="px-[0.6875rem] py-[0.625rem]" style={cardBg('/static/ktb/41.webp')}>
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-[0.8125rem] font-bold leading-normal text-white">
-                        {tt('{days}天週期', { days: subscription.period_days })}
-                      </h3>
-                      <span
-                        className={`shrink-0 rounded-[0.625rem] px-[0.4375rem] py-[0.125rem] text-[0.5625rem] leading-normal text-white ${
-                          subscription.status === 'DONE' ? 'bg-[#176b57]' : 'bg-[#5213a3]'
-                        }`}
-                      >
-                        {statusLabel}
-                      </span>
-                    </div>
-
-                    <div className="mt-[0.4375rem] grid grid-cols-2 gap-x-3 gap-y-[0.25rem] text-[0.625rem] leading-normal text-white">
-                      <div className="min-w-0">
-                        <span>{tt('本金')}</span>
-                        <span className="ml-1 font-bold">{formatUsdt(Number(subscription.invest_usdt) || 0)} USDT</span>
-                      </div>
-                      <div className="min-w-0">
-                        <span>{tt('總額度')}</span>
-                        <span className="ml-1 font-bold">{formatUsdt(Number(subscription.total_value_usdt) || 0)} USDT</span>
-                      </div>
-                      <div className="col-span-2 min-w-0">
-                        <span>{tt('每日釋放額度')}</span>
-                        <span className="ml-1 font-bold">{formatUsdt(Number(subscription.daily_release) || 0)} USDT</span>
-                      </div>
-                    </div>
-
-                    <div className="mt-[0.5625rem] flex items-center justify-between gap-2 text-[0.625rem] leading-normal text-white">
-                      <span>{tt('已釋放進度')}</span>
-                      <span className="shrink-0">
-                        {formatUsdt(released)}/{formatUsdt(cap)} USDT
-                      </span>
-                    </div>
-                    <div className="mt-[0.3125rem] flex items-center gap-[0.4375rem]">
-                      <div className="h-[0.4375rem] flex-1 overflow-hidden rounded-[0.25rem] border border-[#360a94] bg-[#160657]">
-                        <div
-                          className="h-full rounded-[0.25rem] transition-[width] duration-500"
-                          style={{
-                            width: `${releasePercent}%`,
-                            background: 'linear-gradient(87deg,#5854cd 0%,#bb3ef9 50.71%,#8930fd 100%)',
-                          }}
-                        />
-                      </div>
-                      <span className="w-[2.5625rem] shrink-0 text-right text-[0.625rem] leading-normal text-white">
-                        {releasePercent.toFixed(1)}%
-                      </span>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {releaseLogs.length > 0 && (
-          <section className="mt-[1.125rem]">
-            <div className="flex items-center gap-[0.375rem] px-[0.125rem]">
-              <ReleaseTitleIcon />
-              <h2 className="text-[1rem] font-medium leading-normal text-white">{tt('釋放記錄')}</h2>
-            </div>
-            <div className="mt-[0.625rem] max-h-[20rem] space-y-[0.5rem] overflow-y-auto pr-[0.1875rem]">
-              {releaseLogs.map((log) => {
-                const releaseToken = Number(log.release_token);
-
-                return (
-                  <article key={log.id} className="px-[0.625rem] py-[0.5rem]" style={cardBg('/static/ktb/30.webp')}>
-                    <div className="flex items-center justify-between gap-3 text-[0.6875rem] leading-normal text-white">
-                      <span className="shrink-0 font-bold">{formatReleaseDate(log.executed_at)}</span>
-                      <span className="min-w-0 text-right">
-                        <span>{tt('釋放價值')}</span>
-                        <span className="ml-1 font-bold text-[#5ff2c8]">
-                          +{formatUsdt(Number(log.release_usdt) || 0)} USDT
-                        </span>
-                      </span>
-                    </div>
-                    <div className="mt-[0.375rem] flex flex-wrap gap-x-3 gap-y-[0.25rem] text-[0.625rem] leading-normal text-white">
-                      <span>
-                        {tt('幣價')} {formatUsdt(Number(log.token_price) || 0)} USDT
-                      </span>
-                      <span>
-                        {tt('到賬數量')} {Number.isFinite(releaseToken) ? releaseToken.toFixed(2) : '--'} KTB
-                      </span>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        )}
 
         <section
           data-node-reveal="benefit"
