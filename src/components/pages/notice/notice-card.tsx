@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { noticeTypeLabels } from "./notice-data";
-import type { ResolvedNoticeItem } from "@/lib/notice";
+import { noticeTypeLabels, type NoticeItem } from "@/lib/notice";
 import { getUiText } from "@/utils/ui-text-server";
 
 function ClockIcon() {
@@ -22,9 +21,8 @@ function ClockIcon() {
   );
 }
 
-export default async function NoticeCard({ notice }: { notice: ResolvedNoticeItem }) {
+export default async function NoticeCard({ notice }: { notice: NoticeItem }) {
   const tt = await getUiText();
-  const text = (value: string) => (notice.raw ? value : tt(value));
   return (
     <Link
       href={`/notice/detail?id=${notice.id}`}
@@ -33,7 +31,7 @@ export default async function NoticeCard({ notice }: { notice: ResolvedNoticeIte
       <span className="block h-[7.5rem] w-[5.875rem] shrink-0 overflow-hidden rounded-lg shadow-[0_0_0_0.0313rem_rgba(230,90,220,0.6),0_0_0.4375rem_rgba(210,70,220,0.35)]">
         <Image
           src={notice.pic}
-          alt={text(notice.title)}
+          alt={notice.title}
           width={690}
           height={702}
           priority={notice.id === 1}
@@ -51,10 +49,10 @@ export default async function NoticeCard({ notice }: { notice: ResolvedNoticeIte
           </span>
         </span>
         <span className="line-clamp-2 text-[0.875rem] leading-normal text-white">
-          {text(notice.title)}
+          {notice.title}
         </span>
         <span className="mt-[0.2813rem] line-clamp-3 text-[0.6875rem] leading-normal text-[#c8cce2]">
-          {text(notice.summary)}
+          {notice.summary}
         </span>
       </span>
     </Link>

@@ -16,7 +16,7 @@ export default async function NoticePage() {
         </div>
 
         {notices.map((notice) => (
-          <NoticeCard key={`${notice.raw ? 'db' : 'static'}-${notice.id}`} notice={notice} />
+          <NoticeCard key={notice.id} notice={notice} />
         ))}
 
         <div className="flex flex-col items-center py-[0.9375rem]">

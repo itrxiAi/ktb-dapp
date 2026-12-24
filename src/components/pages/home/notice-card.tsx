@@ -6,13 +6,11 @@ import { useLocale } from "next-intl";
 import { useUiText } from "@/utils/use-ui-text";
 import { MegaphoneIcon } from "./icons";
 
-const noticeBody =
-  "各位社區夥伴：創世節點計劃正式上線，全球限量 300 個創世節點名額，名額判定規則：前 300 個累計達標 5 萬 U 的地址，達標地址即可成為創世節點，享有交易賣稅手續費 3% 分紅權益，分紅相關詳情可在節點主頁面查閱。";
-
 export default function NoticeCard() {
   const locale = useLocale();
   const tt = useUiText();
   const [dbNotice, setDbNotice] = useState<{ id: number; title: string; content: string } | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -21,15 +19,18 @@ export default function NoticeCard() {
       .then((json) => {
         if (!cancelled && json?.data) setDbNotice(json.data);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
     return () => {
       cancelled = true;
     };
   }, [locale]);
 
-  const title = dbNotice ? dbNotice.title : tt("全球創世節點 已經開放");
-  const body = dbNotice ? dbNotice.content : tt(noticeBody);
-  const detailHref = dbNotice ? `/${locale}/notice/detail?id=${dbNotice.id}` : `/${locale}/notice/detail`;
+  if (!loaded || !dbNotice) return null;
+
+  const detailHref = `/${locale}/notice/detail?id=${dbNotice.id}`;
 
   return (
     <section
@@ -62,11 +63,11 @@ export default function NoticeCard() {
             "linear-gradient(90deg, rgba(190,59,231,0) 0%, rgb(190,59,231) 28.61%, rgb(125,54,255) 48.38%, rgb(48,109,245) 72.67%, rgba(48,109,245,0) 100%)",
         }}
       >
-        {title}
+        {dbNotice.title}
       </div>
 
       <div className="mt-[1.0313rem] text-xs leading-[1.7188rem] text-white">
-        <p className="line-clamp-3 break-words">{body}</p>
+        <p className="line-clamp-3 break-words">{dbNotice.content}</p>
       </div>
 
       <Link

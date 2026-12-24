@@ -98,7 +98,7 @@ export default function NoticesTab({ token }: { token: string }) {
           </div>
           {msg && <div className="text-sm text-yellow-300">{msg}</div>}
         </form>
-        <div className="text-xs text-white/30">说明：公告按语言发布，前台只展示与当前界面语言一致且已上架的公告；该语言没有任何后台公告时回退到内置参考文案。</div>
+        <div className="text-xs text-white/30">说明：公告按语言发布，前台只展示与当前界面语言一致且已上架的公告；该语言没有已上架公告时前台不显示公告。</div>
       </Panel>
 
       <Panel title="公告列表" action={<button onClick={() => void load()} className={btnGhostCls}>{loading ? "刷新中…" : "刷新"}</button>}>
