@@ -13,6 +13,15 @@ export const KTB_VAULT_ADDRESS = '0x9Be697197D770c26BA3fE8c50C4F1d31B5c36D2E' as
 
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
 
+// Canonical fallback chain addresses. The runtime source of truth is the config table
+// (editable in admin); these constants only apply when a key has no config row.
+export const KTB_TOKEN_ADDRESS = '0x6fb7eebb979F6c22b75f22e99fd3a3461c867d39' as const;
+export const PAIR_USDT_ADDRESS = '0x2D2948D2909e170cAF06Fb5fFbA91646F85879ac' as const;
+export const KTB_USDT_PAIR_ADDRESS = '0xc97312fFb5A84e522BA1fB56270DE2b2171D4c2E' as const;
+export const COLLECTION_WALLET_ADDRESS = '0x4e6B8bc114051001421abeD350bfcA6d8690d3B1' as const;
+export const TAX_DISTRIBUTOR_ADDRESS = '0xf73878F576dC24640Ce3B918B807a3474a233ebe' as const;
+export const ROOT_USER_ADDRESS = '0xcdC0f0f84a296a69946a64a69F127847B16C8880' as const;
+
 export const MAX_TIMESTAMP_GAP_MS = 20_000;
 export const MAX_REQUESTS_PER_SECOND = 20;
 export const CHAIN_CONFIRMATIONS = 128;

@@ -7,7 +7,8 @@ import {
   getQuickSwapRouterAddress,
   getStakingContractAddress,
   getUcardUrl,
-  getUsdtTokenAddress,
+  getPairUsdtAddress,
+  getRealUsdtAddress,
   getWithdrawFeeRatio,
 } from '@/lib/config';
 import { KTB_DECIMALS, NODE_PAYMENT_DEFAULT_CONFIRMATIONS, POLYGON_CHAIN_ID, POLYGON_USDT_DECIMALS } from '@/constants';
@@ -17,12 +18,13 @@ export async function POST() {
 }
 
 export async function GET() {
-  const [tokenAddress, stakingAddress, pairAddress, collectionWallet, usdtAddress, router, ucardUrl] = await Promise.all([
+  const [tokenAddress, stakingAddress, pairAddress, collectionWallet, usdtAddress, realUsdtAddress, router, ucardUrl] = await Promise.all([
     getKtbTokenAddress(),
     getStakingContractAddress(),
     getKtbUsdtPairAddress(),
     getCollectionWalletAddress(),
-    getUsdtTokenAddress(),
+    getPairUsdtAddress(),
+    getRealUsdtAddress(),
     getQuickSwapRouterAddress(),
     getUcardUrl(),
   ]);
@@ -37,6 +39,7 @@ export async function GET() {
     collectionWallet,
     hotWalletAddress: collectionWallet,
     usdtAddress,
+    realUsdtAddress,
     quickSwapRouter: router,
     quickSwapRouterAddress: router,
     ucardUrl,

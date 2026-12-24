@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createRootUser, createUserWithReferrer, getUserByAddress, isEvmAddress, normalizeAddress } from '@/lib/user';
 import { ensureUserBalance } from '@/lib/offchain-balance';
 import { apiError } from '@/lib/api';
+import { getRootUserAddress } from '@/lib/config';
 import { assertTimestampFresh, verifySignature } from '@/utils/auth';
 import { normalizeReferrerAddressInput } from '@/utils/login';
 import { generateOperationHash } from '@/utils/operation';
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
     if (!valid) return NextResponse.json({ error: 'INVALID_SIGNATURE' }, { status: 401 });
 
     const existingUser = await getUserByAddress(address);
-    const rootAddress = normalizeAddress(process.env.ROOT_USER_ADDRESS || '');
+    const rootAddress = normalizeAddress(await getRootUserAddress());
     const isConfiguredRoot = Boolean(rootAddress && rootAddress === address);
     if (!existingUser && !referrer && !isConfiguredRoot) throw new Error('REFERRAL_REQUIRED');
 

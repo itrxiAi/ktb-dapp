@@ -4,13 +4,14 @@ import { apiError, normalizeAddressParam } from '@/lib/api';
 import { ensureUserBalance } from '@/lib/offchain-balance';
 import { normalizeAddress } from '@/lib/user';
 import { getCachedRealtimePerformance, realtimeSnapshotForAddress } from '@/lib/performance-calc';
+import { getRootUserAddress } from '@/lib/config';
 
 export async function GET(req: NextRequest) {
   try {
     const address = normalizeAddressParam(req.nextUrl.searchParams.get('address'));
     const user = await prisma.user_info.findUnique({ where: { address } });
     if (!user) {
-      const rootAddress = normalizeAddress(process.env.ROOT_USER_ADDRESS || '');
+      const rootAddress = normalizeAddress(await getRootUserAddress());
       return NextResponse.json({
         type: null,
         level: 0,

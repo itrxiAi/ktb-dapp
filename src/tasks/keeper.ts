@@ -17,7 +17,7 @@ import {
   getQuickSwapRouterAddress,
   getStakingContractAddress,
   getTaxConversionThresholdUsdt,
-  getUsdtTokenAddress,
+  getPairUsdtAddress,
   getWithdrawWalletAddress,
 } from '@/lib/config';
 import { getTokenPrice } from '@/lib/tokenPriceCandle';
@@ -63,7 +63,7 @@ export async function getKeeperStatus() {
   const [collectionWallet, ktbToken, usdtToken, withdrawWallet, stakingContract] = await Promise.all([
     getCollectionWalletAddress(),
     getKtbTokenAddress(),
-    getUsdtTokenAddress(),
+    getPairUsdtAddress(),
     getWithdrawWalletAddress(),
     getStakingContractAddress(),
   ]);

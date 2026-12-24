@@ -1,6 +1,6 @@
 import Decimal from 'decimal.js';
 import prisma from '@/lib/prisma';
-import { getCollectionWalletAddress, getNodeDailyRate, getNodeDailyRateEnabled, getNodePhaseConfigs, getUsdtTokenAddress } from '@/lib/config';
+import { getCollectionWalletAddress, getNodeDailyRate, getNodeDailyRateEnabled, getNodePhaseConfigs, getPairUsdtAddress } from '@/lib/config';
 import { USDT_DECIMALS } from '@/lib/active-chain';
 import { GENESIS_NODE_CAPACITY, GENESIS_NODE_THRESHOLD_USDT, NODE_PERIOD_DAYS, NODE_SALE_START_AT } from '@/constants';
 import { isConfiguredAddress, verifyErc20Transfer } from '@/lib/chain';
@@ -36,7 +36,7 @@ export async function createNodeSubscription(params: {
 
   const user = await getUserByAddress(address);
   if (!user) throw new Error('USER_NOT_FOUND');
-  const [collectionWallet, usdtAddress] = await Promise.all([getCollectionWalletAddress(), getUsdtTokenAddress()]);
+  const [collectionWallet, usdtAddress] = await Promise.all([getCollectionWalletAddress(), getPairUsdtAddress()]);
   if (!isConfiguredAddress(collectionWallet) || !isConfiguredAddress(usdtAddress)) {
     throw new Error('NODE_CONFIG_NOT_READY');
   }
@@ -95,7 +95,7 @@ export async function getNodeOverview(address?: string) {
   const normalized = address?.toLowerCase();
   const [collectionWallet, usdtTokenAddress, phases, saleStart, qualifiedCount, subscriptions, genesis] = await Promise.all([
     getCollectionWalletAddress(),
-    getUsdtTokenAddress(),
+    getPairUsdtAddress(),
     getNodePhaseConfigs(),
     Promise.resolve(new Date(NODE_SALE_START_AT)),
     prisma.genesis_node.count({ where: { qualified: true } }),

@@ -4,7 +4,7 @@ import { formatUnits } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { validateBearerToken } from '@/utils/auth';
 import prisma from '@/lib/prisma';
-import { getCollectionWalletAddress, getDesignatedWalletAddress, getEcosystemWalletAddress, getJsonConfig, getKtbTokenAddress, getUsdtTokenAddress, getWithdrawWalletAddress, setConfigValue } from '@/lib/config';
+import { getCollectionWalletAddress, getDesignatedWalletAddress, getEcosystemWalletAddress, getJsonConfig, getKtbTokenAddress, getPairUsdtAddress, getWithdrawWalletAddress, setConfigValue } from '@/lib/config';
 import { chainPublicClient, isConfiguredAddress, readErc20Balance } from '@/lib/chain';
 import { KTB_DECIMALS, POLYGON_USDT_DECIMALS } from '@/constants';
 import { apiError } from '@/lib/api';
@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
   const validationResponse = validateBearerToken(req);
   if (validationResponse) return validationResponse;
 
-  const [ktbToken, usdtToken] = await Promise.all([getKtbTokenAddress(), getUsdtTokenAddress()]);
+  const [ktbToken, usdtToken] = await Promise.all([getKtbTokenAddress(), getPairUsdtAddress()]);
 
   const [collection, withdraw, ecosystem, designated] = await Promise.all([
     getCollectionWalletAddress(),

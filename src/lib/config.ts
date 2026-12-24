@@ -1,5 +1,5 @@
 import prisma from '@/lib/prisma';
-import { DEFAULT_NODE_PHASES, POLYGON_USDT_ADDRESS, PROD_ENV, QUICKSWAP_V2_ROUTER, ZERO_ADDRESS } from '@/constants';
+import { COLLECTION_WALLET_ADDRESS, DEFAULT_NODE_PHASES, KTB_TOKEN_ADDRESS, KTB_USDT_PAIR_ADDRESS, PAIR_USDT_ADDRESS, POLYGON_USDT_ADDRESS, PROD_ENV, QUICKSWAP_V2_ROUTER, ROOT_USER_ADDRESS, TAX_DISTRIBUTOR_ADDRESS, ZERO_ADDRESS } from '@/constants';
 
 if (typeof window !== 'undefined') {
   throw new Error('src/lib/config.ts is server-only');
@@ -17,7 +17,7 @@ export async function getConfigValue(key: string, fallback = ''): Promise<string
   if (cached && cached.expiresAt > Date.now()) return cached.value;
 
   const row = await prisma.config.findUnique({ where: { key } });
-  const value = row?.value ?? process.env[key] ?? fallback;
+  const value = row?.value ?? fallback;
   cache.set(key, { value, expiresAt: Date.now() + CONFIG_CACHE_MS });
   return value;
 }
@@ -48,15 +48,15 @@ export async function getJsonConfig<T>(key: string, fallback: T): Promise<T> {
 }
 
 export async function getKtbTokenAddress() {
-  return (await getConfigValue('KTB_TOKEN_ADDRESS', process.env.NEXT_PUBLIC_KTB_TOKEN_ADDRESS || ZERO_ADDRESS)).toLowerCase();
+  return (await getConfigValue('KTB_TOKEN_ADDRESS', KTB_TOKEN_ADDRESS)).toLowerCase();
 }
 
 export async function getStakingContractAddress() {
-  return (await getConfigValue('KTB_STAKING_ADDRESS', process.env.NEXT_PUBLIC_KTB_STAKING_ADDRESS || ZERO_ADDRESS)).toLowerCase();
+  return (await getConfigValue('KTB_STAKING_ADDRESS', ZERO_ADDRESS)).toLowerCase();
 }
 
 export async function getKtbUsdtPairAddress() {
-  return (await getConfigValue('KTB_USDT_PAIR_ADDRESS', process.env.NEXT_PUBLIC_KTB_USDT_PAIR_ADDRESS || ZERO_ADDRESS)).toLowerCase();
+  return (await getConfigValue('KTB_USDT_PAIR_ADDRESS', KTB_USDT_PAIR_ADDRESS)).toLowerCase();
 }
 
 export async function getQuickSwapRouterAddress() {
@@ -64,11 +64,11 @@ export async function getQuickSwapRouterAddress() {
 }
 
 export async function getCollectionWalletAddress() {
-  return (await getConfigValue('COLLECTION_WALLET_ADDRESS', process.env.NEXT_PUBLIC_COLLECTION_WALLET_ADDRESS || ZERO_ADDRESS)).toLowerCase();
+  return (await getConfigValue('COLLECTION_WALLET_ADDRESS', COLLECTION_WALLET_ADDRESS)).toLowerCase();
 }
 
 export async function getWithdrawWalletAddress() {
-  return (await getConfigValue('WITHDRAW_WALLET_ADDRESS', process.env.NEXT_PUBLIC_WITHDRAW_WALLET_ADDRESS || ZERO_ADDRESS)).toLowerCase();
+  return (await getConfigValue('WITHDRAW_WALLET_ADDRESS', ZERO_ADDRESS)).toLowerCase();
 }
 
 export async function getEcosystemWalletAddress() {
@@ -79,12 +79,20 @@ export async function getDesignatedWalletAddress() {
   return (await getConfigValue('DESIGNATED_WALLET_ADDRESS', ZERO_ADDRESS)).toLowerCase();
 }
 
-export async function getUsdtTokenAddress() {
-  return (await getConfigValue('POLYGON_USDT_ADDRESS', process.env.NEXT_PUBLIC_USDT_ADDRESS || POLYGON_USDT_ADDRESS)).toLowerCase();
+export async function getPairUsdtAddress() {
+  return (await getConfigValue('PAIR_USDT_ADDRESS', PAIR_USDT_ADDRESS)).toLowerCase();
+}
+
+export async function getRealUsdtAddress() {
+  return (await getConfigValue('REAL_USDT_ADDRESS', POLYGON_USDT_ADDRESS)).toLowerCase();
+}
+
+export async function getRootUserAddress() {
+  return (await getConfigValue('ROOT_USER_ADDRESS', ROOT_USER_ADDRESS)).toLowerCase();
 }
 
 export async function getUcardUrl() {
-  return await getConfigValue('UCARD_URL', process.env.NEXT_PUBLIC_UCARD_URL || '');
+  return await getConfigValue('UCARD_URL', '');
 }
 
 export interface NodePhaseConfig {
@@ -111,7 +119,7 @@ export async function getNodeDailyRate(periodDays: number) {
 }
 
 export async function getTaxDistributorAddress() {
-  return (await getConfigValue('TAX_DISTRIBUTOR_ADDRESS', process.env.TAX_DISTRIBUTOR_ADDRESS || ZERO_ADDRESS)).toLowerCase();
+  return (await getConfigValue('TAX_DISTRIBUTOR_ADDRESS', TAX_DISTRIBUTOR_ADDRESS)).toLowerCase();
 }
 
 export async function getTaxConversionThresholdUsdt() {

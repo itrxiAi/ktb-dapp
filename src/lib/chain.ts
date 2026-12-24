@@ -14,7 +14,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { ACTIVE_CHAIN, getActiveChainRpcUrl } from '@/lib/active-chain';
 import { CHAIN_CONFIRMATIONS, KTB_DECIMALS, NODE_PAYMENT_DEFAULT_CONFIRMATIONS, POLYGON_USDT_DECIMALS, ZERO_ADDRESS } from '@/constants';
 import { erc20Abi, pairAbi } from '@/lib/abis';
-import { getKtbTokenAddress, getKtbUsdtPairAddress, getUsdtTokenAddress } from '@/lib/config';
+import { getKtbTokenAddress, getKtbUsdtPairAddress, getPairUsdtAddress } from '@/lib/config';
 
 if (typeof window !== 'undefined') {
   throw new Error('src/lib/chain.ts is server-only');
@@ -113,7 +113,7 @@ export async function readPairReserves() {
   const [pairAddress, ktbAddress, usdtAddress] = await Promise.all([
     getKtbUsdtPairAddress(),
     getKtbTokenAddress(),
-    getUsdtTokenAddress(),
+    getPairUsdtAddress(),
   ]);
   if (!isConfiguredAddress(pairAddress) || !isConfiguredAddress(ktbAddress)) return null;
 

@@ -6,12 +6,11 @@ import {
   OTC_SWAP_MAX_USDT,
   OTC_SWAP_MIN_USDT,
   OTC_SWAP_TRANSACTION_PREFIX,
-  POLYGON_USDT_ADDRESS,
   POLYGON_USDT_DECIMALS,
   SWAP_ORDER_PENDING,
 } from '@/constants';
 import { isConfiguredAddress, readPairReserves, verifyErc20Transfer } from '@/lib/chain';
-import { getCollectionWalletAddress, getWithdrawWalletAddress } from '@/lib/config';
+import { getCollectionWalletAddress, getRealUsdtAddress, getWithdrawWalletAddress } from '@/lib/config';
 import { getUserByAddress, isEvmAddress } from '@/lib/user';
 
 if (typeof window !== 'undefined') {
@@ -69,9 +68,10 @@ export async function createOtcSwapOrder(params: {
   const existing = await prisma.swap_order.findUnique({ where: { payment_tx_hash: paymentTxHash } });
   if (existing) throw new Error('TRANSACTION_ALREADY_USED');
 
-  const [collectionWallet, withdrawWallet] = await Promise.all([
+  const [collectionWallet, withdrawWallet, realUsdtAddress] = await Promise.all([
     getCollectionWalletAddress(),
     getWithdrawWalletAddress(),
+    getRealUsdtAddress(),
   ]);
   if (!isConfiguredAddress(collectionWallet)) throw new Error('SWAP_CONFIG_NOT_READY');
 
@@ -79,7 +79,7 @@ export async function createOtcSwapOrder(params: {
   // FakeUSDT token configured for the legacy pool/node payment paths.
   await verifyErc20Transfer({
     txHash: paymentTxHash,
-    tokenAddress: POLYGON_USDT_ADDRESS,
+    tokenAddress: realUsdtAddress,
     expectedFrom: address,
     expectedTo: collectionWallet,
     expectedAmount: usdtAmount,

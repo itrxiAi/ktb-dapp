@@ -17,7 +17,10 @@ import { config } from '@/config/wagmi';
 import { erc20Abi, pairAbi } from '@/lib/abis';
 import {
   KTB_DECIMALS,
+  KTB_TOKEN_ADDRESS,
+  KTB_USDT_PAIR_ADDRESS,
   KTB_VAULT_ADDRESS,
+  PAIR_USDT_ADDRESS,
   NODE_PAYMENT_DEFAULT_CONFIRMATIONS,
   OTC_SWAP_MAX_USDT,
   OTC_SWAP_MIN_USDT,
@@ -93,23 +96,20 @@ const sellTaxAbi = [
   },
 ] as const;
 
-const FALLBACK_KTB_ADDRESS = '0x6fb7eebb979F6c22b75f22e99fd3a3461c867d39';
-const FALLBACK_USDT_ADDRESS = '0x2D2948D2909e170cAF06Fb5fFbA91646F85879ac';
-const FALLBACK_PAIR_ADDRESS = '0xc97312fFb5A84e522BA1fB56270DE2b2171D4c2E';
+const VAULT_ADDRESS = KTB_VAULT_ADDRESS as `0x${string}`;
 
-function resolveAddress(value: string | undefined, fallback: string): `0x${string}` {
+interface SwapEnvInfo {
+  ktbAddress?: string;
+  usdtAddress?: string;
+  pairAddress?: string;
+  realUsdtAddress?: string;
+  quickSwapRouter?: string;
+}
+
+function asAddress(value: string | undefined, fallback: string): `0x${string}` {
   const candidate = value && /^0x[a-fA-F0-9]{40}$/.test(value) ? value : fallback;
   return candidate as `0x${string}`;
 }
-
-export const KTB_ADDRESS = resolveAddress(process.env.NEXT_PUBLIC_KTB_TOKEN_ADDRESS, FALLBACK_KTB_ADDRESS);
-// Pair-side USDT accounting token. It is used only by the preserved sell path;
-// OTC buys always use REAL_USDT_ADDRESS below.
-export const USDT_ADDRESS = resolveAddress(process.env.NEXT_PUBLIC_USDT_ADDRESS, FALLBACK_USDT_ADDRESS);
-export const PAIR_ADDRESS = resolveAddress(process.env.NEXT_PUBLIC_KTB_USDT_PAIR_ADDRESS, FALLBACK_PAIR_ADDRESS);
-export const ROUTER_ADDRESS = QUICKSWAP_V2_ROUTER as `0x${string}`;
-export const VAULT_ADDRESS = KTB_VAULT_ADDRESS as `0x${string}`;
-export const REAL_USDT_ADDRESS = POLYGON_USDT_ADDRESS as `0x${string}`;
 
 export type SwapDirection = 'buy' | 'sell';
 type BuyDeliveryState = 'idle' | 'delivering' | 'confirmed' | 'failed';
@@ -135,6 +135,30 @@ export function useSwap() {
   const { ensureReady, address, isConnected } = useWalletGuard();
   const { mutateAsync: writeContractAsync } = useWriteContract();
   const { signMessageAsync } = useSignMessage();
+
+  // Chain addresses resolve at runtime from /api/info/env (config table),
+  // falling back to the canonical constants until the response arrives.
+  const [envInfo, setEnvInfo] = useState<SwapEnvInfo | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/info/env')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!cancelled && json) setEnvInfo(json);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const KTB_ADDRESS = asAddress(envInfo?.ktbAddress, KTB_TOKEN_ADDRESS);
+  // Pair-side USDT accounting token. It is used only by the preserved sell path;
+  // OTC buys always use REAL_USDT_ADDRESS below.
+  const USDT_ADDRESS = asAddress(envInfo?.usdtAddress, PAIR_USDT_ADDRESS);
+  const PAIR_ADDRESS = asAddress(envInfo?.pairAddress, KTB_USDT_PAIR_ADDRESS);
+  const REAL_USDT_ADDRESS = asAddress(envInfo?.realUsdtAddress, POLYGON_USDT_ADDRESS);
+  const ROUTER_ADDRESS = asAddress(envInfo?.quickSwapRouter, QUICKSWAP_V2_ROUTER);
 
   const [direction, setDirection] = useState<SwapDirection>('buy');
   const [amount, setAmount] = useState('');
