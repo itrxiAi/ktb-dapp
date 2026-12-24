@@ -22,9 +22,9 @@ type MenuItem = {
 
 const menuItems: MenuItem[] = [
   { label: '首頁', icon: '/static/tabbar/icon1.png', href: '/' },
-  { label: '儀表盤', icon: '/static/tabbar/icon2.png', href: '/dashboard' },
-  { label: '帳戶', icon: '/static/common/utils/wallet.webp', href: '/my' },
-  { label: '交易', icon: '/static/tabbar/icon3.png', href: '/swap' },
+  { label: '儀表盤', icon: '/static/tabbar/icon2.png', comingSoon: true },
+  { label: '帳戶', icon: '/static/common/utils/wallet.webp', comingSoon: true },
+  { label: '交易', icon: '/static/tabbar/icon3.png', comingSoon: true },
   {
     label: '質押',
     icon: '/static/tabbar/icon4.png',
@@ -33,7 +33,7 @@ const menuItems: MenuItem[] = [
       { label: '長期質押', href: '/stake/longterm' },
     ],
   },
-  { label: '獎勵池', icon: '/static/tabbar/icon5.png', href: '/turbine' },
+  { label: '獎勵池', icon: '/static/tabbar/icon5.png', comingSoon: true },
   { label: '邀請', icon: '/static/tabbar/icon6.png', href: '/team' },
   { label: '借貸', icon: '/static/tabbar/icon7.png', comingSoon: true },
   { label: 'K盟', icon: '/static/tabbar/icon8.png', comingSoon: true },

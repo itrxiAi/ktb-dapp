@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useAppKitAccount } from "@reown/appkit/react";
 import { triggerWalletConnect } from "@/components/ui/wallet-ref";
+import { toastComingSoon } from "@/components/ui/coming-soon";
 import Image from "next/image";
 
 /**
@@ -86,10 +87,17 @@ export default function BottomNav() {
   };
 
   const handleClick = (e: React.MouseEvent, href: string) => {
+    // Unreleased entries (swap/my) show the original-style coming-soon toast
+    // instead of navigating, mirroring the reference site.
+    if (href === "/swap" || href === "/my") {
+      e.preventDefault();
+      toastComingSoon();
+      return;
+    }
     // Only trigger wallet connect for stake, earnings, and my pages
     if (
       !address &&
-      (href === "/stake" || href === "/team" || href === "/earnings" || href === "/my")
+      (href === "/stake" || href === "/team" || href === "/earnings")
     ) {
       e.preventDefault();
       triggerWalletConnect();

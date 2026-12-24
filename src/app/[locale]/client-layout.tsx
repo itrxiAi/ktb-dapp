@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { WagmiProvider } from 'wagmi'
 import { config } from '@/config/wagmi'
 import { normalizeReferrerAddressInput, REFERRER_STORAGE_KEY } from '@/utils/login'
+import ComingSoonToastHost from '@/components/ui/coming-soon'
 
 /* ============================================================================
  * 静态复刻阶段说明（重要）
@@ -86,6 +87,7 @@ export default function ClientLayout({
               <main className="grow">
                 {children}
               </main>
+              <ComingSoonToastHost />
             </div>
           </WalletRefProvider>
         </QueryClientProvider>
