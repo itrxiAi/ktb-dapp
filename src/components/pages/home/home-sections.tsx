@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { COINPAY_APPLY_URL, GENESIS_SALE_DURATION_DAYS, NODE_SALE_START_AT } from "@/constants";
+import { GENESIS_SALE_DURATION_DAYS, NODE_SALE_START_AT } from "@/constants";
 import { useUiText } from "@/utils/use-ui-text";
+import ComingSoonOverlay from "@/components/ui/coming-soon";
 import {
   ClockIcon,
   GemIcon,
@@ -19,6 +20,7 @@ const cardBg = (path: string): CSSProperties => ({
 
 function GlobalCardApply() {
   const tt = useUiText();
+  const [showComingSoon, setShowComingSoon] = useState(false);
 
   return (
     <section className="relative mt-5 overflow-hidden rounded-[0.625rem]" style={cardBg("/assets/5-2ukUdeyT.png")}>
@@ -29,15 +31,14 @@ function GlobalCardApply() {
         </div>
         <button
           type="button"
-          onClick={() => {
-            if (COINPAY_APPLY_URL) window.open(COINPAY_APPLY_URL, "_blank", "noopener,noreferrer");
-          }}
+          onClick={() => setShowComingSoon(true)}
           className="ml-auto flex shrink-0 items-center gap-[0.2813rem] rounded-[0.625rem] bg-[linear-gradient(90deg,#f34efa_0%,#3d24f8_100%)] px-[0.6875rem] py-[0.375rem] text-[0.6875rem] leading-none text-white"
         >
           {tt("立即申請")}
           <span className="text-[0.8125rem] leading-none">›</span>
         </button>
       </div>
+      {showComingSoon && <ComingSoonOverlay transient onDone={() => setShowComingSoon(false)} />}
     </section>
   );
 }

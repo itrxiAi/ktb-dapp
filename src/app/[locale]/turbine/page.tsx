@@ -21,6 +21,7 @@ import {
   type TurboQuota,
   type UserStakeData,
 } from "@/utils/stake-client";
+import ComingSoonOverlay from "@/components/ui/coming-soon";
 
 const pageStyle: CSSProperties = {
   background: "#08064d url('/static/team/0.webp') center top / cover no-repeat",
@@ -249,6 +250,7 @@ export default function TurbinePage() {
 
   return (
     <div className="min-h-screen pb-[0.9375rem] text-white" style={pageStyle}>
+        <ComingSoonOverlay />
       <div className="mx-auto w-full max-w-[26.875rem] px-[0.9375rem]">
         <section className="mb-[0.9375rem] box-border rounded-[0.625rem] p-[0.8125rem]" style={panelStyle}>
           <SectionHeading icon="/static/turbine/1.webp" title={tt("渦輪收益概覽")} onHelp={() => setRulesOpen(true)}>

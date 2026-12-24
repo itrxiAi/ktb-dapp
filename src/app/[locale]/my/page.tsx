@@ -8,6 +8,7 @@ import { isAddress } from "viem";
 import { WITHDRAW_OPERATION } from "@/constants";
 import { generateOperationHash } from "@/utils/operation";
 import { useUiText } from "@/utils/use-ui-text";
+import ComingSoonOverlay from "@/components/ui/coming-soon";
 
 type AssetType = "KTB" | "USDT";
 
@@ -276,6 +277,7 @@ export default function MyPage() {
 
   return (
     <div className="min-h-screen pb-[0.9375rem] text-white" style={pageStyle}>
+        <ComingSoonOverlay />
       <div className="mx-auto w-full max-w-[26.875rem] px-[0.9375rem]">
         <section className="mb-[0.9375rem] box-border rounded-[0.625rem] p-[0.8125rem]" style={panelStyle}>
           <div className="mb-[0.6875rem] flex items-center justify-between gap-2">

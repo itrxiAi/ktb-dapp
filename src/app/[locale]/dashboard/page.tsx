@@ -8,6 +8,7 @@ import { config } from "@/config/wagmi";
 import { erc20Abi } from "@/lib/abis";
 import { KTB_DECIMALS } from "@/constants";
 import { useUiText } from "@/utils/use-ui-text";
+import ComingSoonOverlay from "@/components/ui/coming-soon";
 
 interface Candle {
   timestamp: string;
@@ -340,6 +341,7 @@ export default function DashboardPage() {
         backgroundSize: "cover",
       }}
     >
+        <ComingSoonOverlay />
       <section className="grid grid-cols-2 gap-x-[0.6875rem] gap-y-[0.9375rem]">
         {stats.map((item) => (
           <div

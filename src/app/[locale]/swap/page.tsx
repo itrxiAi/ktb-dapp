@@ -3,6 +3,7 @@
 import { useUiText } from "@/utils/use-ui-text";
 import { formatToken } from "@/utils/stake-client";
 import { useSwap } from "./use-swap";
+import ComingSoonOverlay from "@/components/ui/coming-soon";
 
 const titleIcon =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAAE50lEQVR4AbSVfWjVZRTHz/ndmd5/MoReMJQMStPSMjORNGVpU0PNl6tE/xjkH4mTwIRm5UqNUjOm0/AlM4vUSbrKdCyVxmANWza1xow58YUtsiCJ3Nt9zrfzPPc+v/3u7uYK8geH87yc7/k85/zeArqJ19n3MOhMEWbVbsSbNRvkcM16qfnfgfVbMfRssXx9ZrP8Jjm4ZASlam9AaIYYavrXwKbPMOzyPiy+/KnZdHEP9l34GPsad6Go4UO8eH477veNGvYSn2PhAhG6ogByJkQ6JwP80CuwaT+ebtovlQioDgbbDHipAAtEsEAT5Ovpt3cQ6uu2yrc/FyPXgh/M59P9b+XxCjmo5mDWBxL03NJrJRjQXCJfEKFMg58wSlIfit3YUKqCJLHOn1T4sdNFOFDzDvoPWcSt5wdzwhj6Uvecro3oVLcV/lqCIS1M1QDN9MHew0OsT7fK71mvB5vHOVSlD8rdiQSbeA4/B2HtDjdNXMnNWcDmEtwOpmN62vtsArGJo9YNxMVF1hU6vK0d3/xYiNtXvcJ/J5Mdi/Q2fG/bnQXUxT1icG8IiiTqmjhj3vVQhh64HsMOzUcTC285ycQr7DgDqK3UFiIvI1EEiMg4PJAHRfYicfMqCzHJgiYU8i/WZwCWhlZ6WEREfi0CadH9VruuvnM/ArV71vShKbAgbyHwgr5nAMbaoAzzFVifStiiD+xsED+rcQ6qvhNq4yKWNMgtX4GBWcAYU64TRoJdRSmIT9hC4NkP53P5qGVcxuA5qmlzcV6XGU/agQBkJmcBJUkjnLCLQBOGMFvZQ/lc7sWjl/NRMQ7aGonz8aGHiQ33mrClepIBNxC1SLoyL/R+XAEf0b25RqjN6j60t+plxB8v4D8mrGL9P/I0raBSY1KvTBqg82iVAuHjxpjc+TuDRGI7X+sK8nNtaWy0JgzFWmnC9KeTFa+3u3s6eQ2X5b4dTCTiezTpYgiK1e8XYTVsUv9CrI0HzdnGTyV29gnfN+rhCkToUbUQaMcKvVMkZ/XRFa1DvW7Ku3wpbwPvmP5+bOmMIl44czMvnL0ltmzOB/zRrF3c5ON684EAA/XEh9XeEv0joIMHT1od3DF5bfDMtHX9zvWW4L/u/wMAAP//NcJIjQAAAAZJREFUAwC4YrA46TAEcwAAAABJRU5ErkJggg==";
@@ -165,6 +166,7 @@ export default function SwapPage() {
       className="min-h-screen bg-[#040016] bg-cover bg-fixed bg-center px-[0.9375rem] text-[#b8bdc5]"
       style={{ backgroundImage: "url('/static/team/0.webp')" }}
     >
+        <ComingSoonOverlay />
       <div className="relative mx-auto w-full max-w-[26.875rem]">
         <section
           className="rounded-[0.625rem] px-[0.9375rem] pb-[1.875rem] pt-[0.9375rem] text-[#b8bdc5]"
