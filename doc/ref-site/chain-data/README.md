@@ -22,14 +22,18 @@
 ## 增量同步
 
 ```bash
-# 只更新 CSV（默认）
+# 只更新 CSV（默认；CSV 每次必出）
 node scripts/sync-orig-chain.mjs
 
-# 同时写入数据库镜像表（orig_bind/orig_purchase/orig_genesis，目标库 = DATABASE_URL）
-node scripts/sync-orig-chain.mjs --db
+# 写本地库（.env 的 DATABASE_URL）
+node scripts/sync-orig-chain.mjs --db local
+
+# 写生产库（.env 的 PROD_DATABASE_URL，自动经 SSH 隧道 root@8.216.2.141 连接；
+# 首次自动建镜像表；两个目标二选一，不会同时写）
+node scripts/sync-orig-chain.mjs --db prod
 
 # 把原版 root 置换成我们的根地址（影响 parent_mapped 列）
-node scripts/sync-orig-chain.mjs --db --root 0x<我们的root>
+node scripts/sync-orig-chain.mjs --db prod --root 0x<我们的root>
 
 # 全量重扫 / 换 RPC / 换输出目录
 node scripts/sync-orig-chain.mjs --full --rpc https://... --out <dir>

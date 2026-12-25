@@ -9,7 +9,9 @@
  * 用法：
  *   node scripts/sync-orig-chain.mjs [--db] [--root 0x...] [--rpc url] [--out dir] [--full]
  *
- *   --db     同时写入 DATABASE_URL 指向的数据库（本地 .env 或服务器上跑，目标即所选库）
+ *   --db [local|prod]  写入数据库镜像表（二选一；CSV 每次必出）
+ *                        local = .env 的 DATABASE_URL（默认）
+ *                        prod  = .env 的 PROD_DATABASE_URL，经 SSH 隧道（PROD_SSH，默认 root@8.216.2.141）连接
  *   --root   把推荐树中属于原版 root 的 parent 置换为该地址（不传则 parent_mapped = 原始值）
  *   --rpc    覆盖扫描 RPC（默认 quicknode 公共节点，1 万块/次）
  *   --out    CSV 输出目录（默认 doc/ref-site/chain-data）
@@ -30,7 +32,13 @@ const opt = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const USE_DB = flag('--db');
+// --db / --db local / --db prod / --db=prod
+const dbArgRaw = opt('--db') && !opt('--db').startsWith('--') ? opt('--db') : (args.find((a) => a.startsWith('--db=')) || '').split('=')[1];
+const DB_TARGET = flag('--db') || dbArgRaw ? (dbArgRaw || 'local') : null;
+if (DB_TARGET && !['local', 'prod'].includes(DB_TARGET)) {
+  console.error(`--db 目标只支持 local|prod，收到: ${DB_TARGET}`);
+  process.exit(1);
+}
 const ROOT_REWRITE = (opt('--root') || process.env.ORIG_REWRITE_ROOT || '').toLowerCase() || null;
 const RPC = opt('--rpc') || process.env.ORIG_SCAN_RPC || 'https://rpc-mainnet.matic.quiknode.pro';
 const OUT_DIR = opt('--out') || 'doc/ref-site/chain-data';
@@ -222,10 +230,57 @@ writeCsv(
 );
 console.log(`CSV 已导出到 ${OUT_DIR}/`);
 
-// ---------- DB upsert ----------
-if (USE_DB) {
+// ---------- DB upsert（二选一目标：local | prod） ----------
+if (DB_TARGET) {
+  // .env 手动加载（prisma 只会自动载 DATABASE_URL，PROD_DATABASE_URL 要自己读）
+  const envText = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8') : '';
+  const envVal = (key) => {
+    const m = envText.match(new RegExp(`^${key}="([^"]*)"`, 'm'));
+    return m ? m[1] : process.env[key];
+  };
   const { PrismaClient } = await import('@prisma/client');
-  const prisma = new PrismaClient();
+  const { spawn } = await import('node:child_process');
+  const net = await import('node:net');
+
+  let dbUrl;
+  let tunnel = null;
+  if (DB_TARGET === 'prod') {
+    const raw = envVal('PROD_DATABASE_URL');
+    if (!raw) throw new Error('.env 缺少 PROD_DATABASE_URL');
+    const u = new URL(raw);
+    const sshTarget = process.env.PROD_SSH || 'root@8.216.2.141';
+    const localPort = 15432;
+    console.log(`prod 目标：经 SSH 隧道 ${sshTarget} 转发 ${u.hostname}:${u.port || 5432}`);
+    tunnel = spawn('ssh', ['-N', '-L', `${localPort}:${u.hostname}:${u.port || 5432}`, '-o', 'ConnectTimeout=10', '-o', 'ExitOnForwardFailure=yes', sshTarget], { stdio: 'ignore' });
+    tunnel.on('error', (e) => console.error('ssh 隧道异常:', e.message));
+    // 等隧道就绪
+    const waitPort = () => new Promise((resolve, reject) => {
+      const tryOnce = (left) => {
+        const s = net.createConnection({ host: '127.0.0.1', port: localPort, timeout: 2000 });
+        s.on('connect', () => { s.end(); resolve(); });
+        s.on('error', () => (left > 0 ? setTimeout(() => tryOnce(left - 1), 500) : reject(new Error('SSH 隧道连接失败'))));
+        s.on('timeout', () => { s.destroy(); left > 0 ? setTimeout(() => tryOnce(left - 1), 500) : reject(new Error('SSH 隧道超时')); });
+      };
+      tryOnce(20);
+    });
+    await waitPort();
+    u.hostname = '127.0.0.1';
+    u.port = String(localPort);
+    dbUrl = u.toString();
+  }
+
+  const prisma = DB_TARGET === 'prod' ? new PrismaClient({ datasources: { db: { url: dbUrl } } }) : new PrismaClient();
+  try {
+    // 镜像表不存在时自动建表（如生产库首次同步；只执行本镜像迁移，不动其他）
+    try {
+      await prisma.$queryRawUnsafe('SELECT 1 FROM orig_bind LIMIT 1');
+    } catch {
+      console.log('镜像表不存在，执行 orig_chain_mirror 建表 SQL…');
+      const sql = fs.readFileSync('prisma/migrations/20261225120000_orig_chain_mirror/migration.sql', 'utf8');
+      for (const stmt of sql.split(';').map((s) => s.trim()).filter(Boolean)) {
+        await prisma.$executeRawUnsafe(stmt);
+      }
+    }
   let n = { bind: 0, purchase: 0, genesis: 0 };
   for (const b of cache.binds) {
     await prisma.orig_bind.upsert({
@@ -261,11 +316,14 @@ if (USE_DB) {
     });
     n.genesis++;
   }
-  await prisma.orig_sync_state.upsert({
-    where: { id: 1 },
-    create: { id: 1, last_scanned_block: cache.lastBlock },
-    update: { last_scanned_block: cache.lastBlock },
-  });
-  await prisma.$disconnect();
-  console.log(`DB upsert 完成: bind ${n.bind} / purchase ${n.purchase} / genesis ${n.genesis}（checkpoint ${cache.lastBlock}）`);
+    await prisma.orig_sync_state.upsert({
+      where: { id: 1 },
+      create: { id: 1, last_scanned_block: cache.lastBlock },
+      update: { last_scanned_block: cache.lastBlock },
+    });
+    console.log(`DB(${DB_TARGET}) upsert 完成: bind ${n.bind} / purchase ${n.purchase} / genesis ${n.genesis}（checkpoint ${cache.lastBlock}）`);
+  } finally {
+    await prisma.$disconnect();
+    if (tunnel) tunnel.kill();
+  }
 }
