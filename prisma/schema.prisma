@@ -319,3 +319,57 @@ model token_price_candle {
   @@unique([interval, timestamp])
   @@index([interval, timestamp])
 }
+
+// ---- 原版（老系统）链上数据镜像：仅作迁移/分析参考，不参与业务逻辑 ----
+
+model orig_bind {
+  id             Int      @id @default(autoincrement())
+  user_address   String
+  parent_address String // 链上原始推荐人
+  parent_mapped  String // root 置换后的推荐人（未置换时与 parent_address 相同）
+  block          Int
+  tx_hash        String
+  log_index      Int
+  bound_at       DateTime
+  synced_at      DateTime @default(now())
+
+  @@unique([tx_hash, log_index])
+  @@index([user_address])
+  @@index([parent_mapped])
+}
+
+model orig_purchase {
+  id            Int      @id @default(autoincrement())
+  buyer         String
+  order_id      String
+  principal_usd Decimal
+  total_usd     Decimal
+  duration      Int
+  phase         Int
+  block         Int
+  tx_hash       String
+  log_index     Int
+  purchased_at  DateTime
+  synced_at     DateTime @default(now())
+
+  @@unique([tx_hash, log_index])
+  @@index([buyer])
+  @@index([phase])
+}
+
+model orig_genesis {
+  id           Int      @id @default(autoincrement())
+  user_address String   @unique
+  number       Int
+  block        Int
+  tx_hash      String
+  log_index    Int
+  joined_at    DateTime
+  synced_at    DateTime @default(now())
+}
+
+model orig_sync_state {
+  id                 Int      @id @default(1)
+  last_scanned_block Int
+  updated_at         DateTime @updatedAt
+}
