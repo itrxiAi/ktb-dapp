@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   const [subscriptions, totals, qualifiedCount, genesisNodes] = await Promise.all([
     prisma.node_subscription.findMany({
       where,
-      orderBy: { created_at: 'desc' },
+      orderBy: { start_at: 'desc' },
       take: 200,
     }),
     prisma.node_subscription.aggregate({

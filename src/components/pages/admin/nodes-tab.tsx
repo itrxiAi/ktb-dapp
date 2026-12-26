@@ -54,7 +54,7 @@ export default function NodesTab({ token, initialSearch, onSummary }: { token: s
             <tbody>
               {nodes.map((row) => (
                 <tr key={row.id} className="border-t border-white/10">
-                  <td className="p-2 text-xs text-white/60">{dateTime(row.created_at)}</td>
+                  <td className="p-2 text-xs text-white/60">{dateTime(row.start_at)}</td>
                   <td className="p-2 font-mono text-xs">{<CopyableShort text={row.user_address} />}</td>
                   <td className="p-2">{row.phase}</td>
                   <td className="p-2 text-right">{row.period_days}d</td>
