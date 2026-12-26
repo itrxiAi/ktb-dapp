@@ -157,14 +157,13 @@ export default function QueryTab({ token }: { token: string }) {
                 </div>
               </div>
             )}
-            {detail.snapshot && (
+            {detail.nodePerf && (
               <div>
-                <div className="mb-1 text-xs uppercase tracking-wide text-white/40">最新业绩快照（{detail.snapshot.date}）</div>
+                <div className="mb-1 text-xs uppercase tracking-wide text-white/40">节点业绩（实时）</div>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  <span className="rounded bg-white/10 px-2 py-1">个人持仓 {fmt(detail.snapshot.selfHoldingUsdt)} U</span>
-                  <span className="rounded bg-white/10 px-2 py-1">团队持仓 {fmt(detail.snapshot.teamHoldingUsdt)} U</span>
-                  <span className="rounded bg-white/10 px-2 py-1">质押 {fmt(detail.snapshot.selfStakeUsdt)} U</span>
-                  <span className="rounded bg-white/10 px-2 py-1">节点 {fmt(detail.snapshot.selfNodeUsdt)} U</span>
+                  <span className="rounded bg-white/10 px-2 py-1">个人节点 {fmt(detail.nodePerf.selfNodeUsdt)} U</span>
+                  <span className="rounded bg-white/10 px-2 py-1">直推节点 {fmt(detail.nodePerf.directNodeUsdt)} U</span>
+                  <span className="rounded bg-white/10 px-2 py-1">团队节点 {fmt(detail.nodePerf.teamNodeUsdt)} U</span>
                 </div>
               </div>
             )}

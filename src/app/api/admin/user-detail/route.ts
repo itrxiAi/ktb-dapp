@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { validateBearerToken } from '@/utils/auth';
 import { apiError } from '@/lib/api';
+import { getCachedNodePerformance } from '@/lib/node-performance';
 
 function dec(value: unknown) {
   return value == null ? null : value.toString();
@@ -9,7 +10,7 @@ function dec(value: unknown) {
 
 /**
  * GET /api/admin/user-detail?address=0x..
- * 用户详情：推荐祖先链、直推列表、团队规模、余额、最新业绩快照。
+ * 用户详情：推荐祖先链、直推列表、团队规模、余额、节点业绩（实时、纯U口径）。
  */
 export async function GET(req: NextRequest) {
   const validationResponse = validateBearerToken(req);
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
     // path 为点分用户 id 链（root 在前，自己在最后）
     const pathIds = (user.path || '').split('.').filter(Boolean).map(Number).filter((n) => Number.isFinite(n));
     const ancestorIds = pathIds.slice(0, -1);
-    const [ancestorRows, directInvitees, teamSize, snapshot] = await Promise.all([
+    const [ancestorRows, directInvitees, teamSize, nodePerf] = await Promise.all([
       ancestorIds.length
         ? prisma.user_info.findMany({ where: { id: { in: ancestorIds } }, select: { id: true, address: true, team_level: true, is_valid: true } })
         : Promise.resolve([]),
@@ -36,10 +37,7 @@ export async function GET(req: NextRequest) {
       user.path
         ? prisma.user_info.count({ where: { path: { startsWith: `${user.path}.` } } })
         : Promise.resolve(0),
-      prisma.performance_snapshot.findFirst({
-        where: { address },
-        orderBy: [{ year: 'desc' }, { month: 'desc' }, { day: 'desc' }],
-      }),
+      getCachedNodePerformance(),
     ]);
     const ancestorById = new Map(ancestorRows.map((row) => [row.id, row]));
     const ancestors = ancestorIds
@@ -75,19 +73,17 @@ export async function GET(req: NextRequest) {
         })),
         directCount: directInvitees.length,
         teamSize,
-        snapshot: snapshot
-          ? {
-              date: `${snapshot.year}-${String(snapshot.month).padStart(2, '0')}-${String(snapshot.day).padStart(2, '0')}`,
-              selfStakeUsdt: dec(snapshot.self_stake_usdt),
-              selfNodeUsdt: dec(snapshot.self_node_usdt),
-              selfHoldingUsdt: dec(snapshot.self_holding_usdt),
-              teamHoldingUsdt: dec(snapshot.team_holding_usdt),
-              teamClaimedUsdt: dec(snapshot.team_claimed_usdt),
-              teamSize: snapshot.team_size,
-              directCount: snapshot.direct_count,
-              teamLevel: snapshot.team_level,
-            }
-          : null,
+        nodePerf: (() => {
+          const metrics = nodePerf.byAddress.get(address);
+          return metrics
+            ? {
+                computedAt: nodePerf.computedAt.toISOString(),
+                selfNodeUsdt: metrics.selfNodeUsdt.toString(),
+                directNodeUsdt: metrics.directNodeUsdt.toString(),
+                teamNodeUsdt: metrics.teamNodeUsdt.toString(),
+              }
+            : null;
+        })(),
       },
     });
   } catch (error) {
