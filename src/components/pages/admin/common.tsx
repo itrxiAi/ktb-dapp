@@ -68,7 +68,7 @@ export function StatCard({ label, value, tone }: { label: string; value: React.R
 export function CopyableAddress({ address, className }: { address: string; className?: string }) {
   return (
     <span className={`flex min-w-0 flex-1 items-center gap-1 ${className || ""}`}>
-      <span className="truncate font-mono text-xs text-white/45">{address}</span>
+      <span className="truncate font-mono text-xs text-white/45" title={address}>{address}</span>
       <button
         type="button"
         title="复制地址"

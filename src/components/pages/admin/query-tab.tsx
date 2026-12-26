@@ -38,7 +38,7 @@ function TreeNode({ token, address, depth }: { token: string; address: string; d
         className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-white/10"
       >
         <span className="w-4 text-center text-white/40">{loading ? "…" : expanded ? "▾" : "▸"}</span>
-        <span className="font-mono text-xs text-blue-300">{shortAddress(address)}</span>
+        <span className="font-mono text-xs text-blue-300">{<span title={address}>{shortAddress(address)}</span>}</span>
         {data && (
           <>
             <span className="text-xs text-white/40">T{data.teamLevel}</span>
@@ -149,11 +149,11 @@ export default function QueryTab({ token }: { token: string }) {
                   {detail.ancestors.map((row: any, i: number) => (
                     <React.Fragment key={row.address}>
                       {i > 0 && <span className="text-white/30">→</span>}
-                      <span className="rounded bg-white/10 px-2 py-1 font-mono text-blue-300">{shortAddress(row.address)}<span className="ml-1 text-white/40">T{row.teamLevel}</span></span>
+                      <span className="rounded bg-white/10 px-2 py-1 font-mono text-blue-300">{<span title={row.address}>{shortAddress(row.address)}</span>}<span className="ml-1 text-white/40">T{row.teamLevel}</span></span>
                     </React.Fragment>
                   ))}
                   <span className="text-white/30">→</span>
-                  <span className="rounded bg-blue-600/30 px-2 py-1 font-mono text-blue-200">{shortAddress(detail.user.address)}</span>
+                  <span className="rounded bg-blue-600/30 px-2 py-1 font-mono text-blue-200">{<span title={detail.user.address}>{shortAddress(detail.user.address)}</span>}</span>
                 </div>
               </div>
             )}
@@ -224,7 +224,7 @@ export default function QueryTab({ token }: { token: string }) {
                     <tr key={row.id} className="border-t border-white/10">
                       <td className="p-2 text-xs text-white/60">{new Date(row.time).toLocaleTimeString()}</td>
                       <td className="p-2">{row.sourceType}{row.generation != null ? ` G${row.generation}` : ""}</td>
-                      <td className="p-2 font-mono text-xs text-white/50">{shortAddress(row.fromAddress)}</td>
+                      <td className="p-2 font-mono text-xs text-white/50">{<span title={row.fromAddress}>{shortAddress(row.fromAddress)}</span>}</td>
                       <td className="p-2 text-right tabular-nums">{fmt(row.amount)} {row.asset}</td>
                       <td className="p-2 text-right tabular-nums text-white/60">{row.amountUsdt ? fmt(row.amountUsdt, 2) : "--"}</td>
                       <td className={`p-2 text-xs ${statusTone(row.status)}`}>{row.status}</td>
