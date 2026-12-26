@@ -60,18 +60,23 @@ export async function insertNodeSubscription(params: {
     const entitledShares = accumulated.div(GENESIS_NODE_THRESHOLD_USDT).floor().toNumber();
     const pendingShares = entitledShares - genesis.shares;
     if (pendingShares > 0) {
-      const aggregate = await tx.genesis_node.aggregate({ _sum: { shares: true } });
-      const globalShares = aggregate._sum.shares ?? 0;
-      const granted = Math.min(pendingShares, Math.max(0, GENESIS_NODE_CAPACITY - globalShares));
-      if (granted > 0) {
-        // 名次 = 第几个达标的人（不按份数计——占多份的用户只排一次名）
+      // 名额按人头：300 个创世【地址】，席位满后新地址不再授予；
+      // 份数不限量——每满 5 万 U 一份，仅作结算权重（已达标者持续累积）
+      const firstTime = genesis.shares === 0;
+      let granted = pendingShares;
+      let rank: number | undefined;
+      if (firstTime) {
         const qualifiedCount = await tx.genesis_node.count({ where: { qualified: true } });
+        if (qualifiedCount >= GENESIS_NODE_CAPACITY) granted = 0;
+        else rank = qualifiedCount + 1;
+      }
+      if (granted > 0) {
         await tx.genesis_node.update({
           where: { user_address: address },
           data: {
             shares: { increment: granted },
             qualified: true,
-            ...(genesis.shares === 0 ? { rank: qualifiedCount + 1 } : {}),
+            ...(rank !== undefined ? { rank } : {}),
           },
         });
       }
@@ -182,7 +187,7 @@ export async function getNodeOverview(address?: string) {
     getKtbTokenAddress(),
     getNodePhaseConfigs(),
     Promise.resolve(new Date(NODE_SALE_START_AT)),
-    prisma.genesis_node.aggregate({ _sum: { shares: true } }).then((r) => r._sum.shares ?? 0),
+    prisma.genesis_node.count({ where: { qualified: true } }),
     normalized
       ? prisma.node_subscription.findMany({ where: { user_address: normalized }, orderBy: { created_at: 'desc' } })
       : Promise.resolve([]),
