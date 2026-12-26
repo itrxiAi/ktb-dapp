@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Panel, StatCard, apiFetch, btnCls, dateTime, fmt, inputCls, shortAddress } from "./common";
+import { CopyableShort, Panel, StatCard, apiFetch, btnCls, dateTime, fmt, inputCls, shortAddress } from "./common";
 
 export default function NodesTab({ token, initialSearch, onSummary }: { token: string; initialSearch?: string; onSummary?: (summary: any) => void }) {
   const [nodeSearch, setNodeSearch] = useState(initialSearch || "");
@@ -55,7 +55,7 @@ export default function NodesTab({ token, initialSearch, onSummary }: { token: s
               {nodes.map((row) => (
                 <tr key={row.id} className="border-t border-white/10">
                   <td className="p-2 text-xs text-white/60">{dateTime(row.created_at)}</td>
-                  <td className="p-2 font-mono text-xs">{<span title={row.user_address}>{shortAddress(row.user_address)}</span>}</td>
+                  <td className="p-2 font-mono text-xs">{<CopyableShort text={row.user_address} />}</td>
                   <td className="p-2">{row.phase}</td>
                   <td className="p-2 text-right">{row.period_days}d</td>
                   <td className="p-2 text-right">{fmt(row.discount)}</td>
@@ -64,7 +64,7 @@ export default function NodesTab({ token, initialSearch, onSummary }: { token: s
                   <td className="p-2 text-right tabular-nums">{fmt(row.daily_release)}</td>
                   <td className="p-2 text-right tabular-nums">{fmt(row.released_usdt)}</td>
                   <td className="p-2">{row.status}</td>
-                  <td className="p-2 font-mono text-xs text-white/50">{row.chain_order_id ? <span title={row.chain_order_id}>{<span title={row.chain_order_id}>{shortAddress(row.chain_order_id)}</span>}</span> : "--"}</td>
+                  <td className="p-2 font-mono text-xs text-white/50">{row.chain_order_id ? <CopyableShort text={row.chain_order_id} /> : "--"}</td>
                 </tr>
               ))}
               {!nodes.length && <tr><td colSpan={11} className="p-6 text-center text-white/30">暂无认购记录</td></tr>}

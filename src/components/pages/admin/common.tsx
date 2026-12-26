@@ -25,6 +25,25 @@ export function fmt(value: unknown, digits = 4) {
   return Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: digits }) : "0";
 }
 
+export function CopyableShort({ text, className }: { text?: string | null; className?: string }) {
+  const [copied, setCopied] = React.useState(false);
+  if (!text) return <>--</>;
+  return (
+    <span
+      title={text}
+      onClick={(e) => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1200);
+      }}
+      className={`cursor-copy transition-colors hover:text-white ${copied ? "text-green-400" : ""} ${className || ""}`}
+    >
+      {copied ? "已复制" : shortAddress(text)}
+    </span>
+  );
+}
+
 export function shortAddress(address?: string | null) {
   if (!address) return "--";
   return `${address.slice(0, 8)}...${address.slice(-6)}`;

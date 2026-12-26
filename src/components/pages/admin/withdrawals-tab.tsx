@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Panel, dateTime, fmt, shortAddress } from "./common";
+import { CopyableShort, Panel, dateTime, fmt, shortAddress } from "./common";
 
 const tone = (status: string) =>
   status === "CONFIRMED" ? "text-green-400" : status === "FAILED" || status === "REFUSED" || status === "ABORT" ? "text-red-400" : "text-orange-300";
@@ -20,7 +20,7 @@ export default function WithdrawalsTab({ withdrawals }: { withdrawals: any[] }) 
             {withdrawals.map((row) => (
               <tr key={row.id} className="border-t border-white/10">
                 <td className="p-2 text-xs text-white/60">{dateTime(row.created_at)}</td>
-                <td className="p-2 font-mono text-xs">{<span title={row.from_address}>{shortAddress(row.from_address)}</span>}</td>
+                <td className="p-2 font-mono text-xs">{<CopyableShort text={row.from_address} />}</td>
                 <td className="p-2 text-right tabular-nums">{fmt(row.amount)} {row.token_type}</td>
                 <td className="p-2 text-right tabular-nums text-white/60">{fmt(row.amount_fee)}</td>
                 <td className={`p-2 text-xs ${tone(row.status)}`}>{row.status}</td>
