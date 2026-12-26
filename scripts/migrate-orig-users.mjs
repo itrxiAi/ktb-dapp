@@ -226,8 +226,8 @@ async function verify() {
         ?? await prisma.genesis_node.findFirst({ where: { user_address: { equals: g.user, mode: 'insensitive' } } });
       const expectAcc = cache.purchases.filter((p) => lc(p.buyer) === lc(g.user)).reduce((s, p) => s + Number(round6(p.principalUsd)), 0);
       const expectShares = Math.floor(expectAcc / 50000);
-      if (!row || !row.qualified || row.shares !== expectShares || !eps(row.accumulated, expectAcc)) {
-        fail.genesisMismatch.push({ u: g.user.slice(0, 12), expect: { acc: expectAcc, shares: expectShares }, actual: row ? { acc: String(row.accumulated), shares: row.shares, qualified: row.qualified } : null });
+      if (!row || !row.qualified || row.shares !== expectShares || !eps(row.accumulated, expectAcc) || row.rank !== g.number) {
+        fail.genesisMismatch.push({ u: g.user.slice(0, 12), expect: { acc: expectAcc, shares: expectShares, rank: g.number }, actual: row ? { acc: String(row.accumulated), shares: row.shares, rank: row.rank, qualified: row.qualified } : null });
       }
     }
   } finally {

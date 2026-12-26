@@ -64,12 +64,14 @@ export async function insertNodeSubscription(params: {
       const globalShares = aggregate._sum.shares ?? 0;
       const granted = Math.min(pendingShares, Math.max(0, GENESIS_NODE_CAPACITY - globalShares));
       if (granted > 0) {
+        // 名次 = 第几个达标的人（不按份数计——占多份的用户只排一次名）
+        const qualifiedCount = await tx.genesis_node.count({ where: { qualified: true } });
         await tx.genesis_node.update({
           where: { user_address: address },
           data: {
             shares: { increment: granted },
             qualified: true,
-            ...(genesis.shares === 0 ? { rank: globalShares + 1 } : {}),
+            ...(genesis.shares === 0 ? { rank: qualifiedCount + 1 } : {}),
           },
         });
       }
