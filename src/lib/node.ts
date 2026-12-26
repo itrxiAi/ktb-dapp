@@ -19,6 +19,110 @@ export async function getCurrentNodePhase(at = new Date()) {
   return phase;
 }
 
+/**
+ * 节点订单入库共享核心：写订阅 + 创世累积/份额授予，一个事务完成。
+ * 用户通道（createNodeSubscription）与管理员/迁移通道（createNodeSubscriptionManual）共用。
+ */
+export async function insertNodeSubscription(params: {
+  address: string;
+  chainOrderId: string;
+  phase: number;
+  periodDays: number;
+  investUsdt: Decimal;
+  totalValueUsdt: Decimal;
+  dailyRelease: Decimal;
+  startAt: Date;
+}) {
+  const address = params.address.toLowerCase();
+  const amount = params.investUsdt;
+  return await prisma.$transaction(async (tx) => {
+    const subscription = await tx.node_subscription.create({
+      data: {
+        user_address: address,
+        chain_order_id: params.chainOrderId.toLowerCase(),
+        phase: params.phase,
+        period_days: params.periodDays,
+        discount: amount.div(params.totalValueUsdt),
+        invest_usdt: amount,
+        total_value_usdt: params.totalValueUsdt,
+        daily_release: params.dailyRelease,
+        start_at: params.startAt,
+      },
+    });
+
+    const genesis = await tx.genesis_node.upsert({
+      where: { user_address: address },
+      create: { user_address: address, accumulated: amount },
+      update: { accumulated: { increment: amount } },
+    });
+    const accumulated = new Decimal(genesis.accumulated.toString());
+    // 份数制：累计投入每满 5 万 U 占 1 份创世节点，全局限 300 份，单地址可占多份
+    const entitledShares = accumulated.div(GENESIS_NODE_THRESHOLD_USDT).floor().toNumber();
+    const pendingShares = entitledShares - genesis.shares;
+    if (pendingShares > 0) {
+      const aggregate = await tx.genesis_node.aggregate({ _sum: { shares: true } });
+      const globalShares = aggregate._sum.shares ?? 0;
+      const granted = Math.min(pendingShares, Math.max(0, GENESIS_NODE_CAPACITY - globalShares));
+      if (granted > 0) {
+        await tx.genesis_node.update({
+          where: { user_address: address },
+          data: {
+            shares: { increment: granted },
+            qualified: true,
+            ...(genesis.shares === 0 ? { rank: globalShares + 1 } : {}),
+          },
+        });
+      }
+    }
+
+    return subscription;
+  });
+}
+
+/**
+ * 管理员/迁移通道建订单：免签名、免链上付款核验，金额与额度由调用方显式给定。
+ * chainOrderId 全局唯一，迁移时用老系统购买 tx 做幂等键。
+ */
+export async function createNodeSubscriptionManual(params: {
+  address: string;
+  chainOrderId: string;
+  investUsdt: string | number;
+  totalValueUsdt: string | number;
+  periodDays: number;
+  phase: number;
+  startAt?: Date;
+}) {
+  const address = params.address.toLowerCase();
+  const amount = new Decimal(params.investUsdt);
+  const totalValue = new Decimal(params.totalValueUsdt);
+  if (!NODE_PERIOD_DAYS.includes(params.periodDays as 180 | 360)) throw new Error('INVALID_PERIOD');
+  if (amount.lte(0)) throw new Error('INVALID_AMOUNT');
+  if (totalValue.lt(amount)) throw new Error('INVALID_TOTAL_VALUE');
+  if (!/^0x[a-fA-F0-9]{64}$/.test(params.chainOrderId)) throw new Error('INVALID_TRANSACTION');
+  if (!Number.isInteger(params.phase) || params.phase < 1) throw new Error('INVALID_PHASE');
+
+  const existing = await prisma.node_subscription.findUnique({ where: { chain_order_id: params.chainOrderId.toLowerCase() } });
+  if (existing) throw new Error('TRANSACTION_ALREADY_USED');
+
+  const user = await getUserByAddress(address);
+  if (!user) throw new Error('USER_NOT_FOUND');
+
+  const dailyRelease = (await getNodeDailyRateEnabled())
+    ? amount.times(await getNodeDailyRate(params.periodDays))
+    : totalValue.div(params.periodDays);
+
+  return await insertNodeSubscription({
+    address,
+    chainOrderId: params.chainOrderId,
+    phase: params.phase,
+    periodDays: params.periodDays,
+    investUsdt: amount,
+    totalValueUsdt: totalValue,
+    dailyRelease,
+    startAt: params.startAt ?? new Date(),
+  });
+}
+
 export async function createNodeSubscription(params: {
   address: string;
   txHash: string;
@@ -56,47 +160,15 @@ export async function createNodeSubscription(params: {
     ? amount.times(await getNodeDailyRate(params.periodDays))
     : totalValue.div(params.periodDays);
 
-  return await prisma.$transaction(async (tx) => {
-    const subscription = await tx.node_subscription.create({
-      data: {
-        user_address: address,
-        chain_order_id: params.txHash.toLowerCase(),
-        phase: phase.phase,
-        period_days: params.periodDays,
-        discount,
-        invest_usdt: amount,
-        total_value_usdt: totalValue,
-        daily_release: dailyRelease,
-        start_at: new Date(),
-      },
-    });
-
-    const genesis = await tx.genesis_node.upsert({
-      where: { user_address: address },
-      create: { user_address: address, accumulated: amount },
-      update: { accumulated: { increment: amount } },
-    });
-    const accumulated = new Decimal(genesis.accumulated.toString());
-    // 份数制：累计投入每满 5 万 U 占 1 份创世节点，全局限 300 份，单地址可占多份
-    const entitledShares = accumulated.div(GENESIS_NODE_THRESHOLD_USDT).floor().toNumber();
-    const pendingShares = entitledShares - genesis.shares;
-    if (pendingShares > 0) {
-      const aggregate = await tx.genesis_node.aggregate({ _sum: { shares: true } });
-      const globalShares = aggregate._sum.shares ?? 0;
-      const granted = Math.min(pendingShares, Math.max(0, GENESIS_NODE_CAPACITY - globalShares));
-      if (granted > 0) {
-        await tx.genesis_node.update({
-          where: { user_address: address },
-          data: {
-            shares: { increment: granted },
-            qualified: true,
-            ...(genesis.shares === 0 ? { rank: globalShares + 1 } : {}),
-          },
-        });
-      }
-    }
-
-    return subscription;
+  return await insertNodeSubscription({
+    address,
+    chainOrderId: params.txHash,
+    phase: phase.phase,
+    periodDays: params.periodDays,
+    investUsdt: amount,
+    totalValueUsdt: totalValue,
+    dailyRelease,
+    startAt: new Date(),
   });
 }
 

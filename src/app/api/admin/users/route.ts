@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { validateBearerToken } from '@/utils/auth';
 import { MAX_DIRECT_REFERRALS } from '@/constants';
+import { createRootUser, createUserWithReferrer, isEvmAddress, normalizeAddress } from '@/lib/user';
+import { ensureUserBalance } from '@/lib/offchain-balance';
+import { apiError } from '@/lib/api';
 
 export async function GET(req: NextRequest) {
   const validationResponse = validateBearerToken(req);
@@ -52,4 +55,27 @@ export async function GET(req: NextRequest) {
     }),
     total,
   });
+}
+
+/**
+ * POST /api/admin/users — 管理员建用户（免签名）。
+ * body: { address, referrer? }。referrer 缺失时创建为根用户；
+ * 幂等：地址已存在返回 exist: true 不报错。供迁移/客服补录用。
+ */
+export async function POST(req: NextRequest) {
+  const validationResponse = validateBearerToken(req);
+  if (validationResponse) return validationResponse;
+  try {
+    const body = await req.json();
+    const address = normalizeAddress(String(body.address || ''));
+    if (!isEvmAddress(address)) throw new Error('INVALID_ADDRESS');
+    const referrer = String(body.referrer || '').trim();
+    const { user, created } = referrer
+      ? await createUserWithReferrer(address, referrer)
+      : await createRootUser(address);
+    await ensureUserBalance(user.address);
+    return NextResponse.json({ success: true, exist: !created, data: user });
+  } catch (error) {
+    return apiError(error, 400);
+  }
 }
