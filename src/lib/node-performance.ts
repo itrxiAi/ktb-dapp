@@ -18,8 +18,10 @@ export interface NodePerformanceResult {
 
 /**
  * Realtime node-purchase performance tree, pure USDT terms.
+ * Performance is gross subscribed principal (invest_usdt), cumulative and
+ * independent of release progress — face value never enters this metric.
  * Display-only counterpart of the settlement snapshot pipeline: no token price,
- * no staking, no reward logic — just remaining node value aggregated bottom-up.
+ * no staking, no reward logic.
  */
 export async function calculateNodePerformance(): Promise<NodePerformanceResult> {
   const [users, nodeSubscriptions] = await Promise.all([
@@ -28,19 +30,14 @@ export async function calculateNodePerformance(): Promise<NodePerformanceResult>
       orderBy: { id: 'asc' },
     }),
     prisma.node_subscription.findMany({
-      where: { status: 'RELEASING' },
-      select: { user_address: true, total_value_usdt: true, released_usdt: true },
+      select: { user_address: true, invest_usdt: true },
     }),
   ]);
 
   const selfNode = new Map<string, Decimal>();
   for (const row of nodeSubscriptions) {
     const key = row.user_address.toLowerCase();
-    const remaining = Decimal.max(
-      0,
-      new Decimal(row.total_value_usdt.toString()).minus(row.released_usdt.toString()),
-    );
-    selfNode.set(key, (selfNode.get(key) || new Decimal(0)).plus(remaining));
+    selfNode.set(key, (selfNode.get(key) || new Decimal(0)).plus(row.invest_usdt.toString()));
   }
 
   const idSet = new Set(users.map((user) => user.id));
