@@ -78,7 +78,28 @@ async function migrate() {
     else queue.push(u);
   }
   if (queue.length) { console.error('拓扑排序失败:', queue.length); process.exit(1); }
-  console.log(`迁移计划: 用户 ${topo.length} + 订单 ${cache.purchases.length} | 目标 ${API} | root ${ROOT.slice(0, 10)}…`);
+  // 增量预筛：直连目标库摸底，只发真正缺的记录（数据库不可达时退化为全量幂等重放）
+  let todoUsers = topo;
+  const sortedAll = [...cache.purchases].sort((a, b) => a.ts - b.ts);
+  let todoOrders = sortedAll;
+  {
+    let conn = null;
+    try {
+      conn = await connectDb();
+      const existing = await conn.prisma.user_info.findMany({ select: { address: true } });
+      const existSet = new Set(existing.map((x) => lc(x.address)));
+      const subs = await conn.prisma.node_subscription.findMany({ where: { chain_order_id: { not: null } }, select: { chain_order_id: true } });
+      const txSet = new Set(subs.map((x) => lc(x.chain_order_id)));
+      todoUsers = topo.filter(([u]) => !existSet.has(lc(u)));
+      todoOrders = sortedAll.filter((x) => !txSet.has(lc(x.tx)));
+      console.log(`增量摸底: 用户缺 ${todoUsers.length}/${topo.length}｜订单缺 ${todoOrders.length}/${sortedAll.length}`);
+    } catch (e) {
+      console.log('摸底失败，退化为全量幂等重放:', e.message);
+    } finally {
+      if (conn) { await conn.prisma.$disconnect(); if (conn.tunnel) conn.tunnel.kill(); }
+    }
+  }
+  console.log(`迁移计划: 用户 ${todoUsers.length} + 订单 ${todoOrders.length} | 目标 ${API} | root ${ROOT.slice(0, 10)}…`);
 
   // 限流 20 req/s/IP：节流 ~12/s + 429 退避重试
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -108,7 +129,7 @@ async function migrate() {
   console.log('root 就位' + (rootRes.json.exist ? '（已存在）' : '（新建）'));
 
   // 2. 拓扑序建用户
-  for (const [u, p] of topo) {
+  for (const [u, p] of todoUsers) {
     const r = await post('/api/admin/users', { address: u, referrer: p });
     if (!r.ok) { report.userFailed.push({ u, err: r.json?.error || r.status }); continue; }
     if (r.json.exist) {
@@ -116,13 +137,12 @@ async function migrate() {
       if (lc(r.json.data?.superior) !== lc(p)) report.conflicts.push({ u, expected: p, actual: r.json.data?.superior });
     } else report.usersCreated++;
     const done = report.usersCreated + report.usersExist;
-    if (done % 50 === 0) console.log('  用户进度', done, '/', topo.length);
+    if (done % 50 === 0) console.log('  用户进度', done, '/', todoUsers.length);
   }
   console.log(`用户完成: 新建 ${report.usersCreated}｜已存在 ${report.usersExist}｜失败 ${report.userFailed.length}｜冲突 ${report.conflicts.length}`);
 
   // 3. 时间序录订单
-  const sorted = [...cache.purchases].sort((a, b) => a.ts - b.ts);
-  for (const p of sorted) {
+  for (const p of todoOrders) {
     const r = await post('/api/admin/nodes', {
       address: p.buyer,
       chainOrderId: p.tx,
@@ -137,17 +157,45 @@ async function migrate() {
       else report.orderFailed.push({ tx: p.tx.slice(0, 14), err: r.json?.error || r.status });
     } else report.ordersCreated++;
     const done = report.ordersCreated + report.ordersDupe;
-    if (done % 25 === 0) console.log('  订单进度', done, '/', sorted.length);
+    if (done % 25 === 0) console.log('  订单进度', done, '/', todoOrders.length);
   }
   console.log(`订单完成: 新建 ${report.ordersCreated}｜幂等跳过 ${report.ordersDupe}｜失败 ${report.orderFailed.length}`);
 
   const ok = report.userFailed.length === 0 && report.orderFailed.length === 0 &&
-    report.usersCreated + report.usersExist === topo.length &&
-    report.ordersCreated + report.ordersDupe === cache.purchases.length;
+    report.usersCreated + report.usersExist === todoUsers.length &&
+    report.ordersCreated + report.ordersDupe === todoOrders.length;
   console.log(ok ? '✅ 迁移动作全部完成' : '⚠️ 迁移有失败项，重跑可续');
   if (report.conflicts.length) console.log('⚠️ 冲突样本:', report.conflicts.slice(0, 5));
   fs.writeFileSync('/tmp/migrate-report.json', JSON.stringify(report, null, 1));
   return ok;
+}
+
+// ================= 目标库连接（prod 经 SSH 隧道） =================
+async function connectDb() {
+  const { PrismaClient } = await import('@prisma/client');
+  let tunnel = null;
+  if (DB_PROD) {
+    const raw = envVal('PROD_DATABASE_URL');
+    if (!raw) throw new Error('.env 缺少 PROD_DATABASE_URL');
+    const u = new URL(raw);
+    const sshTarget = process.env.PROD_SSH || 'root@8.216.2.141';
+    const localPort = 15433;
+    tunnel = spawn('ssh', ['-N', '-L', `${localPort}:${u.hostname}:${u.port || 5432}`, '-o', 'ConnectTimeout=10', '-o', 'ExitOnForwardFailure=yes', sshTarget], { stdio: 'ignore' });
+    await new Promise((resolve, reject) => {
+      let left = 20;
+      const tryOnce = () => {
+        const sk = net.createConnection({ host: '127.0.0.1', port: localPort, timeout: 2000 });
+        sk.on('connect', () => { sk.end(); resolve(); });
+        sk.on('error', () => (--left > 0 ? setTimeout(tryOnce, 500) : reject(new Error('SSH 隧道失败'))));
+        sk.on('timeout', () => { sk.destroy(); --left > 0 ? setTimeout(tryOnce, 500) : reject(new Error('SSH 隧道超时')); });
+      };
+      tryOnce();
+    });
+    u.hostname = '127.0.0.1';
+    u.port = String(localPort);
+    return { prisma: new PrismaClient({ datasources: { db: { url: u.toString() } } }), tunnel };
+  }
+  return { prisma: new PrismaClient(), tunnel: null };
 }
 
 // ================= 链上直对账 =================
@@ -164,33 +212,9 @@ async function verify() {
   console.log(`链上真值: 绑定 ${cache.binds.length}｜购买 ${cache.purchases.length}｜创世 ${cache.genesis.length}`);
 
   // 2. 连接目标业务库
-  const { PrismaClient } = await import('@prisma/client');
-  let prisma, tunnel = null;
-  if (DB_PROD) {
-    const raw = envVal('PROD_DATABASE_URL');
-    if (!raw) { console.error('.env 缺少 PROD_DATABASE_URL'); process.exit(1); }
-    const u = new URL(raw);
-    const sshTarget = process.env.PROD_SSH || 'root@8.216.2.141';
-    const localPort = 15433;
-    console.log(`目标: 生产库（经 SSH 隧道）`);
-    tunnel = spawn('ssh', ['-N', '-L', `${localPort}:${u.hostname}:${u.port || 5432}`, '-o', 'ConnectTimeout=10', '-o', 'ExitOnForwardFailure=yes', sshTarget], { stdio: 'ignore' });
-    await new Promise((resolve, reject) => {
-      let left = 20;
-      const tryOnce = () => {
-        const s = net.createConnection({ host: '127.0.0.1', port: localPort, timeout: 2000 });
-        s.on('connect', () => { s.end(); resolve(); });
-        s.on('error', () => (--left > 0 ? setTimeout(tryOnce, 500) : reject(new Error('SSH 隧道失败'))));
-        s.on('timeout', () => { s.destroy(); --left > 0 ? setTimeout(tryOnce, 500) : reject(new Error('SSH 隧道超时')); });
-      };
-      tryOnce();
-    });
-    u.hostname = '127.0.0.1';
-    u.port = String(localPort);
-    prisma = new PrismaClient({ datasources: { db: { url: u.toString() } } });
-  } else {
-    console.log('目标: 本地库');
-    prisma = new PrismaClient();
-  }
+  const conn = await connectDb();
+  const prisma = conn.prisma, tunnel = conn.tunnel;
+  console.log(DB_PROD ? '目标: 生产库（经 SSH 隧道）' : '目标: 本地库');
 
   const fail = { usersMissing: [], superiorMismatch: [], ordersMissing: [], orderMismatch: [], genesisMismatch: [] };
   try {
