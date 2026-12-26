@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { GENESIS_SALE_DURATION_DAYS, NODE_SALE_START_AT } from "@/constants";
+import { GENESIS_SALE_END_AT } from "@/constants";
 import { useUiText } from "@/utils/use-ui-text";
 import { toastComingSoon } from "@/components/ui/coming-soon";
 import {
@@ -41,10 +41,8 @@ function GlobalCardApply() {
   );
 }
 
-// Genesis recruitment deadline = sale start + 60 days. The start string carries its own
-// +08:00 offset, so `new Date(...)` parses it correctly without manual timezone math.
-const GENESIS_SALE_END_MS =
-  new Date(NODE_SALE_START_AT).getTime() + GENESIS_SALE_DURATION_DAYS * 86_400_000;
+// Genesis recruitment deadline，与原站一致的固定时刻。
+const GENESIS_SALE_END_MS = new Date(GENESIS_SALE_END_AT).getTime();
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
