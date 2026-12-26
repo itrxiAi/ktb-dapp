@@ -14,6 +14,10 @@
  *   不经过 CSV 二手数据、不信赖迁移脚本自己上报的结果。
  *
  * 幂等：用户按地址幂等；订单按老 tx（chainOrderId）幂等。中断可重跑。
+ *
+ * 总额度口径（2026-12-25 决策）：一律按官方三阶段折扣表重算，不用链上原始 totalUsd：
+ *   一阶段 180天8折/360天5折；二阶段 180天8.5折/360天6折；三阶段 180天9折/360天7折
+ *   （早鸟成交价作废，一视同仁——含创世大户）
  */
 import fs from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -37,6 +41,16 @@ const ROOT = (opt('--root') || envVal('ROOT_USER_ADDRESS') || '0xcdC0f0f84a296a6
 const ORIG_ROOT = '0xface9a543a9ef7ed2e3c838920b20ba4521dd3f8';
 const mapParent = (p) => (p === ORIG_ROOT ? ROOT : p);
 const lc = (s) => (s || '').toLowerCase();
+
+// 官方三阶段折扣表（本金/总额度 比例）
+const RATE = { 1: { 180: 0.8, 360: 0.5 }, 2: { 180: 0.85, 360: 0.6 }, 3: { 180: 0.9, 360: 0.7 } };
+// 扫链解码的浮点噪声（99999.99999999999）按 USDT 原生 6 位精度收拢
+const round6 = (x) => String(Math.round(Number(x) * 1e6) / 1e6);
+const docTotal = (p) => {
+  const r = RATE[p.phase]?.[p.duration];
+  if (!r) throw new Error(`官方表无此折扣组合: phase${p.phase}/${p.duration}d (tx ${p.tx})`);
+  return (Number(round6(p.principalUsd)) / r).toFixed(6);
+};
 
 if (!YES && !VERIFY_ONLY && !VERIFY) {
   console.log('用法: --yes 迁移 | --verify-only 对账 | --yes --verify 迁移+对账');
@@ -112,8 +126,8 @@ async function migrate() {
     const r = await post('/api/admin/nodes', {
       address: p.buyer,
       chainOrderId: p.tx,
-      investUsdt: p.principalUsd,
-      totalValueUsdt: p.totalUsd,
+      investUsdt: round6(p.principalUsd),
+      totalValueUsdt: docTotal(p),
       periodDays: p.duration,
       phase: p.phase,
       startAt: new Date(p.ts * 1000).toISOString(),
@@ -199,8 +213,8 @@ async function verify() {
       if (!row) { fail.ordersMissing.push(p.tx); continue; }
       const bad = [];
       if (lc(row.user_address) !== lc(p.buyer)) bad.push('buyer');
-      if (!eps(row.invest_usdt, p.principalUsd)) bad.push(`invest ${row.invest_usdt}≠${p.principalUsd}`);
-      if (!eps(row.total_value_usdt, p.totalUsd)) bad.push(`total ${row.total_value_usdt}≠${p.totalUsd}`);
+      if (!eps(row.invest_usdt, round6(p.principalUsd))) bad.push(`invest ${row.invest_usdt}≠${round6(p.principalUsd)}`);
+      if (!eps(row.total_value_usdt, docTotal(p))) bad.push(`total ${row.total_value_usdt}≠表${docTotal(p)}`);
       if (row.period_days !== p.duration) bad.push('period');
       if (row.phase !== p.phase) bad.push('phase');
       if (bad.length) fail.orderMismatch.push({ tx: p.tx.slice(0, 14), bad });
@@ -210,7 +224,7 @@ async function verify() {
     for (const g of cache.genesis) {
       const row = await prisma.genesis_node.findUnique({ where: { user_address: lc(g.user) } })
         ?? await prisma.genesis_node.findFirst({ where: { user_address: { equals: g.user, mode: 'insensitive' } } });
-      const expectAcc = cache.purchases.filter((p) => lc(p.buyer) === lc(g.user)).reduce((s, p) => s + Number(p.principalUsd), 0);
+      const expectAcc = cache.purchases.filter((p) => lc(p.buyer) === lc(g.user)).reduce((s, p) => s + Number(round6(p.principalUsd)), 0);
       const expectShares = Math.floor(expectAcc / 50000);
       if (!row || !row.qualified || row.shares !== expectShares || !eps(row.accumulated, expectAcc)) {
         fail.genesisMismatch.push({ u: g.user.slice(0, 12), expect: { acc: expectAcc, shares: expectShares }, actual: row ? { acc: String(row.accumulated), shares: row.shares, qualified: row.qualified } : null });
