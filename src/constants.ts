@@ -117,9 +117,20 @@ export const NODE_PERIOD_DAYS = [180, 360] as const;
 // Node sale start time — fixed launch parameter; all phase-ladder day counting derives from this.
 export const NODE_SALE_START_AT = '2026-10-29T16:00:00+08:00' as const;
 // Genesis node recruitment lasts 60 days from the sale start; the homepage countdown derives its deadline from this.
-// 创世招募截止：实测原站倒计时终点（2026-12-26 实测剩余 19天19时）。
-// 对应开售(10/29 16:00 +08)后 78 天，即上线(1/28)前两周；原"60天"为无依据假设，已废弃。
-export const GENESIS_SALE_END_AT = '2027-01-15T16:00:00+08:00' as const;
+// 创世倒计时口径（实测原站 www.ktblock.com 前端+合约双重验证）：
+//   原站倒计时终点 = 合约 phaseInfo[1]（当前阶段结束时刻），随翻期滚动。
+//   开售 10/29 20:30(+08)（当天由 16:00 推迟至此，saleStart 因此被改写）；
+//   30 天一个阶段、共三阶段，三期 2027-01-27 20:30 结束后倒计时归零。
+export const GENESIS_SALE_START_MS = new Date('2026-10-29T20:30:00+08:00').getTime();
+export const GENESIS_PHASE_MS = 30 * 86_400_000;
+export const GENESIS_SALE_FINAL_END_MS = GENESIS_SALE_START_MS + 3 * GENESIS_PHASE_MS;
+
+/** 当前阶段结束时刻（滚动），最晚不超过三期结束 */
+export function genesisPhaseEndMs(now: number): number {
+  const elapsed = Math.max(0, now - GENESIS_SALE_START_MS);
+  const phases = Math.max(1, Math.ceil(elapsed / GENESIS_PHASE_MS));
+  return Math.min(GENESIS_SALE_START_MS + phases * GENESIS_PHASE_MS, GENESIS_SALE_FINAL_END_MS);
+}
 
 export const DEFAULT_NODE_PHASES = [
   { phase: 1, startDay: 0, endDay: 30, discount180: 0.8, discount360: 0.5 },

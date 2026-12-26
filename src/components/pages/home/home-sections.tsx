@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { GENESIS_SALE_END_AT } from "@/constants";
+import { genesisPhaseEndMs } from "@/constants";
 import { useUiText } from "@/utils/use-ui-text";
 import { toastComingSoon } from "@/components/ui/coming-soon";
 import {
@@ -41,8 +41,7 @@ function GlobalCardApply() {
   );
 }
 
-// Genesis recruitment deadline，与原站一致的固定时刻。
-const GENESIS_SALE_END_MS = new Date(GENESIS_SALE_END_AT).getTime();
+
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
@@ -59,7 +58,7 @@ function GenesisCountdownCard() {
     return () => clearInterval(timer);
   }, []);
 
-  const remainingMs = now > 0 ? Math.max(0, GENESIS_SALE_END_MS - now) : 0;
+  const remainingMs = now > 0 ? Math.max(0, genesisPhaseEndMs(now) - now) : 0;
   const ended = now > 0 && remainingMs <= 0;
   const days = Math.floor(remainingMs / 86_400_000);
   const hours = Math.floor(remainingMs / 3_600_000) % 24;
