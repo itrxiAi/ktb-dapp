@@ -51,3 +51,7 @@ test-wallets.json
 
 # local deploy script (contains server info)
 scripts/deploy.sh
+
+# 链上同步再生产物（本地脚本读写，随时可重扫，不入库）
+doc/ref-site/chain-data/orig-*.csv
+doc/ref-site/chain-data/orig-chain-cache.json
