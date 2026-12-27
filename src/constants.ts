@@ -115,7 +115,7 @@ export const TEAM_LINE_HOLDING_THRESHOLDS: Record<number, number> = {
 
 export const NODE_PERIOD_DAYS = [180, 360] as const;
 // Node sale start time — fixed launch parameter; all phase-ladder day counting derives from this.
-export const NODE_SALE_START_AT = '2026-10-29T16:00:00+08:00' as const;
+export const NODE_SALE_START_AT = '2026-10-29T20:30:00+08:00' as const;
 // Genesis node recruitment lasts 60 days from the sale start; the homepage countdown derives its deadline from this.
 // 创世倒计时口径（实测原站 www.ktblock.com 前端+合约双重验证）：
 //   原站倒计时终点 = 合约 phaseInfo[1]（当前阶段结束时刻），随翻期滚动。
