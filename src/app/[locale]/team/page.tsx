@@ -31,16 +31,6 @@ function ListIcon() {
   return <img src={listIconDataUri} alt="" aria-hidden="true" className="h-[0.875rem] w-[0.875rem] shrink-0" draggable={false} />;
 }
 
-function formatKtbFromUsdt(usdtValue: unknown, priceValue: unknown) {
-  if (usdtValue == null) return "--";
-  const usdt = Number(usdtValue?.toString() || 0);
-  const price = Number(priceValue?.toString() || 0);
-  if (!Number.isFinite(usdt)) return "--";
-  if (usdt === 0) return "0";
-  if (!Number.isFinite(price) || price <= 0) return "--";
-  return (usdt / price).toLocaleString(undefined, { maximumFractionDigits: 2 });
-}
-
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className={`${statBackground} ${cardBackground} flex flex-col items-center justify-center gap-[0.3125rem] rounded-[0.625rem] px-2 py-[1.1563rem]`}>
@@ -131,9 +121,8 @@ export default function TeamPage() {
   const referrerAddress = userInfo?.superior || "--";
   const inviteUrl = address && origin ? `${origin}/${locale}?ref=${address.toLowerCase()}` : "--";
   const canCopy = Boolean(address && origin);
-  const snapshot = userInfo?.snapshot;
-  const directHoldingKtb = formatKtbFromUsdt(snapshot?.direct_holding_usdt, snapshot?.token_price);
-  const teamHoldingKtb = formatKtbFromUsdt(snapshot?.team_holding_usdt, snapshot?.token_price);
+  const directHoldingKtb = "0";
+  const teamHoldingKtb = "0";
   const teamLevel = userInfo?.team_level || 0;
   const levelText = !address || loading || !userInfo
     ? "--"
@@ -219,8 +208,8 @@ export default function TeamPage() {
               <div key={row.address} className="grid grid-cols-[3fr_2fr_4fr_4fr] items-center rounded-[0.5rem] bg-black/20 px-[0.625rem] py-[0.5625rem] text-center">
                 <div className="truncate text-[0.6875rem] leading-[1.25] text-white">{row.address}</div>
                 <div className="text-[0.6875rem] leading-[1.25] text-white">T{row.team_level || 0}</div>
-                <div className="text-[0.6875rem] leading-[1.25] text-[#33f5ee]">{formatKtbFromUsdt(row.snapshot?.self_holding_usdt, row.snapshot?.token_price)}</div>
-                <div className="text-[0.6875rem] leading-[1.25] text-[#33f5ee]">{formatKtbFromUsdt(row.snapshot?.team_holding_usdt, row.snapshot?.token_price)}</div>
+                <div className="text-[0.6875rem] leading-[1.25] text-[#33f5ee]">{"0"}</div>
+                <div className="text-[0.6875rem] leading-[1.25] text-[#33f5ee]">{"0"}</div>
               </div>
             ))}
           </div>
