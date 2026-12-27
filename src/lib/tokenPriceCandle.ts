@@ -1,7 +1,8 @@
 import Decimal from 'decimal.js';
 import { TimeInterval } from '@prisma/client';
 import prisma from '@/lib/prisma';
-import { readPairPriceUsdt } from '@/lib/chain';
+import { isConfiguredAddress, readPairPriceUsdt } from '@/lib/chain';
+import { getKtbTokenAddress } from '@/lib/config';
 
 const PRICE_CACHE_MS = 55_000;
 
@@ -37,6 +38,8 @@ export async function refreshTokenPriceFromPair() {
 }
 
 export async function getTokenPrice(): Promise<Decimal> {
+  const tokenAddress = await getKtbTokenAddress();
+  if (!isConfiguredAddress(tokenAddress)) return new Decimal(0);
   const cached = await getCachedPrice();
   if (cached && cached.gt(0)) return cached;
 
