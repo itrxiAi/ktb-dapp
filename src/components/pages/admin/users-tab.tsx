@@ -27,6 +27,21 @@ export default function UsersTab({ token, onOpenUserNodes }: { token: string; on
     }
   };
 
+  const toggleBan = async (address: string, ban: boolean) => {
+    const action = ban ? "禁止该用户提现" : "恢复该用户提现";
+    if (!window.confirm(`确认${action}？\n${address}`)) return;
+    try {
+      await apiFetch(token, `/api/admin/users`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address, ban }),
+      });
+      setUsers((prev) => prev.map((u) => (u.address === address ? { ...u, blacklist: ban ? true : null } : u)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
   return (
     <Panel title="用户列表">
       <form onSubmit={search} className="flex flex-wrap gap-2">
@@ -39,7 +54,7 @@ export default function UsersTab({ token, onOpenUserNodes }: { token: string; on
         <table className="w-full min-w-[65.625rem] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-white/40">
-              <th className="p-2 font-normal">地址</th><th className="p-2 font-normal">直推上级</th><th className="p-2 font-normal">直推人数</th><th className="p-2 font-normal">等级</th><th className="p-2 text-right font-normal">KTB</th><th className="p-2 text-right font-normal">USDT</th><th className="p-2 font-normal">状态</th><th className="p-2 font-normal">注册</th>
+              <th className="p-2 font-normal">地址</th><th className="p-2 font-normal">直推上级</th><th className="p-2 font-normal">直推人数</th><th className="p-2 font-normal">等级</th><th className="p-2 text-right font-normal">KTB</th><th className="p-2 text-right font-normal">USDT</th><th className="p-2 font-normal">状态</th><th className="p-2 font-normal">注册</th><th className="p-2 font-normal">操作</th>
             </tr>
           </thead>
           <tbody>
@@ -56,12 +71,17 @@ export default function UsersTab({ token, onOpenUserNodes }: { token: string; on
                   <td className="p-2">T{row.team_level}</td>
                   <td className="p-2 text-right tabular-nums text-yellow-300">{fmt(row.balance?.token_points)}</td>
                   <td className="p-2 text-right tabular-nums text-green-300">{fmt(row.balance?.usdt_points)}</td>
-                  <td className="p-2">{row.is_valid ? <span className="text-green-400">有效</span> : <span className="text-white/40">未激活</span>}</td>
+                  <td className="p-2">{row.blacklist ? <span className="text-red-400">禁提现</span> : row.is_valid ? <span className="text-green-400">有效</span> : <span className="text-white/40">未激活</span>}</td>
                   <td className="p-2 text-xs text-white/50">{new Date(row.created_at).toLocaleDateString()}</td>
+                  <td className="p-2">
+                    <button type="button" onClick={() => toggleBan(row.address, !row.blacklist)} className={row.blacklist ? "rounded bg-green-900/60 px-2 py-1 text-xs text-green-300 hover:bg-green-800/60" : "rounded bg-red-900/60 px-2 py-1 text-xs text-red-300 hover:bg-red-800/60"}>
+                      {row.blacklist ? "恢复提现" : "禁止提现"}
+                    </button>
+                  </td>
                 </tr>
                 {expandedUser === row.address && (
                   <tr className="border-t border-white/10 bg-white/5">
-                    <td colSpan={8} className="p-3">
+                    <td colSpan={9} className="p-3">
                       <div className="grid gap-3 text-xs md:grid-cols-2">
                         <div className="rounded-lg border border-white/10 bg-black/40 p-3">
                           <div className="mb-2 font-semibold text-white/60">直推上级</div>
@@ -89,7 +109,7 @@ export default function UsersTab({ token, onOpenUserNodes }: { token: string; on
                 )}
               </React.Fragment>
             ))}
-            {!users.length && <tr><td colSpan={8} className="p-6 text-center text-white/30">点击查询加载用户</td></tr>}
+            {!users.length && <tr><td colSpan={9} className="p-6 text-center text-white/30">点击查询加载用户</td></tr>}
           </tbody>
         </table>
       </div>
