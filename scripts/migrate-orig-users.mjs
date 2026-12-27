@@ -150,6 +150,7 @@ async function migrate() {
       totalValueUsdt: docTotal(p),
       periodDays: p.duration,
       phase: p.phase,
+      discount: RATE[p.phase]?.[p.duration],
       startAt: new Date(p.ts * 1000).toISOString(),
     });
     if (!r.ok) {

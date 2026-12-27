@@ -31,6 +31,7 @@ export async function insertNodeSubscription(params: {
   investUsdt: Decimal;
   totalValueUsdt: Decimal;
   dailyRelease: Decimal;
+  discount: Decimal;
   startAt: Date;
 }) {
   const address = params.address.toLowerCase();
@@ -42,7 +43,7 @@ export async function insertNodeSubscription(params: {
         chain_order_id: params.chainOrderId.toLowerCase(),
         phase: params.phase,
         period_days: params.periodDays,
-        discount: amount.div(params.totalValueUsdt),
+        discount: params.discount,
         invest_usdt: amount,
         total_value_usdt: params.totalValueUsdt,
         daily_release: params.dailyRelease,
@@ -97,6 +98,7 @@ export async function createNodeSubscriptionManual(params: {
   totalValueUsdt: string | number;
   periodDays: number;
   phase: number;
+  discount?: string | number;
   startAt?: Date;
 }) {
   const address = params.address.toLowerCase();
@@ -126,6 +128,7 @@ export async function createNodeSubscriptionManual(params: {
     investUsdt: amount,
     totalValueUsdt: totalValue,
     dailyRelease,
+    discount: params.discount != null ? new Decimal(params.discount) : amount.div(totalValue),
     startAt: params.startAt ?? new Date(),
   });
 }
@@ -175,6 +178,7 @@ export async function createNodeSubscription(params: {
     investUsdt: amount,
     totalValueUsdt: totalValue,
     dailyRelease,
+    discount,
     startAt: new Date(),
   });
 }
