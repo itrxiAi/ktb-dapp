@@ -28,6 +28,31 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
+            (function(){
+              function send(payload){
+                try{
+                  payload.url = location.href;
+                  payload.ua = navigator.userAgent;
+                  payload.ts = new Date().toISOString();
+                  var data = JSON.stringify(payload);
+                  if (navigator.sendBeacon) navigator.sendBeacon('/api/log/client-error', new Blob([data], {type:'text/plain'}));
+                  else fetch('/api/log/client-error', {method:'POST', body:data, keepalive:true});
+                }catch(e){}
+              }
+              window.addEventListener('error', function(e){
+                send({type:'error', message:String(e.message||''), source:String(e.filename||''), line:e.lineno||0, col:e.colno||0, stack:(e.error&&e.error.stack)?String(e.error.stack).slice(0,2000):''});
+              }, true);
+              window.addEventListener('unhandledrejection', function(e){
+                var r = e.reason;
+                send({type:'unhandledrejection', message:String(r&&r.message||r), stack:(r&&r.stack)?String(r.stack).slice(0,2000):''});
+              });
+            })();
+            `
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
             // 禁用手势缩放事件
             document.addEventListener('gesturestart', function(e) {
               e.preventDefault();
