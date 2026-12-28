@@ -29,6 +29,19 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
             (function(){
+              if (!Object.hasOwn) Object.hasOwn = function(o, k){ return Object.prototype.hasOwnProperty.call(o, k); };
+              if (!Object.fromEntries) Object.fromEntries = function(iter){ var o = {}; for (var i = 0; i < iter.length; i++) o[iter[i][0]] = iter[i][1]; return o; };
+              if (!String.prototype.replaceAll) String.prototype.replaceAll = function(s, r){ return this.split(s).join(r); };
+              if (!Array.prototype.at) Array.prototype.at = function(n){ n = Math.trunc(n) || 0; if (n < 0) n += this.length; return this[n]; };
+              if (!String.prototype.at) String.prototype.at = function(n){ n = Math.trunc(n) || 0; if (n < 0) n += this.length; return this.charAt(n); };
+            })();
+            `
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+            (function(){
               function send(payload){
                 try{
                   payload.url = location.href;
@@ -46,6 +59,39 @@ export default function RootLayout({
                 var r = e.reason;
                 send({type:'unhandledrejection', message:String(r&&r.message||r), stack:(r&&r.stack)?String(r.stack).slice(0,2000):''});
               });
+            })();
+            `
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+            (function(){
+              if (!/[?&]debug(=1)?(&|$)/.test(location.search)) return;
+              var errors = window.__ktbDebugErrors = [];
+              function record(type, message, stack){
+                errors.push({ type: type, message: message, stack: stack, time: new Date().toISOString() });
+              }
+              window.addEventListener('error', function(e){
+                record('error', String(e.message||''), e.error && e.error.stack ? String(e.error.stack) : '');
+              }, true);
+              window.addEventListener('unhandledrejection', function(e){
+                var r = e.reason;
+                record('unhandledrejection', String(r && r.message || r), r && r.stack ? String(r.stack) : '');
+              });
+              var s = document.createElement('script');
+              s.src = 'https://cdn.jsdelivr.net/npm/eruda';
+              s.onload = function(){
+                if (!window.eruda) return;
+                window.eruda.init();
+                errors.forEach(function(item){
+                  console.error('[KTB debug]', item.type, item.message, item.stack || '');
+                });
+              };
+              s.onerror = function(){
+                console.error('[KTB debug] eruda load failed');
+              };
+              document.head.appendChild(s);
             })();
             `
           }}
