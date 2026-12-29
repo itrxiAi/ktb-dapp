@@ -2,7 +2,7 @@ import Decimal from 'decimal.js';
 import { TokenType, TxFlowStatus, TxFlowType } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { creditOffchainBalance, debitOffchainBalance, getOffchainBalances } from '@/lib/offchain-balance';
-import { getKtbTokenAddress, getPairUsdtAddress, getWithdrawFeeRatio } from '@/lib/config';
+import { getKtbTokenAddress, getPairUsdtAddress, getRealUsdtAddress, getWithdrawFeeRatio } from '@/lib/config';
 import { CHAIN_CONFIRMATIONS, KTB_DECIMALS, POLYGON_USDT_DECIMALS, SWAP_ORDER_COMPLETED, SWAP_ORDER_FAILED } from '@/constants';
 import { isOtcSwapTransactionDescription } from '@/lib/otc-swap';
 import {
@@ -224,8 +224,13 @@ async function processWithdrawalSendingLocked(limit: number, privateKey: string)
     let expectedHash: string | null = null;
     let hashPersisted = false;
     try {
-      const tokenAddress = row.token_type === TokenType.USDT ? await getPairUsdtAddress() : await getKtbTokenAddress();
-      const decimals = row.token_type === TokenType.USDT ? POLYGON_USDT_DECIMALS : KTB_DECIMALS;
+      const tokenAddress =
+        row.token_type === TokenType.KTB
+          ? await getKtbTokenAddress()
+          : row.token_type === TokenType.REAL_USDT
+            ? await getRealUsdtAddress()
+            : await getPairUsdtAddress();
+      const decimals = row.token_type === TokenType.KTB ? KTB_DECIMALS : POLYGON_USDT_DECIMALS;
       const prepared = await prepareSignedErc20Transfer({
         privateKey,
         tokenAddress,

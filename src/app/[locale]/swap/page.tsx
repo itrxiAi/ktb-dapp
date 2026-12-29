@@ -153,12 +153,10 @@ export default function SwapPage() {
       ? tt("1 USDT ≈ {rate} KTB", { rate: formatToken(swap.rateKtbPerUsdt, 4) })
       : "--";
 
-  const minOutText =
-    swap.minOutNumber != null ? `${formatToken(swap.minOutNumber, 4)} ${swap.outputSymbol}` : "--";
   const expectedOutText =
     swap.quoteOutNumber != null ? `${formatToken(swap.quoteOutNumber, 4)} ${swap.outputSymbol}` : "--";
 
-  const submitDisabled = swap.pending || swap.vaultInsufficient;
+  const submitDisabled = swap.pending;
 
   return (
     <div
@@ -212,31 +210,20 @@ export default function SwapPage() {
             style={infoFrameStyle}
           >
             <InfoRow label="匯率" value={rateText} />
-            <InfoRow label="買稅" value="0%" />
-            <InfoRow label="賣稅" value={`${swap.sellTaxPercent}%`} />
-            <InfoRow label="手續費" value="0%" />
-            {swap.direction === "sell" ? (
-              <InfoRow label="最少獲得" value={minOutText} />
-            ) : (
-              <InfoRow label="預計獲得" value={expectedOutText} />
-            )}
+            <InfoRow label="買入費率" value="0%" />
+            <InfoRow label="賣出費率" value={`${swap.sellFeePercent}%`} />
+            <InfoRow label="預計獲得" value={expectedOutText} />
           </section>
 
           {swap.direction === "sell" ? (
             <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#9f8ff5]">
-              {tt("賣出後您將同時收到等額真 USDT 兌付")}
+              {tt("賣出採用後台 OTC 成交，按池子實時匯率扣除費率後交割真 USDT，無滑點")}
             </div>
           ) : (
             <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#9f8ff5]">
               {tt("買入採用後台 OTC 成交，按池子實時匯率全額交割，無滑點")}
             </div>
           )}
-
-          {swap.vaultInsufficient ? (
-            <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#ffb54d]">
-              {tt("金庫可兌付 USDT 不足，當前無法完成賣出，請減少數量或稍後再試")}
-            </div>
-          ) : null}
           {swap.inputExceedsBalance ? (
             <div className="mt-[0.625rem] text-center text-[0.75rem] leading-[1.5] text-[#ff6b81]">
               {tt("輸入數量超出錢包餘額")}

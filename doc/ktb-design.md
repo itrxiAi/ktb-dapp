@@ -675,3 +675,58 @@ locale 已确认为 10 种：`en`、`ja`、`ko`、`de`、`fr`、`ms`（马来）
 | 28 | 快照规模 | 用户量按 1 万评估，每日全量快照（年约 365 万行），PG 可承受，不做分区裁剪 |
 | 29 | 节点认购归因 | **仅页面流程**：前端提交 tx_hash+付款地址+金额+周期，后端验证链上交易后创建订单；非页面转账不创建订单 |
 | 30 | 节点/奖励提币 | 全部链下：链下可提余额 + 提现钱包发币，复用旧项目提现流程 |
+
+---
+
+## 附录：全 OTC 闪兑架构（2026-12 改造，替代原池子闪兑口径）
+
+原设计"卖出走 QuickSwap 池子 + Vault 钩子自动兑付真 U"已整体废弃。原因：金库钩子是无需许可的自动付款机，配合池子自由交易构成循环套利（卖 KTB 同时拿真 U + 假 U 回执，回执再买回币，一轮只亏 6.5% 成本却能抽走金库）；且"Vault 空着就安全"不成立——任何人可自垫 U 触发兑付绕过。
+
+### 终态架构
+
+```
+【价格】池子 = 唯一价格载体与 K 线展示，保持完全开放（ave/GoPlus 检测需要）。
+         价格驱动力 = 每日 burn 1% 通缩 + 镜像交易反映业务流。
+         池内 FakeUSDT 是纯记账符号，永不兑付，回执循环无利可图。
+
+【买入】用户转真 USDT 到归集钱包 → 后端验链 → 按池子储备比定价发 KTB。
+        （原有逻辑不变：/api/swap/buy → transaction OUT + swap_order direction='buy'）
+
+【卖出】用户转 KTB 到归集钱包（P2P 转账不进池，无链上税）→ /api/swap/sell 验链
+        → 按池子储备比折毛 U，扣 fee（默认 6%，config OTC_SELL_FEE_BPS）
+        → 净额真 USDT 经提现管线发货（TokenType.REAL_USDT，热钱包支付）
+        → swap_order direction='sell'，usdt_amount=用户实收净额，fee_usdt=费用额
+
+【卖税分发】1.5/1.5/3 在订单事务内纯后端记账（distributeSellFee）：
+        - 生态/指定：累加进 config 计数器 sell_tax_accrued_ecosystem / _designated，运营定期结算
+        - 创世 3%：按合格创世节点 shares 比例，写 reward_flow(NODE_DIVIDEND) + creditOffchainBalance
+        比例可调：OTC_SELL_DIST_ECOSYSTEM_BPS / _DESIGNATED_BPS / _GENESIS_BPS（默认 150/150/300）
+
+【镜像交易】cron mirrorTrade（MIRROR_TRADE_CRON，默认每 20 分钟）：
+        汇总未镜像订单（mirrored_at IS NULL），按方向各一笔原子 swap 打进池子——
+        买单净额用假 U 买 KTB，卖单净额卖 KTB 进池。成功后标记 mirrored_at。
+        原子性保证无部分状态：失败方向下次自动重试，不会重复镜像。
+        需要 MIRROR_KEEPER_PRIVATE_KEY；镜像钱包须持有假 U 库存 + KTB + POL，
+        且必须在 KTB 的 isFeeExempt 名单（否则镜像卖单白交 6% 税）。
+
+【已退役】Vault 合约、TaxDistributor、VendingMachine、taxConversion cron、
+        QuickSwap 卖出路径、滑点/最少获得/金库检查等 AMM 前端遗留。
+        合约源码留档未删，新部署脚本（deploy-all.ts / migrate-fakeu.ts）不再包含它们。
+```
+
+### 关键约束
+
+- turbo 额度只统计 direction='buy' 的订单（卖单不消耗/不产生额度）。
+- 发货失败（热钱包余额不足等）订单标 SWAP_ORDER_FAILED，运营人工处理；用户付款已在链上，不会自动退款。
+- OTC 定价锚定池子储备比（非恒定乘积，无滑点）——池子 40M 深度下操纵成本远高于套利收益；镜像交易本身是项目方行为，不构成操纵面。
+- 假 U/真 U 锚定池（noSwapPair）在新部署中保留机制但仅为 1 美分粉尘展示。
+
+### 生产迁移步骤（migrate-fakeu.ts 执行顺序）
+
+1. 跑 prisma migration `20261229090000_otc_sell`
+2. 部署新 FakeUSDT（无钩子）→ 建 KTB/新假U 池 → 注入流动性（按迁移时价格开盘）
+3. `KTB.setPair` 注册新池；lpManager 撤旧池回收 KTB
+4. config 表更新 PAIR_USDT_ADDRESS / KTB_USDT_PAIR_ADDRESS
+5. 配置 MIRROR_KEEPER_PRIVATE_KEY，镜像钱包转入假 U 库存 + KTB + POL，加入 isFeeExempt
+6. 提现热钱包备足真 USDT（卖出兑付用，与既有假 U 提现库存分开管理）
+7. 验证：小额买→卖端到端；镜像 keeper 手动触发一次；GoPlus/ave 复测

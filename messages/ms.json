@@ -1391,6 +1391,26 @@
     {
       "source": "敬請期待",
       "text": "Akan datang"
+    },
+    {
+      "source": "買入費率",
+      "text": "Yuran belian"
+    },
+    {
+      "source": "賣出費率",
+      "text": "Yuran jualan"
+    },
+    {
+      "source": "賣出採用後台 OTC 成交，按池子實時匯率扣除費率後交割真 USDT，無滑點",
+      "text": "Jualan dilaksanakan melalui OTC backend pada kadar pool masa nyata ditolak yuran, diselesaikan dalam USDT sebenar tanpa gelinciran"
+    },
+    {
+      "source": "USDT 已發送到您的錢包",
+      "text": "USDT telah dihantar ke dompet anda"
+    },
+    {
+      "source": "付款已確認，USDT 發貨中…",
+      "text": "Pembayaran disahkan. Menghantar USDT…"
     }
   ]
 }

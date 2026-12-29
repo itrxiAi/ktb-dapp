@@ -14,7 +14,7 @@ import { swapOrderTurboQuota } from '@/lib/otc-swap';
 
 async function getTurboQuota(address: string) {
   const aggregate = await prisma.swap_order.aggregate({
-    where: { user_address: address },
+    where: { user_address: address, direction: 'buy' },
     _sum: { ktb_amount: true, turbo_claimed: true },
   });
   const totalBought = new Decimal(aggregate._sum.ktb_amount?.toString() || 0);
@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
         orderBy: { id: 'asc' },
       });
       const swapOrders = await tx.swap_order.findMany({
-        where: { user_address: walletAddress },
+        where: { user_address: walletAddress, direction: 'buy' },
         orderBy: { id: 'asc' },
       });
       const totalUnclaimed = orders.reduce(

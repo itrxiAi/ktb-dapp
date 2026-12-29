@@ -9,7 +9,6 @@ export const QUICKSWAP_V2_ROUTER = '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff' 
 export const QUICKSWAP_V2_FACTORY = '0x5757371414417b8C6CAad45bAeF941aBc7d3Ab32' as const;
 // Vault holding real USDT that pays out 1:1 when FakeUSDT leaves the KTB/USDT pair
 // (i.e. when a user sells KTB). If its real-USDT balance is insufficient the swap reverts.
-export const KTB_VAULT_ADDRESS = '0x9Be697197D770c26BA3fE8c50C4F1d31B5c36D2E' as const;
 
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
 
@@ -35,9 +34,11 @@ export const STAKE_SUBMIT = 'STAKE_SUBMIT' as const;
 export const STAKE_REDEEM = 'STAKE_REDEEM' as const;
 export const TURBO_CLAIM = 'TURBO_CLAIM' as const;
 export const SWAP_BUY = 'SWAP_BUY' as const;
+export const SWAP_SELL = 'SWAP_SELL' as const;
 
 export const OTC_SWAP_MIN_USDT = 1;
 export const OTC_SWAP_MAX_USDT = 100_000;
+export const OTC_SELL_FEE_BPS_DEFAULT = 600;
 export const OTC_SWAP_TRANSACTION_PREFIX = 'OTC_SWAP_DELIVERY:' as const;
 export const SWAP_ORDER_PENDING = 'PENDING' as const;
 export const SWAP_ORDER_COMPLETED = 'COMPLETED' as const;

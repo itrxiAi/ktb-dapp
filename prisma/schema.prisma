@@ -34,6 +34,7 @@ enum TxFlowStatus {
 enum TokenType {
   USDT
   KTB
+  REAL_USDT
 }
 
 enum StakeType {
@@ -141,6 +142,10 @@ model swap_order {
   usdt_amount     Decimal      @db.Decimal(65, 6)
   pool_price      Decimal      @db.Decimal(65, 18)
   ktb_amount      Decimal      @db.Decimal(65, 18)
+  direction       String       @default("buy")
+  fee_bps         Int?
+  fee_usdt        Decimal?     @db.Decimal(65, 6)
+  mirrored_at     DateTime?
   turbo_claimed   Decimal      @default(0) @db.Decimal(65, 18)
   transaction_id  Int?         @unique
   transaction     transaction? @relation(fields: [transaction_id], references: [id])

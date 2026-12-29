@@ -89,7 +89,7 @@ export async function GET(req: NextRequest) {
       select: { created_at: true, invest_usdt: true },
     }),
     prisma.swap_order.findMany({
-      where: { created_at: { gte: since } },
+      where: { created_at: { gte: since }, direction: 'buy' },
       select: { created_at: true, usdt_amount: true },
     }),
   ]);

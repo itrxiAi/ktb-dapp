@@ -28,3 +28,11 @@
 - 公告：`proclaim` 表驱动，按 locale 上架；某语言无后台公告时前台回退到 `notice-data.ts` 内置文案
 - 首页轮播覆盖：config key `home.slideOverrides`（JSON，按 genesis/yield/team 槽位覆盖 image/tag/title/subtitle/link）
 - 自定义监控钱包：config key `admin.watchWallets`
+
+## 闪兑架构（2026-12 全 OTC 改造后）
+
+- 买入/卖出都走后端 OTC：用户转币到归集钱包 → 签名 → `/api/swap/buy|sell` → 按池子储备比定价 → `transaction` OUT 异步发货。池子只承担价格展示，开放不锁定。
+- 卖出扣 fee（默认 6%，config `OTC_SELL_FEE_BPS`），兑付真 USDT（`TokenType.REAL_USDT`）；1.5/1.5/3 分发在订单事务内纯后端记账。
+- **turbo 额度只统计 `direction='buy'` 的 swap_order**——任何查 swap_order 的代码都要意识到 direction 维度。
+- 镜像交易 keeper（`processMirrorTrading`，cron `MIRROR_TRADE_CRON`）把 OTC 净量 1:1 镜像进池子维持盘面；需 `MIRROR_KEEPER_PRIVATE_KEY`，镜像钱包须在 KTB `isFeeExempt`。
+- Vault/TaxDistributor/VendingMachine/taxConversion 已退役，细节见 `doc/ktb-design.md` 附录。

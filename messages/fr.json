@@ -1391,6 +1391,26 @@
     {
       "source": "敬請期待",
       "text": "Bientôt disponible"
+    },
+    {
+      "source": "買入費率",
+      "text": "Frais d'achat"
+    },
+    {
+      "source": "賣出費率",
+      "text": "Frais de vente"
+    },
+    {
+      "source": "賣出採用後台 OTC 成交，按池子實時匯率扣除費率後交割真 USDT，無滑點",
+      "text": "Les ventes sont exécutées via l'OTC backend au taux réel du pool moins les frais, réglées en vrai USDT sans slippage"
+    },
+    {
+      "source": "USDT 已發送到您的錢包",
+      "text": "USDT a été envoyé à votre portefeuille"
+    },
+    {
+      "source": "付款已確認，USDT 發貨中…",
+      "text": "Paiement confirmé. Livraison des USDT…"
     }
   ]
 }

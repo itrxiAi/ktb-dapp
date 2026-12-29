@@ -34,26 +34,26 @@ function envOrDeployer(key: string, deployer: string): string {
 }
 
 /**
- * KTB 全量一键部署（唯一部署脚本，一组参数）：
+ * KTB 全量一键部署（唯一部署脚本，一组参数）—— 全 OTC 架构：
  *
- *   1. Vault（真 USDT 金库）
- *   2. FakeUSDT（6 位小数，默认 100 亿铸给 deployer）
- *   3. Vault <-> FakeUSDT 接线
- *   4. KTB（初始 2.1 亿铸给 deployer；无上限，owner 可随时 mint）
- *   5. 锚定池 fUSDT/真USDT：建池 → setNoSwapPair → 加 0.1+0.1（严格 1:1）
- *   6. 交易池 KTB/fUSDT：建池 → 加 4000万+4000万（开盘价 1U，池子超过 2100万 floor 使销毁机制生效）
+ *   真实买卖全部走链下 OTC 通道；池子只承担价格展示职能，
+ *   由每日 burn + 镜像交易 keeper 驱动。没有 Vault、没有兑付钩子、
+ *   没有 TaxDistributor、没有 VendingMachine（卖税在 OTC 兑付时直接以
+ *   真U形态扣留，后端记账分发，见后端 swap 模块）。
+ *
+ *   1. FakeUSDT（6 位小数，默认 100 亿铸给 deployer；纯计价符号，无任何兑付承诺）
+ *   2. KTB（初始 2.1 亿铸给 deployer；无上限，owner 可随时 mint）
+ *   3. 锚定池 fUSDT/真USDT：建池 → setNoSwapPair → 加 0.01+0.01（严格 1:1）
+ *   4. 交易池 KTB/fUSDT：建池 → 加 4000万+4000万（开盘价 1U，池子超过 2100万 floor 使销毁机制生效）
  *      —— 两个池子的 LP 代币全部直接打入黑洞地址，流动性永久锁定
- *   7. 注册池子：ktb.setPair（加完流动性再注册避免抽税）+ fakeUsdt.setPair（兑付触发池）
- *   8. TaxDistributor（卖税归集分发合约，swapToken=fUSDT，分发真 USDT）
- *   9. ktb.setTaxWallet(distributor) —— 自动 fee-exempt，税正式归集进合约
- *  10. 10 个 1/1 多签（签名人=deployer），每个注入 10 万 KTB（余额不够自动 mint）
+ *   5. 注册池子：ktb.setPair（加完流动性再注册避免抽税）
+ *   6. ktb.setTaxWallet —— 税归集 EOA（默认 deployer，可用 KTB_TAX_WALLET 覆盖）
+ *   7. 10 个 1/1 多签（签名人=deployer），注入 KTB（余额不够自动 mint）
  *
  * 环境变量（全部有默认值，零配置可跑测试；生产覆盖需要的即可）：
  *   ── 钱包 ──
  *   KTB_OWNER / KTB_HOT_WALLET / KTB_TREASURY / KTB_BURNER   默认 deployer/owner
- *   ECOSYSTEM_WALLET        生态建设钱包（税 25%），默认 deployer
- *   DESIGNATED_WALLET       指定钱包（税 25%），默认 deployer
- *   HOT_WALLET              创世分红热钱包（税 50%），默认 deployer
+ *   KTB_TAX_WALLET          税归集钱包，默认 deployer
  *   ── 代币参数 ──
  *   KTB_INITIAL_SUPPLY      默认 210000000（2.1 亿）
  *   KTB_POOL_FLOOR          默认 21000000（底池销毁下限）
@@ -63,8 +63,6 @@ function envOrDeployer(key: string, deployer: string): string {
  *   ANCHOR_LP_USDT_AMOUNT   锚定池真U数量，默认 0.01（需 deployer 持有真U！）
  *   LP_KTB_AMOUNT           交易池 KTB，默认 40000000
  *   LP_FAKE_USDT_AMOUNT     交易池 fUSDT，默认 40000000 → 开盘价 1U
- *   ── 税收 ──
- *   MIN_EXECUTE_USDT        卖税执行阈值（U），默认 50
  *   ── 多签 ──
  *   MULTISIG_COUNT          默认 10；DEPLOYER_KEEP deployer 自留，默认 0（全部进多签）；
  *                           其余余额平分进多签（deployer 默认清零，单地址持仓均 < 30%）
@@ -89,16 +87,8 @@ async function main(): Promise<void> {
   }
   const deadline = () => Math.floor(Date.now() / 1000) + 600;
 
-  // ── 1. Vault ──
-  log('1', 'Deploying Vault...');
-  const Vault = await ethers.getContractFactory('Vault');
-  const vault = await Vault.deploy(realUsdtAddress, deployer);
-  await vault.waitForDeployment();
-  const vaultAddress = await vault.getAddress();
-  console.log(`  Vault: ${vaultAddress} (real USDT: ${realUsdtAddress})`);
-
-  // ── 2. FakeUSDT ──
-  log('2', 'Deploying FakeUSDT...');
+  // ── 1. FakeUSDT ──
+  log('1', 'Deploying FakeUSDT...');
   const fakeName = process.env.FAKE_USDT_NAME ?? 'USDT';
   const fakeSymbol = process.env.FAKE_USDT_SYMBOL ?? 'USDT';
   const fakeSupply = BigInt(process.env.FAKE_USDT_INITIAL_SUPPLY ?? '10000000000');
@@ -108,16 +98,10 @@ async function main(): Promise<void> {
   const fakeUsdtAddress = await fakeUsdt.getAddress();
   console.log(`  FakeUSDT: ${fakeUsdtAddress} (supply ${fakeSupply} x 10^6 -> deployer)`);
 
-  // ── 3. 接线 ──
-  log('3', 'Wiring Vault <-> FakeUSDT...');
-  await (await vault.setCaller(fakeUsdtAddress)).wait();
-  await (await fakeUsdt.setVault(vaultAddress)).wait();
-  console.log('  ok');
-
-  // ── 4. KTB ──
-  log('4', 'Deploying KTB...');
+  // ── 2. KTB ──
+  log('2', 'Deploying KTB...');
   if (!process.env.KTB_TAX_WALLET) {
-    process.env.KTB_TAX_WALLET = deployer; // 占位，第 9 步改为 TaxDistributor
+    process.env.KTB_TAX_WALLET = deployer; // 税归集默认 deployer，生产用 KTB_TAX_WALLET 覆盖
   }
   const tokenConfig = ktbConfig(deployer);
   const KTB = await ethers.getContractFactory('KTB');
@@ -147,8 +131,8 @@ async function main(): Promise<void> {
   const realUsdt = new ethers.Contract(realUsdtAddress, ERC20_ABI, deployerSigner);
   const fakeErc20 = new ethers.Contract(fakeUsdtAddress, ERC20_ABI, deployerSigner);
 
-  // ── 5. 锚定池 fUSDT/USDT ──
-  log('5', 'Creating anchor pair fUSDT/USDT + setNoSwapPair...');
+  // ── 3. 锚定池 fUSDT/USDT ──
+  log('3', 'Creating anchor pair fUSDT/USDT + setNoSwapPair...');
   let anchorPair = await factory.getPair(fakeUsdtAddress, realUsdtAddress);
   if (anchorPair === ethers.ZeroAddress) {
     await (await factory.createPair(fakeUsdtAddress, realUsdtAddress)).wait();
@@ -170,7 +154,7 @@ async function main(): Promise<void> {
     console.log('  [fork] funded 1 USDT from whale');
   }
 
-  log('6', 'Adding anchor liquidity (fUSDT:USDT = 1:1)...');
+  log('3b', 'Adding anchor liquidity (fUSDT:USDT = 1:1)...');
   const anchorAmount = ethers.parseUnits(process.env.ANCHOR_LP_USDT_AMOUNT ?? '0.01', 6);
   const [fakeBal, realBal] = await Promise.all([
     fakeErc20.balanceOf(deployer) as Promise<bigint>,
@@ -186,8 +170,8 @@ async function main(): Promise<void> {
   await anchorTx.wait();
   console.log(`  ok: ${anchorTx.hash} (${process.env.ANCHOR_LP_USDT_AMOUNT ?? '0.01'} + ${process.env.ANCHOR_LP_USDT_AMOUNT ?? '0.01'})`);
 
-  // ── 7. 交易池 KTB/fUSDT ──
-  log('7', 'Creating trading pair KTB/fUSDT...');
+  // ── 4. 交易池 KTB/fUSDT ──
+  log('4', 'Creating trading pair KTB/fUSDT...');
   let tradePair = await factory.getPair(ktbAddress, fakeUsdtAddress);
   if (tradePair === ethers.ZeroAddress) {
     await (await factory.createPair(ktbAddress, fakeUsdtAddress)).wait();
@@ -197,7 +181,7 @@ async function main(): Promise<void> {
     console.log(`  already exists: ${tradePair}`);
   }
 
-  log('8', 'Adding trading liquidity KTB/fUSDT (ratio = opening price)...');
+  log('4b', 'Adding trading liquidity KTB/fUSDT (ratio = opening price)...');
   const lpKtb = process.env.LP_KTB_AMOUNT ?? '40000000';
   const lpFake = process.env.LP_FAKE_USDT_AMOUNT ?? '40000000';
   const ktbAmount = ethers.parseUnits(lpKtb, 18);
@@ -220,8 +204,8 @@ async function main(): Promise<void> {
   await tradeTx.wait();
   console.log(`  ok: ${tradeTx.hash}`);
 
-  // ── 9. 注册池子 ──
-  log('9', 'Registering pair in KTB + FakeUSDT...');
+  // ── 5. 注册池子 ──
+  log('5', 'Registering pair in KTB...');
   if (deployerIsOwner) {
     if (!(await ktb.isPair(tradePair))) {
       await (await ktb.setPair(tradePair, true)).wait();
@@ -230,44 +214,8 @@ async function main(): Promise<void> {
   } else {
     console.log(`  NOTE: KTB owner is ${tokenConfig.owner}; run setPair from that key`);
   }
-  await (await fakeUsdt.setPair(tradePair)).wait();
-  console.log('  registered in FakeUSDT (vault dispatch trigger)');
 
-  // ── 10. TaxDistributor ──
-  log('10', 'Deploying TaxDistributor...');
-  const ecosystemWallet = envOrDeployer('ECOSYSTEM_WALLET', deployer);
-  const designatedWallet = envOrDeployer('DESIGNATED_WALLET', deployer);
-  const hotWallet = envOrDeployer('HOT_WALLET', deployer);
-  const TaxDistributor = await ethers.getContractFactory('TaxDistributor');
-  const distributor = await TaxDistributor.deploy(
-    ktbAddress,
-    realUsdtAddress,   // 分发用真 USDT（Vault 兑付到账）
-    fakeUsdtAddress,   // swap 路径输出代币 fUSDT
-    routerAddress,
-    ecosystemWallet,
-    designatedWallet,
-    hotWallet,
-    deployer,
-  );
-  await distributor.waitForDeployment();
-  const distributorAddress = await distributor.getAddress();
-  console.log(`  TaxDistributor: ${distributorAddress}`);
-  const minExecuteUsdt = ethers.parseUnits(process.env.MIN_EXECUTE_USDT ?? '50', 6);
-  if (minExecuteUsdt !== 50_000_000n) {
-    await (await distributor.setMinExecuteUsdt(minExecuteUsdt)).wait();
-    console.log(`  minExecuteUsdt = ${process.env.MIN_EXECUTE_USDT}`);
-  }
-
-  // ── 11. 税归集指向 TaxDistributor（自动 fee-exempt）──
-  log('11', 'KTB.setTaxWallet(TaxDistributor)...');
-  if (deployerIsOwner) {
-    await (await ktb.setTaxWallet(distributorAddress)).wait();
-    console.log('  ok — 卖税正式归集进合约，合约自动 fee-exempt');
-  } else {
-    console.log(`  NOTE: KTB owner is ${tokenConfig.owner}; run setTaxWallet(${distributorAddress}) from that key`);
-  }
-
-  // ── 12. 多签部署 + 注入 ──
+  // ── 6. 多签部署 + 注入 ──
   // deployer 余额扣掉 DEPLOYER_KEEP 后平分给各多签，使单一地址持仓都不超过 30%（ave 检测）
   const multisigCount = parseInt(process.env.MULTISIG_COUNT ?? '10', 10);
   const deployerKeep = ethers.parseUnits(process.env.DEPLOYER_KEEP ?? '0', 18);
@@ -275,7 +223,7 @@ async function main(): Promise<void> {
   const distributable = bal - deployerKeep;
   if (distributable <= 0n) throw new Error(`nothing to distribute: balance ${ethers.formatUnits(bal, 18)}, keep ${ethers.formatUnits(deployerKeep, 18)}`);
   const each = distributable / BigInt(multisigCount);
-  log('12', `Deploying ${multisigCount} multisigs x ${ethers.formatUnits(each, 18)} KTB each (deployer keeps ${ethers.formatUnits(deployerKeep, 18)})...`);
+  log('6', `Deploying ${multisigCount} multisigs x ${ethers.formatUnits(each, 18)} KTB each (deployer keeps ${ethers.formatUnits(deployerKeep, 18)})...`);
   // 复用逻辑：env 里 MULTISIG_1..N 填了有效地址就直接复用（跳过部署），没填的槽位重新部署。
   // 无论复用还是新部署，都会注入本轮 KTB —— 反复测试时把上轮输出的 MULTISIG_x 抄进 .env 即可省掉一半 gas
   const MultiSig = await ethers.getContractFactory('MultiSigWallet');
@@ -299,50 +247,17 @@ async function main(): Promise<void> {
   console.log('\n  multisig addresses:');
   multisigs.forEach((a, i) => console.log(`  MULTISIG_${i + 1}=${a}`));
 
-  // ── 13. VendingMachine（真U入口兑换机，不开源）──
-  log('13', 'Deploying VendingMachine (real USDT -> fUSDT/KTB gateway)...');
-  const vendingEnv = (process.env.VENDING_MACHINE_ADDRESS ?? '').trim();
-  let vendingAddress: string;
-  if (ethers.isAddress(vendingEnv)) {
-    vendingAddress = vendingEnv;
-    console.log(`  VendingMachine: ${vendingAddress} (reused)`);
-  } else {
-    const VendingMachine = await ethers.getContractFactory('VendingMachine');
-    const vending = await VendingMachine.deploy(
-      realUsdtAddress,
-      fakeUsdtAddress,
-      routerAddress,
-      ktbAddress,
-      deployer,
-    );
-    await vending.waitForDeployment();
-    vendingAddress = await vending.getAddress();
-    console.log(`  VendingMachine: ${vendingAddress} (deliberately NOT verified)`);
-  }
-  // 预存初始库存（env 可选配，默认 0 不预存；库存可随时后补）
-  const initialStock = process.env.VENDING_INITIAL_STOCK ?? '0';
-  if (initialStock !== '0') {
-    const fakeUsdtContract = await ethers.getContractAt('FakeUSDT', fakeUsdtAddress);
-    const stockAmount = ethers.parseUnits(initialStock, 6);
-    await (await fakeUsdtContract.mint(vendingAddress, stockAmount)).wait();
-    console.log(`  stocked ${initialStock} fUSDT inventory`);
-  }
-
   console.log('\n========== deployment result ==========');
-  console.log(`VAULT_ADDRESS=${vaultAddress}`);
   console.log(`FAKE_USDT_ADDRESS=${fakeUsdtAddress}`);
   console.log(`KTB_ADDRESS=${ktbAddress}`);
   console.log(`KTB_USDT_PAIR=${tradePair}`);
   console.log(`ANCHOR_PAIR=${anchorPair}`);
-  console.log(`TAX_DISTRIBUTOR_ADDRESS=${distributorAddress}`);
-  console.log(`VENDING_MACHINE_ADDRESS=${vendingAddress}`);
   console.log('=======================================');
   const balanceAfter = await ethers.provider.getBalance(deployer);
   console.log(`\n总 gas 消耗: ${ethers.formatEther(balanceBefore - balanceAfter)} POL`);
   console.log('后端配置提醒：');
-  console.log('  - NEXT_PUBLIC_TOKEN_ADDRESS=KTB / NEXT_PUBLIC_USDT_ADDRESS=FAKE_USDT（6 位）');
-  console.log('  - TAX_DISTRIBUTOR_ADDRESS 写入 config（keeper 每 10 分钟自动执行卖税）');
-  console.log('  - Vault 是空金库：卖出兑付前需往 Vault 转真 USDT，否则卖单会 revert');
+  console.log('  - config 表写入 KTB_TOKEN_ADDRESS / PAIR_USDT_ADDRESS(=FAKE_USDT) / KTB_USDT_PAIR_ADDRESS(=交易池)');
+  console.log('  - 全 OTC 架构：池子仅供展示与镜像交易，买卖兑付全部后端管线；假U无任何兑付承诺');
 }
 
 main().catch((error) => {

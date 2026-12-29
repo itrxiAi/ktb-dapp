@@ -1,6 +1,6 @@
 export interface OperationPayload {
   operationType: string;
-  amount: number;
+  amount: number | string;
   tokenType?: string;
   description?: string;
   walletAddress: string;

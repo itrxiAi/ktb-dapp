@@ -7,6 +7,7 @@ import { processPerformanceSnapshot } from '@/tasks/performance';
 import { processRewardSettlement } from '@/tasks/rewardSettlement';
 import { processStakeAccrualSnapshot } from '@/tasks/stakeAccrual';
 import { handleTxConfirmBatch, handleTxSendingBatch } from '@/tasks/transactions';
+import { processMirrorTrading } from '@/tasks/mirrorTrade';
 import { executePoolDeflation, executeTaxConversion, rewardFundingWatch } from '@/tasks/keeper';
 import { apiError } from '@/lib/api';
 
@@ -53,6 +54,9 @@ export async function POST(req: NextRequest) {
         break;
       case 'withdrawalConfirmations':
         result = await handleTxConfirmBatch();
+        break;
+      case 'mirrorTrade':
+        result = await processMirrorTrading();
         break;
       case 'poolDeflation':
         result = await executePoolDeflation();

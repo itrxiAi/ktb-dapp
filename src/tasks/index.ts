@@ -7,7 +7,8 @@ import { processPerformanceSnapshot } from '@/tasks/performance';
 import { processStakeAccrualSnapshot } from '@/tasks/stakeAccrual';
 import { processRewardSettlement } from '@/tasks/rewardSettlement';
 import { handleTxConfirmBatch, handleTxSendingBatch } from '@/tasks/transactions';
-import { autoTaxConversion, executePoolDeflation, getKeeperStatus, rewardFundingWatch } from '@/tasks/keeper';
+import { processMirrorTrading } from '@/tasks/mirrorTrade';
+import { executePoolDeflation, getKeeperStatus, rewardFundingWatch } from '@/tasks/keeper';
 
 declare global {
   var cronJobsInitialized: boolean | undefined;
@@ -33,28 +34,32 @@ export async function initCronJobs() {
 
   const [
     fastCron,
+    mirrorTradeCron,
     nodeReleaseCron,
     performanceSnapshotCron,
     rewardSettlementCron,
     poolDeflationCron,
     rewardFundingWatchCron,
     stakeAccrualCron,
-    taxConversionCron,
   ] = await Promise.all([
     getCronConfig('FAST_CRON', '* * * * *'),
+    getCronConfig('MIRROR_TRADE_CRON', '*/20 * * * *'),
     getCronConfig('NODE_RELEASE_CRON', '0 9 * * *'),
     getCronConfig('PERFORMANCE_SNAPSHOT_CRON', '59 23 * * *'),
     getCronConfig('REWARD_SETTLEMENT_CRON', '20 0 * * *'),
     getCronConfig('POOL_DEFLATION_CRON', '0 2 * * *'),
     getCronConfig('REWARD_FUNDING_WATCH_CRON', '0 * * * *'),
     getCronConfig('STAKE_ACCRUAL_CRON', '7 * * * *'),
-    getCronConfig('TAX_CONVERSION_CRON', '*/10 * * * *'),
   ]);
 
   cron.schedule(fastCron, async () => {
     await safeRun('tokenPrice', processTokenPrice);
     await safeRun('withdrawalSending', handleTxSendingBatch);
     await safeRun('withdrawalConfirmations', handleTxConfirmBatch);
+  });
+
+  cron.schedule(mirrorTradeCron, async () => {
+    await safeRun('mirrorTrade', processMirrorTrading);
   });
 
   cron.schedule(nodeReleaseCron, async () => {
@@ -95,9 +100,10 @@ export async function initCronJobs() {
     await safeRun('poolDeflation', executePoolDeflation);
   }, { timezone: 'UTC' });
 
-  cron.schedule(taxConversionCron, async () => {
-    await safeRun('taxConversion', autoTaxConversion);
-  }, { timezone: 'UTC' });
+  // taxConversion cron retired: sell tax is now priced into OTC sell orders as a
+  // pure backend deduction (1.5/1.5/3 accounting in createOtcSellOrder). The
+  // on-chain TaxDistributor depended on the vault hook for real-USDT funding,
+  // and that hook no longer exists in the redeployed FakeUSDT.
 
   cron.schedule(rewardFundingWatchCron, async () => {
     await safeRun('rewardFundingWatch', rewardFundingWatch);
